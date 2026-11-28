@@ -405,10 +405,15 @@ public class AppleMakerNote extends CameraMarkerNote
      */
     private void processBinaryPropertyList(byte[] block, MediaRecord record, List<MetadataInspectionEvent> events)
     {
+add check for null on block input
+
         // See https://newosxbook.com/bonus/bplist.pdf
         final byte[] bplist = "bplist00".getBytes(StandardCharsets.UTF_8);
         long epoch = -1, flags = -1, timescale = -1, value = -1;
         boolean bpmagic = Arrays.equals(Arrays.copyOf(bplist, bplist.length), bplist);
+
+boolean bpmagic = block != null && block.length >= bplist.length + 32
+        && Arrays.equals(bplist, Arrays.copyOf(block, bplist.length));
 
         if (block != null && block.length > 32 && bpmagic)
         {
@@ -417,6 +422,19 @@ public class AppleMakerNote extends CameraMarkerNote
             long numObjects = convertToLong(block, trailerStart + 8, 8);
             int offsetIntSize = block[trailerStart + 6] & 0xFF;
             long[] objectOffsets = new long[(int) numObjects];
+
+if (offsetTableOffset < 0 || offsetTableOffset > trailerStart
+        || numObjects <= 0 || numObjects > Integer.MAX_VALUE
+        || numObjects > (trailerStart - offsetTableOffset) / offsetIntSize)
+{
+    throw new IOException("Invalid bplist offset table"); // or maybe illegalstateexception
+}
+
+if (offsetIntSize != 1 && offsetIntSize != 2
+        && offsetIntSize != 4 && offsetIntSize != 8)
+{
+    throw new IOException("Invalid bplist offset integer size");
+}
 
             for (int i = 0; i < numObjects; i++)
             {
@@ -439,7 +457,7 @@ public class AppleMakerNote extends CameraMarkerNote
                     {
                         int byteCount = 1 << (marker & 0x03);
 
-                        if (pos + 1 + byteCount <= block.length)
+if (pos + 1 <= block.length - byteCount)
                         {
                             long val = convertToLong(block, pos + 1, byteCount);
 
