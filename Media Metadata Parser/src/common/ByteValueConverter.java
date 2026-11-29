@@ -449,6 +449,99 @@ public final class ByteValueConverter
     }
 
     /**
+     * Convenience method for decoding an entire byte array into an array of 16-bit signed short
+     * values.
+     *
+     * @param data
+     *        the input byte array
+     * @param order
+     *        the byte order for interpreting the input bytes, using either
+     *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
+     * @return an array of decoded signed short values
+     */
+    public static short[] toShortArray(byte[] data, ByteOrder order)
+    {
+        return toShortArray(data, 0, order);
+    }
+
+    /**
+     * Convenience method for decoding a byte array into an array of 16-bit signed short values
+     * starting at the specified offset.
+     *
+     * @param data
+     *        the input byte array
+     * @param offset
+     *        the offset within the byte array at which to start reading
+     * @param order
+     *        the byte order for interpreting the input bytes, using either
+     *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
+     * @return an array of decoded signed short values
+     *
+     * @throws NullPointerException
+     *         if the input byte array or byte order is null
+     * @throws IndexOutOfBoundsException
+     *         if the offset is out of bounds
+     * @throws IllegalArgumentException
+     *         if the remaining byte count after the offset is not a multiple of 2
+     */
+    public static short[] toShortArray(byte[] data, int offset, ByteOrder order)
+    {
+        Objects.requireNonNull(data, "Input data array cannot be null");
+        return toShortArray(data, offset, data.length - offset, order);
+    }
+
+    /**
+     * Convenience method for decoding a specified number of bytes into an array of 16-bit signed
+     * short values, starting at the specified offset and reading the specified number of bytes.
+     *
+     * @param data
+     *        the input byte array
+     * @param offset
+     *        the starting offset within the byte array
+     * @param length
+     *        the number of bytes to read
+     * @param order
+     *        the byte order for interpreting the input bytes, using either
+     *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
+     * @return an array of decoded signed short values in the range of {@code -32768} to
+     *         {@code 32767}
+     * 
+     * @throws NullPointerException
+     *         if the input byte array or byte order is {@code null}
+     * @throws IndexOutOfBoundsException
+     *         if the offset or length is out of bounds
+     * @throws IllegalArgumentException
+     *         if the remaining byte count after the offset is not a multiple of 2
+     */
+    public static short[] toShortArray(byte[] data, int offset, int length, ByteOrder order)
+    {
+        final int dataSize = 2;
+
+        Objects.requireNonNull(data, "Input data array cannot be null");
+        Objects.requireNonNull(order, "ByteOrder cannot be null");
+
+        if (offset < 0 || length < 0 || offset > data.length || length > data.length - offset)
+        {
+            throw new IndexOutOfBoundsException(String.format("Invalid byte range detected. Offset [%d], Length [%d], Array length [%d]", offset, length, data.length));
+        }
+
+        if (length % dataSize != 0)
+        {
+            throw new IllegalArgumentException("Byte length [" + length + "] must be a multiple of [" + dataSize + "] to convert to short array");
+        }
+
+        int count = length / dataSize;
+        short[] result = new short[count];
+
+        for (int i = 0; i < count; i++)
+        {
+            result[i] = toShort(data, offset + (i * dataSize), order);
+        }
+
+        return result;
+    }
+
+    /**
      * Convenience method for decoding an entire byte array into an array of 16-bit unsigned short
      * values.
      * 
@@ -471,7 +564,35 @@ public final class ByteValueConverter
      * @param data
      *        the input byte array
      * @param offset
+     *        the offset within the byte array at which to start reading
+     * @param order
+     *        the byte order for interpreting the input bytes, using either
+     *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
+     * @return an array of decoded unsigned short values
+     *
+     * @throws NullPointerException
+     *         if the input byte array or byte order is null
+     * @throws IndexOutOfBoundsException
+     *         if the offset is out of bounds
+     * @throws IllegalArgumentException
+     *         if the remaining byte count after the offset is not a multiple of 2
+     */
+    public static int[] toUnsignedShortArray(byte[] data, int offset, ByteOrder order)
+    {
+        Objects.requireNonNull(data, "Input data array cannot be null");
+        return toUnsignedShortArray(data, offset, data.length - offset, order);
+    }
+
+    /**
+     * Convenience method for decoding a byte array into an array of 16-bit unsigned short values,
+     * starting at the specified offset and reading the specified number of bytes.
+     *
+     * @param data
+     *        the input byte array
+     * @param offset
      *        the starting offset within the byte array
+     * @param length
+     *        the number of bytes to read
      * @param order
      *        the byte order for interpreting the input bytes, using either
      *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
@@ -481,31 +602,33 @@ public final class ByteValueConverter
      * @throws NullPointerException
      *         if the input byte array or byte order is {@code null}
      * @throws IndexOutOfBoundsException
-     *         if the offset is out of bounds
+     *         if the specified byte range is outside the input array
      * @throws IllegalArgumentException
      *         if the remaining byte count after the offset is not a multiple of 2
      */
-    public static int[] toUnsignedShortArray(byte[] data, int offset, ByteOrder order)
+    public static int[] toUnsignedShortArray(byte[] data, int offset, int length, ByteOrder order)
     {
+        final int dataSize = 2;
+
         Objects.requireNonNull(data, "Input data array cannot be null");
         Objects.requireNonNull(order, "ByteOrder cannot be null");
 
-        if (offset < 0 || offset > data.length)
+        if (offset < 0 || length < 0 || offset > data.length || length > data.length - offset)
         {
-            throw new IndexOutOfBoundsException("Offset [" + offset + "] is out of bounds for array of length [" + data.length + "]");
+            throw new IndexOutOfBoundsException(String.format("Invalid byte range detected. Offset [%d], Length [%d], Array length [%d]", offset, length, data.length));
         }
 
-        if ((data.length - offset) % 2 != 0)
+        if (length % dataSize != 0)
         {
-            throw new IllegalArgumentException("Byte array length minus offset must be even to convert to unsigned short array");
+            throw new IllegalArgumentException("Byte length [" + length + "] must be a multiple of [" + dataSize + "] to convert to unsigned short array");
         }
 
-        int count = (data.length - offset) / 2;
+        int count = length / dataSize;
         int[] result = new int[count];
 
         for (int i = 0; i < count; i++)
         {
-            result[i] = toUnsignedShort(data, offset + (i * 2), order);
+            result[i] = toUnsignedShort(data, offset + (i * dataSize), order);
         }
 
         return result;
@@ -549,24 +672,51 @@ public final class ByteValueConverter
      */
     public static int[] toIntegerArray(byte[] data, int offset, ByteOrder order)
     {
+        Objects.requireNonNull(data, "Input data array cannot be null");
+        return toIntegerArray(data, offset, data.length - offset, order);
+    }
+
+    /**
+     * Convenience method for decoding a specified number of bytes into an array of 32-bit signed
+     * integer values, starting at the specified offset and reading the specified number of bytes.
+     *
+     * @param data
+     *        the input byte array
+     * @param offset
+     *        the starting offset within the byte array
+     * @param length
+     *        the number of bytes to read
+     * @param order
+     *        the byte order for interpreting the input bytes, using either
+     *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
+     * @return an array of decoded signed integer values in the range of {@code -2147483648} to
+     *         {@code 2147483647}
+     * 
+     * @throws NullPointerException
+     *         if the input byte array or byte order is {@code null}
+     * @throws IndexOutOfBoundsException
+     *         if the offset or length is out of bounds
+     * @throws IllegalArgumentException
+     *         if the remaining byte count after the offset is not a multiple of 4
+     */
+    public static int[] toIntegerArray(byte[] data, int offset, int length, ByteOrder order)
+    {
         final int dataSize = 4;
 
         Objects.requireNonNull(data, "Input data array cannot be null");
         Objects.requireNonNull(order, "ByteOrder cannot be null");
 
-        if (offset < 0 || offset > data.length)
+        if (offset < 0 || length < 0 || offset > data.length || length > data.length - offset)
         {
-            throw new IndexOutOfBoundsException("Offset [" + offset + "] is out of bounds for array of length [" + data.length + "]");
+            throw new IndexOutOfBoundsException(String.format("Invalid byte range detected. Offset [%d], Length [%d], Array length [%d]", offset, length, data.length));
         }
 
-        final int remainingLength = data.length - offset;
-
-        if (remainingLength % dataSize != 0)
+        if (length % dataSize != 0)
         {
-            throw new IllegalArgumentException("Byte array length minus offset (" + remainingLength + ") must be a multiple of [" + dataSize + "] to convert to integer array");
+            throw new IllegalArgumentException("Byte length [" + length + "] must be a multiple of [" + dataSize + "] to convert to integer array");
         }
 
-        int count = remainingLength / dataSize;
+        int count = length / dataSize;
         int[] result = new int[count];
 
         for (int i = 0; i < count; i++)
@@ -603,7 +753,7 @@ public final class ByteValueConverter
      * @param order
      *        the byte order for interpreting the input bytes, using either
      *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
-     * @return an array of decoded long values
+     * @return an array of decoded signed long values
      *
      * @throws NullPointerException
      *         if the input byte array or byte order is null
@@ -615,25 +765,54 @@ public final class ByteValueConverter
     public static long[] toLongArray(byte[] data, int offset, ByteOrder order)
     {
         Objects.requireNonNull(data, "Input data array cannot be null");
+        return toLongArray(data, offset, data.length - offset, order);
+    }
+
+    /**
+     * Convenience method for decoding a specified number of bytes into an array of 64-bit signed
+     * long values, starting at the specified offset and reading the specified number of bytes.
+     *
+     * @param data
+     *        the input byte array
+     * @param offset
+     *        the starting offset within the byte array
+     * @param length
+     *        the number of bytes to read
+     * @param order
+     *        the byte order for interpreting the input bytes, using either
+     *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
+     * @return an array of decoded signed long values
+     * 
+     * @throws NullPointerException
+     *         if the input byte array or byte order is {@code null}
+     * @throws IndexOutOfBoundsException
+     *         if the offset or length is out of bounds
+     * @throws IllegalArgumentException
+     *         if the remaining byte count after the offset is not a multiple of 8
+     */
+    public static long[] toLongArray(byte[] data, int offset, int length, ByteOrder order)
+    {
+        final int dataSize = 8;
+
+        Objects.requireNonNull(data, "Input data array cannot be null");
         Objects.requireNonNull(order, "ByteOrder cannot be null");
 
-        if (offset < 0 || offset > data.length)
+        if (offset < 0 || length < 0 || offset > data.length || length > data.length - offset)
         {
-            throw new IndexOutOfBoundsException("Offset [" + offset + "] is out of bounds for array of length " + data.length);
+            throw new IndexOutOfBoundsException(String.format("Invalid byte range detected. Offset [%d], Length [%d], Array length [%d]", offset, length, data.length));
         }
 
-        int remaining = data.length - offset;
-
-        if (remaining % 8 != 0)
+        if (length % dataSize != 0)
         {
-            throw new IllegalArgumentException("Byte array length minus offset [" + remaining + "] must be a multiple of [8] to convert to long array");
+            throw new IllegalArgumentException("Byte length [" + length + "] must be a multiple of [" + dataSize + "] to convert to long array");
         }
 
-        long[] result = new long[remaining / 8];
+        int count = length / dataSize;
+        long[] result = new long[count];
 
-        for (int i = 0; i < result.length; i++)
+        for (int i = 0; i < count; i++)
         {
-            result[i] = toLong(data, offset + (i * 8), order);
+            result[i] = toLong(data, offset + (i * dataSize), order);
         }
 
         return result;
@@ -677,24 +856,51 @@ public final class ByteValueConverter
      */
     public static float[] toFloatArray(byte[] data, int offset, ByteOrder order)
     {
+        Objects.requireNonNull(data, "Input data array cannot be null");
+        return toFloatArray(data, offset, data.length - offset, order);
+    }
+
+    /**
+     * Convenience method for decoding a specified number of bytes into an array of 32-bit
+     * floating-point values, starting at the specified offset and reading the specified number of
+     * bytes.
+     *
+     * @param data
+     *        the input byte array
+     * @param offset
+     *        the starting offset within the byte array
+     * @param length
+     *        the number of bytes to read
+     * @param order
+     *        the byte order for interpreting the input bytes, using either
+     *        {@code ByteOrder.BIG_ENDIAN} or {@code ByteOrder.LITTLE_ENDIAN}
+     * @return an array of decoded 32-bit floating-point values
+     * 
+     * @throws NullPointerException
+     *         if the input byte array or byte order is {@code null}
+     * @throws IndexOutOfBoundsException
+     *         if the offset or length is out of bounds
+     * @throws IllegalArgumentException
+     *         if the specified length is not a multiple of 4
+     */
+    public static float[] toFloatArray(byte[] data, int offset, int length, ByteOrder order)
+    {
         final int dataSize = 4;
 
         Objects.requireNonNull(data, "Input data array cannot be null");
         Objects.requireNonNull(order, "ByteOrder cannot be null");
 
-        if (offset < 0 || offset > data.length)
+        if (offset < 0 || length < 0 || offset > data.length || length > data.length - offset)
         {
-            throw new IndexOutOfBoundsException("Offset [" + offset + "] is out of bounds for array of length [" + data.length + "]");
+            throw new IndexOutOfBoundsException(String.format("Invalid byte range detected. Offset [%d], Length [%d], Array length [%d]", offset, length, data.length));
         }
 
-        int remaining = data.length - offset;
-
-        if (remaining % dataSize != 0)
+        if (length % dataSize != 0)
         {
-            throw new IllegalArgumentException("Byte array length minus offset [" + remaining + "] must be a multiple of [" + dataSize + "] to convert to float array");
+            throw new IllegalArgumentException("Byte length [" + length + "] must be a multiple of [" + dataSize + "] to convert to float array");
         }
 
-        int count = remaining / dataSize;
+        int count = length / dataSize;
         float[] result = new float[count];
 
         for (int i = 0; i < count; i++)

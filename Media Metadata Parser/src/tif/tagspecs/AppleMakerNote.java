@@ -393,7 +393,8 @@ public class AppleMakerNote extends CameraMarkerNote
      *
      * <p>
      * The decoding approach is based on the binary property list processing implemented in Phil
-     * Harvey's ExifTool.
+     * Harvey's ExifTool. Also see the bplist layout in
+     * <a href="https://newosxbook.com/bonus/bplist.pdf">newosxbook.com/bonus/bplist.pdf</a>
      * </p>
      *
      * @param block
@@ -405,49 +406,35 @@ public class AppleMakerNote extends CameraMarkerNote
      */
     private void processBinaryPropertyList(byte[] block, MediaRecord record, List<MetadataInspectionEvent> events)
     {
-add check for null on block input
-
-        // See https://newosxbook.com/bonus/bplist.pdf
         final byte[] bplist = "bplist00".getBytes(StandardCharsets.UTF_8);
         long epoch = -1, flags = -1, timescale = -1, value = -1;
-        boolean bpmagic = Arrays.equals(Arrays.copyOf(bplist, bplist.length), bplist);
+        boolean bpmagic = Arrays.equals(bplist, Arrays.copyOf(block, bplist.length));
 
-boolean bpmagic = block != null && block.length >= bplist.length + 32
-        && Arrays.equals(bplist, Arrays.copyOf(block, bplist.length));
-
-        if (block != null && block.length > 32 && bpmagic)
+        if (bpmagic && block.length >= bplist.length + 32)
         {
-            int trailerStart = block.length - 32;
-            long offsetTableOffset = convertToLong(block, trailerStart + 24, 8);
-            long numObjects = convertToLong(block, trailerStart + 8, 8);
-            int offsetIntSize = block[trailerStart + 6] & 0xFF;
-            long[] objectOffsets = new long[(int) numObjects];
+            int trailerOffset = block.length - 32;
+            int offsetIntSize = block[trailerOffset + 6] & 0xFF;
+            long numObjects = convertToLong(block, trailerOffset + 8, 8);
+            long offsetTableOffset = convertToLong(block, trailerOffset + 24, 8);
 
-if (offsetTableOffset < 0 || offsetTableOffset > trailerStart
-        || numObjects <= 0 || numObjects > Integer.MAX_VALUE
-        || numObjects > (trailerStart - offsetTableOffset) / offsetIntSize)
-{
-    throw new IOException("Invalid bplist offset table"); // or maybe illegalstateexception
-}
-
-if (offsetIntSize != 1 && offsetIntSize != 2
-        && offsetIntSize != 4 && offsetIntSize != 8)
-{
-    throw new IOException("Invalid bplist offset integer size");
-}
+            if ((offsetIntSize != 1 && offsetIntSize != 2 && offsetIntSize != 4 && offsetIntSize != 8)
+                    || offsetTableOffset < 0
+                    || offsetTableOffset > trailerOffset
+                    || numObjects <= 0
+                    || numObjects > Integer.MAX_VALUE
+                    || numObjects > (trailerOffset - offsetTableOffset) / offsetIntSize)
+            {
+                events.add(new MetadataInspectionEvent(record, "Apple", "RunTime", String.format("Binary Data (%d bytes)", block.length)));
+                return;
+            }
 
             for (int i = 0; i < numObjects; i++)
             {
-                objectOffsets[i] = convertToLong(block, (int) offsetTableOffset + (i * offsetIntSize), offsetIntSize);
-            }
+                long offset = convertToLong(block, (int) offsetTableOffset + (i * offsetIntSize), offsetIntSize);
 
-            // Scan object table for integers
-            for (long offset : objectOffsets)
-            {
-                int pos = (int) offset;
-
-                if (pos < block.length)
+                if (offset >= bplist.length && offset < offsetTableOffset && offset <= Integer.MAX_VALUE)
                 {
+                    int pos = (int) offset;
                     // Integer types: 0x10 (1 byte), 0x11 (2 bytes), 0x12 (4 bytes), 0x13 (8 bytes)
                     int marker = block[pos] & 0xFF;
                     int markerType = marker & 0xF0;
@@ -457,7 +444,7 @@ if (offsetIntSize != 1 && offsetIntSize != 2
                     {
                         int byteCount = 1 << (marker & 0x03);
 
-if (pos + 1 <= block.length - byteCount)
+                        if (pos + 1 <= block.length - byteCount)
                         {
                             long val = convertToLong(block, pos + 1, byteCount);
 
