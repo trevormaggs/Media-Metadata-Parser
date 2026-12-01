@@ -15,6 +15,7 @@ import tif.DirectoryIFD.EntryIFD;
 import tif.IFDHandler;
 import tif.TifFieldType;
 import tif.CameraMarkerNote;
+import tif.DirectoryIFD;
 
 public class AppleMakerNoteTest extends CameraMarkerNote
 {
@@ -22,7 +23,7 @@ public class AppleMakerNoteTest extends CameraMarkerNote
     private static final int PREAMBLE_LENGTH = 12; // 10 bytes signature + 2 bytes version/padding
 
     @Override
-    public boolean supportsMake(String cameraMake)
+    public boolean isVendorSupported(String cameraMake)
     {
         return (cameraMake != null && cameraMake.toLowerCase().contains("apple"));
     }
@@ -258,5 +259,12 @@ public class AppleMakerNoteTest extends CameraMarkerNote
             default:
                 return String.format("Apple_0x%04x", tagId);
         }
+    }
+
+    @Override
+    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    {
+        // TODO Auto-generated method stub
+        return null;
     }
 }

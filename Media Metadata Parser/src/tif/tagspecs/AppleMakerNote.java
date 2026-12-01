@@ -11,12 +11,14 @@ import batch.MediaRecord;
 import batch.MetadataInspectionEvent;
 import common.ByteValueConverter;
 import common.binary.ByteArrayReader;
-import tif.DirectoryIFD.EntryIFD;
-import tif.TifFieldType;
 import tif.CameraMarkerNote;
+import tif.DirectoryIFD;
+import tif.DirectoryIdentifier;
+import tif.DirectoryIFD.EntryIFD;
 import tif.IFDHandler;
 import tif.RationalNumber;
 import tif.TagValueTranslator;
+import tif.TifFieldType;
 
 /**
  * Decodes proprietary Apple iOS and macOS MakerNote binary metadata structures embedded within EXIF
@@ -28,11 +30,11 @@ import tif.TagValueTranslator;
  * based on reverse-engineering the proprietary structures and adapting selected metadata decoding
  * algorithms from Phil Harvey's ExifTool project.
  * </p>
- * 
+ *
  * <p>
  * <strong>Implementation References</strong>
  * </p>
- * 
+ *
  * <p>
  * The primary reference for Apple MakerNote tag definitions is
  * <a href="https://exiftool.org/TagNames/Apple.html">ExifTool's Apple Tags documentation</a>.
@@ -45,11 +47,11 @@ import tif.TagValueTranslator;
  * ExifTool is also used as a reference implementation for validating extracted metadata values
  * against actual image files.
  * </p>
- * 
+ *
  * <p>
  * <strong>Apple MakerNote Binary Specification</strong>
  * </p>
- * 
+ *
  * <table border="1" cellpadding="4" cellspacing="0">
  * <caption>Apple MakerNote Binary Layout</caption>
  * <thead>
@@ -97,7 +99,7 @@ import tif.TagValueTranslator;
  * </tr>
  * </tbody>
  * </table>
- * 
+ *
  * <p>
  * <strong>Binary Property List ({@code bplist00}) Architecture Reference</strong>
  * </p>
@@ -105,10 +107,10 @@ import tif.TagValueTranslator;
  * Complex telemetry tags like {@code RunTime} (0x0003) and {@code AEMatrix} (0x0002) serialize data
  * using Apple's binary property list format ({@code bplist00}).
  * </p>
- * 
+ *
  * <ul>
  * <li><strong>Macro Structural Layout:</strong>
- * 
+ *
  * <pre>
  *     +-----------------------+
  *     | Header (8 bytes)      | -&gt; "bplist00" magic signature
@@ -120,7 +122,7 @@ import tif.TagValueTranslator;
  *     | Trailer (32 bytes)    | -&gt; Metadata block fixed at the very end of the array
  *     +-----------------------+
  * </pre>
- * 
+ *
  * </li>
  * <li><strong>Detailed Trailer Structure (32 bytes from the end of the block):</strong>
  * <p>
@@ -232,7 +234,7 @@ import tif.TagValueTranslator;
  * </p>
  * </li>
  * </ul>
- * 
+ *
  * @author Trevor Maggs
  * @version 1.0
  * @since 27 November 2026
@@ -240,28 +242,28 @@ import tif.TagValueTranslator;
 public class AppleMakerNote extends CameraMarkerNote
 {
     private static final byte[] APPLE_IOS_IDENTIFIER = "Apple iOS\0".getBytes(StandardCharsets.UTF_8);
-    private static final int PREAMBLE_LENGTH = 12; // 10 bytes signature + 2 bytes version/padding
+    private static final int PREAMBLE_LENGTH = 14; // 10 bytes signature + 2 bytes version/padding + 2 bytes byte order
 
     /**
      * Determines whether this metadata handler supports the specified camera manufacturer make.
-     * 
+     *
      * @param cameraMake
      *        the camera manufacturer make string extracted from the image container
      * @return {@code true} if the make contains "apple" (case-insensitive), otherwise {@code false}
      */
     @Override
-    public boolean supportsMake(String cameraMake)
+    public boolean isVendorSupported(String cameraMake)
     {
-        return (cameraMake != null && cameraMake.toLowerCase().contains("apple"));
+        return (cameraMake != null && cameraMake.toLowerCase(Locale.ROOT).contains("apple"));
     }
 
     /**
      * Parses Apple’s proprietary iOS MakerNote binary structure contained in an EXIF file.
-     * 
+     *
      * The decoding approach is based on the binary property list processing implemented in Phil
      * Harvey’s ExifTool. For a visual representation of the binary property list layout, see
      * <a href="https://newosxbook.com/bonus/bplist.pdf">Apple Binary Property List Format</a>
-     * 
+     *
      * @param entry
      *        the TIFF IFD entry that encapsulates the raw Apple MakerNote byte array to be unpacked
      * @param record
@@ -271,12 +273,11 @@ public class AppleMakerNote extends CameraMarkerNote
     @Override
     public List<MetadataInspectionEvent> processMakerNote(EntryIFD entry, MediaRecord record)
     {
-        final int headerLength = 14;
         byte[] rawBytes = entry.getByteArray();
         List<MetadataInspectionEvent> events = new ArrayList<>();
         boolean magic = Arrays.equals(Arrays.copyOf(rawBytes, APPLE_IOS_IDENTIFIER.length), APPLE_IOS_IDENTIFIER);
 
-        if (rawBytes == null || rawBytes.length < PREAMBLE_LENGTH + 4 || !magic)
+        if (rawBytes == null || rawBytes.length < PREAMBLE_LENGTH + 2 || !magic)
         {
             return Collections.emptyList();
         }
@@ -284,7 +285,7 @@ public class AppleMakerNote extends CameraMarkerNote
         try (ByteArrayReader reader = new ByteArrayReader(rawBytes, ByteOrder.BIG_ENDIAN))
         {
             // Jump straight to the beginning of EntryCount
-            reader.seek(headerLength);
+            reader.seek(PREAMBLE_LENGTH);
 
             int entryCount = reader.readUnsignedShort();
 
@@ -467,7 +468,7 @@ public class AppleMakerNote extends CameraMarkerNote
     /**
      * Translates a numeric RunTime flag bitmask into a comma-separated description of active states
      * (e.g., Valid, Rounded, Infinity).
-     * 
+     *
      * @param flags
      *        the raw integer flag bitmask
      * @return a human-readable description of the active flag states
@@ -512,7 +513,7 @@ public class AppleMakerNote extends CameraMarkerNote
     /**
      * Translates a given MakerNote tag ID and its raw unpacked value into a standardized metadata
      * property name and formatted string value pair.
-     * 
+     *
      * @param tagId
      *        the 16-bit unsigned TIFF tag identifier
      * @param rawData
@@ -715,7 +716,7 @@ public class AppleMakerNote extends CameraMarkerNote
 
     /**
      * Translates auto-exposure or auto-focus stability numeric codes into "Yes" or "No" strings.
-     * 
+     *
      * @param rawData
      *        the raw stability indicator object
      * @return "Yes" if the value equals 1, "No" otherwise (or string representation if non-numeric)
@@ -735,7 +736,7 @@ public class AppleMakerNote extends CameraMarkerNote
     /**
      * Translates numeric image capture type codes into descriptive capture mode labels
      * (e.g., ProRAW, Portrait, Photo).
-     * 
+     *
      * @param rawData
      *        the raw image capture type numeric value
      * @return the descriptive capture type string, or the numeric value string if unrecognized
@@ -781,7 +782,7 @@ public class AppleMakerNote extends CameraMarkerNote
     /**
      * Unpacks a raw integer bitmask into a comma-separated list of active bit indices
      * enclosed in square brackets (e.g., {@code [1], [16]}), matching ExifTool behavior.
-     * 
+     *
      * @param rawData
      *        the raw numeric bitmask value
      * @return a comma-separated string of bracketed active bit indices, or "0" if none set
@@ -816,7 +817,7 @@ public class AppleMakerNote extends CameraMarkerNote
      * The implementation is based on the corresponding Perl code in ExifTool'<a href=
      * "https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm">github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm</a>
      * </p>
-     * 
+     *
      * @param rawData
      *        the original data extracted from the MakerNote segment
      * @return a formatted string containing the unpacked subfield values,
@@ -844,7 +845,7 @@ public class AppleMakerNote extends CameraMarkerNote
     /**
      * Translates SceneFlags bitmask values using 1-based indexing to match ExifTool's exact output
      * format.
-     * 
+     *
      * @param rawData
      *        the raw numeric SceneFlags value
      * @return a comma-separated string of 1-based bracketed active bit indices
@@ -874,7 +875,7 @@ public class AppleMakerNote extends CameraMarkerNote
     /**
      * Translates camera type integer codes into descriptive lens or position labels
      * (e.g., Back Wide, Front, Back Ultra Wide).
-     * 
+     *
      * @param rawData
      *        the raw camera type numeric value
      * @return the descriptive camera position string, or the numeric value string if unrecognized
@@ -909,7 +910,7 @@ public class AppleMakerNote extends CameraMarkerNote
     /**
      * Utility method to convert a specified byte slice from a source byte array into an unsigned
      * integer represented as a Java {@code long}.
-     * 
+     *
      * @param src
      *        the source byte array
      * @param offset
@@ -931,5 +932,69 @@ public class AppleMakerNote extends CameraMarkerNote
         }
 
         return result;
+    }
+
+    @Override
+    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    {
+        DirectoryIFD ifd = new DirectoryIFD(DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
+
+        if (entry != null)
+        {
+            byte[] rawBytes = entry.getByteArray();
+
+            if (rawBytes != null && rawBytes.length >= PREAMBLE_LENGTH + 2)
+            {
+                boolean magic = Arrays.equals(Arrays.copyOf(rawBytes, APPLE_IOS_IDENTIFIER.length), APPLE_IOS_IDENTIFIER);
+
+                if (magic)
+                {
+                    try (ByteArrayReader reader = new ByteArrayReader(rawBytes, ByteOrder.BIG_ENDIAN))
+                    {
+                        /* Jump straight to the beginning of EntryCount */
+                        reader.seek(PREAMBLE_LENGTH);
+
+                        int entryCount = reader.readUnsignedShort();
+
+                        /* Ensure the complete entry table is available */
+                        if (entryCount > reader.remaining() / 12)
+                        {
+                            return null;
+                        }
+
+                        /* Process all 12-byte entries in this IFD sequentially */
+                        for (int i = 0; i < entryCount; i++)
+                        {
+                            int tagId = reader.readUnsignedShort();
+                            TifFieldType fieldType = TifFieldType.getTiffType(reader.readUnsignedShort());
+                            long count = reader.readUnsignedInteger();
+                            byte[] valueBytes = reader.readBytes(4);
+                            long valueOrOffset = ByteValueConverter.toUnsignedInteger(valueBytes, reader.getByteOrder());
+                            long totalBytes = count * fieldType.getFieldSize();
+
+                            if (totalBytes > IFDHandler.ENTRY_MAX_VALUE_LENGTH && totalBytes <= reader.length() && valueOrOffset <= reader.length() - totalBytes)
+                            {
+                                valueBytes = reader.peek(valueOrOffset, (int) totalBytes);
+                            }
+
+                            /* Resolve the Apple MakerNote tag identifier */
+                            if (TifFieldType.dataTypeinRange(fieldType.getDataType()))
+                            {
+                                Taggable tagEnum = TagIFD_Apple.getTag(tagId);
+                                ifd.add(new EntryIFD(tagEnum, fieldType, count, valueOrOffset, valueBytes, reader.getByteOrder()));
+                            }
+                        }
+                    }
+
+                    catch (Exception exc)
+                    {
+                        exc.printStackTrace();
+                        return null;
+                    }
+                }
+            }
+        }
+
+        return ifd;
     }
 }

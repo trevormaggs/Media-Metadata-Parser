@@ -10,6 +10,7 @@ import batch.MetadataInspectionEvent;
 import common.ByteValueConverter;
 import common.binary.ByteArrayReader;
 import tif.CameraMarkerNote;
+import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 import tif.IFDHandler;
 import tif.TifFieldType;
@@ -17,7 +18,7 @@ import tif.TifFieldType;
 public class CanonMakerNote extends CameraMarkerNote
 {
     @Override
-    public boolean supportsMake(String cameraMake)
+    public boolean isVendorSupported(String cameraMake)
     {
         return cameraMake != null && cameraMake.toLowerCase().contains("canon");
     }
@@ -114,6 +115,13 @@ public class CanonMakerNote extends CameraMarkerNote
 
     private String[] translateCanonTag(int tagId, Object rawValue)
     {
+        return null;
+    }
+
+    @Override
+    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    {
+        // TODO Auto-generated method stub
         return null;
     }
 }

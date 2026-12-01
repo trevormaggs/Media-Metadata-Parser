@@ -10,6 +10,7 @@ import common.DigitalSignature;
 import common.Utils;
 import logger.LogFactory;
 import tif.DirectoryIFD.EntryIFD;
+import tif.tagspecs.TagIFD_Exif;
 import tif.tagspecs.TagIFD_Extension;
 import xmp.XmpDirectory;
 import xmp.XmpHandler;
@@ -257,14 +258,14 @@ public class TifParser extends AbstractImageParser<TifMetadata>
      * @param handler
      *        the {@link IFDHandler} containing the successfully parsed structures
      */
-    private static void populateMetadata(TifMetadata target, IFDHandler handler)
+    private static void populateMetadata(TifMetadata tif, IFDHandler handler)
     {
         List<DirectoryIFD> directories = handler.getDirectories();
-        target.setByteOrder(handler.getTifByteOrder());
+        tif.setByteOrder(handler.getTifByteOrder());
 
         for (DirectoryIFD dir : directories)
         {
-            target.addDirectory(dir);
+            tif.addDirectory(dir);
         }
 
         // Traverse in reverse to honour the "last-one-wins" XMP strategy
@@ -279,7 +280,7 @@ public class TifParser extends AbstractImageParser<TifMetadata>
                 try
                 {
                     XmpDirectory xmpDir = XmpHandler.addXmpDirectory(rawXmp);
-                    target.addXmpDirectory(xmpDir);
+                    tif.addXmpDirectory(xmpDir);
                     break;
                 }
 
@@ -292,7 +293,34 @@ public class TifParser extends AbstractImageParser<TifMetadata>
 
         if (handler.isDngVersion())
         {
-            target.setImageFormat(DigitalSignature.DNG);
+            tif.setImageFormat(DigitalSignature.DNG);
         }
+    }
+
+    private static TifMetadataProvider processMakerNotes(TifMetadataProvider tif)
+    {
+        String cameraMake = CameraMarkerNote.getCameraTypeMakerNote(tif);
+
+        if (!cameraMake.isEmpty())
+        {
+            DirectoryIFD exifDir = tif.getDirectory(DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY);
+
+            if (exifDir != null && exifDir.hasTag(TagIFD_Exif.EXIF_MAKER_NOTE))
+            {
+                EntryIFD makerNote = exifDir.getTagEntry(TagIFD_Exif.EXIF_MAKER_NOTE);
+
+                if (makerNote != null)
+                {
+                    DirectoryIFD newDir = CameraMarkerNote.handle(cameraMake, makerNote);
+
+                    if (newDir != null)
+                    {
+                        tif.addDirectory(newDir);
+                    }
+                }
+            }
+        }
+
+        return tif;
     }
 }
