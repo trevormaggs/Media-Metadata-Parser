@@ -1,4 +1,4 @@
-package tif.tagspecs;
+package tif.makernote;
 
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -9,7 +9,6 @@ import batch.MediaRecord;
 import batch.MetadataInspectionEvent;
 import common.ByteValueConverter;
 import common.binary.ByteArrayReader;
-import tif.CameraMakerNote;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 import tif.IFDHandler;

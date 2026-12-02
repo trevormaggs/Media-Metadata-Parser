@@ -29,9 +29,9 @@ import png.PngDirectory;
 import png.PngMetadataProvider;
 import png.PngParser;
 import progressbar.ProgressListener;
-import tif.CameraMakerNote;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
+import tif.makernote.CameraMakerNote;
 import tif.DirectoryIdentifier;
 import tif.TifMetadata;
 import tif.TifMetadataProvider;
@@ -354,32 +354,6 @@ public final class MetadataInspector
                         {
                             emitMetadataEvent(new MetadataInspectionEvent(record, groupName, item.getKey(), value));
                         }
-                    }
-                }
-            }
-        }
-    }
-
-    private void processDirectoriesIFD2(TifMetadataProvider tif, MediaRecord record)
-    {
-        String vendorGroup = CameraMakerNote.getVendorGroup(CameraMakerNote.getCameraMake(tif));
-
-        for (DirectoryIFD ifd : tif)
-        {
-            DirectoryIdentifier dirType = ifd.getDirectoryType();
-            String groupName = (dirType == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && !vendorGroup.isEmpty() ? vendorGroup : dirType.getDescription());
-
-            for (EntryIFD entry : ifd)
-            {
-                Taggable tag = entry.getTag();
-
-                if (tag != null && !(dirType == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && tag == TagIFD_Exif.EXIF_MAKER_NOTE))
-                {
-                    String value = tag.translate(entry.getData());
-
-                    if (value != null && !value.isEmpty())
-                    {
-                        emitMetadataEvent(new MetadataInspectionEvent(record, groupName, tag.getDescription(), value));
                     }
                 }
             }

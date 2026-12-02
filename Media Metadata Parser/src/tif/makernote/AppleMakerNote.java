@@ -1,4 +1,4 @@
-package tif.tagspecs;
+package tif.makernote;
 
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -8,9 +8,10 @@ import batch.MediaRecord;
 import batch.MetadataInspectionEvent;
 import common.ByteValueConverter;
 import common.binary.ByteArrayReader;
-import tif.CameraMakerNote;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
+import tif.tagspecs.TagIFD_Apple;
+import tif.tagspecs.Taggable;
 import tif.DirectoryIdentifier;
 import tif.IFDHandler;
 import tif.TifFieldType;
@@ -51,7 +52,10 @@ public class AppleMakerNote extends CameraMakerNote
 
             try (ByteArrayReader reader = new ByteArrayReader(rawBytes, ByteOrder.BIG_ENDIAN))
             {
-                // Header = 10 bytes signature + 2 bytes version/padding + 2 bytes byte order
+                /*
+                 * Jump to the beginning of EntryCount, skipping the header (10 bytes signature + 2
+                 * bytes version/padding + 2 bytes byte order).
+                 */
                 reader.seek(PREAMBLE_LENGTH);
 
                 int entryCount = reader.readUnsignedShort();
@@ -61,33 +65,34 @@ public class AppleMakerNote extends CameraMakerNote
                     return null;
                 }
 
+                /* Process all 12-byte entries in this IFD sequentially */
                 for (int i = 0; i < entryCount; i++)
                 {
                     int tagId = reader.readUnsignedShort();
-                    int rawType = reader.readUnsignedShort();
+                    int type = reader.readUnsignedShort();
                     long count = reader.readUnsignedInteger();
                     byte[] valueBytes = reader.readBytes(4);
                     long valueOrOffset = ByteValueConverter.toUnsignedInteger(valueBytes, reader.getByteOrder());
                     Taggable tagEnum = TagIFD_Apple.getTag(tagId);
 
-                    if (tagEnum.getClass() == TagIFD_Unknown.class)
+                    if (tagEnum.isUnknown())
                     {
                         continue;
                     }
 
-                    if (rawType == APPLE_LONG8_TYPE)
+                    if (count == 1 && type == APPLE_LONG8_TYPE)
                     {
-                        EntryIFD long8 = readLong8Entry(reader, tagEnum, count, valueOrOffset);
+                        EntryIFD long8Entry = readLong8Entry(reader, tagEnum, valueOrOffset);
 
-                        if (long8 != null)
+                        if (long8Entry != null)
                         {
-                            ifd.add(long8);
+                            ifd.add(long8Entry);
                         }
 
                         continue;
                     }
 
-                    TifFieldType fieldType = TifFieldType.getTiffType(rawType);
+                    TifFieldType fieldType = TifFieldType.getTiffType(type);
 
                     if (fieldType == TifFieldType.TYPE_ERROR || !TifFieldType.dataTypeinRange(fieldType.getDataType()))
                     {
@@ -114,7 +119,7 @@ public class AppleMakerNote extends CameraMakerNote
 
             catch (Exception exc)
             {
-                // Malformed MakerNote detected. Log it?
+                // Malformed MakerNote detected.
             }
         }
 
@@ -129,15 +134,32 @@ public class AppleMakerNote extends CameraMakerNote
     }
 
     /**
-     * Reads an Apple 64-bit integer entry. Only a single value that fits in 32 bits is supported,
-     * which covers the known tags. It is stored as an unsigned 32-bit entry. The MakerNote is
-     * always big-endian, so the high word comes first.
+     * Reads a single 64-bit integer entry (type 16, LONG8) from an Apple MakerNote.
      *
-     * @return the entry, or {@code null} if it is unsupported or lies outside the buffer
+     * <p>
+     * LONG8 is not part of TIFF 6.0. It comes from the BigTIFF extension, but Apple uses it for
+     * some tags, such as LivePhotoVideoIndex and SceneFlags, so it is handled here instead of in
+     * {@link TifFieldType}. The value is kept only if its most significant 32 bits are zero. In
+     * that case the least significant 32 bits hold the complete value, and they are stored as an
+     * unsigned 32-bit ({@code TYPE_LONG_U}) entry. The MakerNote is always big-endian.
+     * </p>
+     *
+     * <p>
+     * Only a single value is supported, so the caller must check that the entry's count is 1.
+     * </p>
+     *
+     * @param reader
+     *        the reader over the MakerNote buffer
+     * @param tag
+     *        the tag associated with the entry
+     * @param offset
+     *        the offset of the 8-byte value, relative to the start of the MakerNote buffer
+     * @return the entry, or {@code null} if the value does not fit in an unsigned 32-bit integer or
+     *         lies outside the buffer
      */
-    private static EntryIFD readLong8Entry(ByteArrayReader reader, Taggable tag, long count, long offset)
+    private static EntryIFD readLong8Entry(ByteArrayReader reader, Taggable tag, long offset)
     {
-        if (count == 1 && offset <= reader.length() - 8)
+        if (offset <= reader.length() - 8)
         {
             byte[] raw = reader.peek(offset, 8);
             long value = ByteValueConverter.toLong(raw, reader.getByteOrder());

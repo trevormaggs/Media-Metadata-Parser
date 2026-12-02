@@ -1,14 +1,9 @@
 package tif.tagspecs;
 
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import batch.MediaRecord;
-import batch.MetadataInspectionEvent;
 import tif.DirectoryIFD.EntryIFD;
+import tif.makernote.AppleRunTime;
 import tif.DirectoryIdentifier;
 import tif.RationalNumber;
 import tif.TagHint;
@@ -153,6 +148,22 @@ public enum TagIFD_Apple implements Taggable
         return TagValueTranslator.toStringValue(rawData, getHint());
     }
 
+    @Override
+    public Map<String, String> expand(EntryIFD entry)
+    {
+        if (this == RUN_TIME)
+        {
+            AppleRunTime runTime = AppleRunTime.parse(entry.getByteArray());
+
+            if (runTime != null)
+            {
+                return runTime.toMap();
+            }
+        }
+
+        return Taggable.super.expand(entry);
+    }
+
     /**
      * Returns the Apple MakerNote tag associated with the specified ID.
      *
@@ -173,7 +184,7 @@ public enum TagIFD_Apple implements Taggable
         return new TagIFD_Unknown(tagID, DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
     }
 
-    private static Object translateBinary(Object rawData)
+    private Object translateBinary(Object rawData)
     {
         if (rawData instanceof byte[])
         {
@@ -340,198 +351,5 @@ public enum TagIFD_Apple implements Taggable
         }
 
         return value;
-    }
-
-    /**
-     * Parses an Apple binary property list ({@code bplist00}) byte block, useful for decoding the
-     * RunTime MakerNote tag (0x0003), extracting the object offset table and scanning integer
-     * objects to identify RunTime components.
-     *
-     * <p>
-     * The decoding approach is based on the binary property list processing implemented in Phil
-     * Harvey's ExifTool. Also see the bplist layout in
-     * <a href="https://newosxbook.com/bonus/bplist.pdf">newosxbook.com/bonus/bplist.pdf</a>
-     * </p>
-     *
-     * @param block
-     *        the raw binary property list byte array
-     * @param record
-     *        the target media record associated with the inspection batch
-     * @param events
-     *        the completed list of metadata inspection events to append to
-     */
-    private void processBinaryPropertyList(byte[] block, MediaRecord record, List<MetadataInspectionEvent> events)
-    {
-        final byte[] bplist = "bplist00".getBytes(StandardCharsets.UTF_8);
-        long epoch = -1, flags = -1, timescale = -1, value = -1;
-        boolean bpmagic = Arrays.equals(bplist, Arrays.copyOf(block, bplist.length));
-
-        if (bpmagic && block.length >= bplist.length + 32)
-        {
-            int trailerOffset = block.length - 32;
-            int offsetIntSize = block[trailerOffset + 6] & 0xFF;
-            long numObjects = convertToLong(block, trailerOffset + 8, 8);
-            long offsetTableOffset = convertToLong(block, trailerOffset + 24, 8);
-
-            if ((offsetIntSize != 1 && offsetIntSize != 2 && offsetIntSize != 4 && offsetIntSize != 8)
-                    || offsetTableOffset < 0
-                    || offsetTableOffset > trailerOffset
-                    || numObjects <= 0
-                    || numObjects > Integer.MAX_VALUE
-                    || numObjects > (trailerOffset - offsetTableOffset) / offsetIntSize)
-            {
-                events.add(new MetadataInspectionEvent(record, "Apple", "RunTime", String.format("Binary Data (%d bytes)", block.length)));
-                return;
-            }
-
-            for (int i = 0; i < numObjects; i++)
-            {
-                long offset = convertToLong(block, (int) offsetTableOffset + (i * offsetIntSize), offsetIntSize);
-
-                if (offset >= bplist.length && offset < offsetTableOffset && offset <= Integer.MAX_VALUE)
-                {
-                    int pos = (int) offset;
-                    // Integer types: 0x10 (1 byte), 0x11 (2 bytes), 0x12 (4 bytes), 0x13 (8 bytes)
-                    int marker = block[pos] & 0xFF;
-                    int markerType = marker & 0xF0;
-
-                    // 0x10 indicates Integer values only
-                    if (markerType == 0x10)
-                    {
-                        int byteCount = 1 << (marker & 0x03);
-
-                        if (pos + 1 <= block.length - byteCount)
-                        {
-                            long val = convertToLong(block, pos + 1, byteCount);
-
-                            if (val == 1000000000L)
-                            {
-                                timescale = val;
-                            }
-
-                            else if (val == 0 && epoch == -1)
-                            {
-                                epoch = val;
-                            }
-
-                            else if ((val == 0 || val == 1) && flags == -1 && timescale != -1)
-                            {
-                                flags = val;
-                            }
-
-                            else if (val > 10000)
-                            {
-                                value = val;
-                            }
-                        }
-                    }
-                }
-            }
-
-            long valNum = (value != -1 ? value : 0L);
-            long ts = (timescale != -1 ? timescale : 1000000000L);
-            long flagNum = (flags != -1 ? flags : 1L);
-            String flagDesc = translateRunTimeFlags((int) flagNum);
-            long epochNum = (epoch != -1 ? epoch : 0L);
-            double seconds = (double) valNum / ts;
-
-            events.add(new MetadataInspectionEvent(record, "Apple", "RunTimeValue", valNum));
-            events.add(new MetadataInspectionEvent(record, "Apple", "RunTimeScale", ts));
-            events.add(new MetadataInspectionEvent(record, "Apple", "RunTimeFlags", flagDesc));
-            events.add(new MetadataInspectionEvent(record, "Apple", "RunTimeEpoch", epochNum));
-            events.add(new MetadataInspectionEvent(record, "Apple", "RunTime", String.format(Locale.ROOT, "%.3fs", seconds)));
-
-            return;
-        }
-
-        events.add(new MetadataInspectionEvent(record, "Apple", "RunTime", String.format("Binary Data (%d bytes)", block.length)));
-    }
-
-    /**
-     * Translates a numeric RunTime flag bitmask into a comma-separated description of active states
-     * (e.g., Valid, Rounded, Infinity).
-     *
-     * @param flags
-     *        the raw integer flag bitmask
-     * @return a human-readable description of the active flag states
-     */
-    private String translateRunTimeFlags(int flags)
-    {
-        if (flags != 0)
-        {
-            List<String> flagName = new ArrayList<>();
-
-            if ((flags & 0x01) != 0)
-            {
-                flagName.add("Valid");
-            }
-
-            if ((flags & 0x02) != 0)
-            {
-                flagName.add("Rounded");
-            }
-
-            if ((flags & 0x04) != 0)
-            {
-                flagName.add("+Infinity");
-            }
-
-            if ((flags & 0x08) != 0)
-            {
-                flagName.add("-Infinity");
-            }
-
-            if ((flags & 0x10) != 0)
-            {
-                flagName.add("Indefinite");
-            }
-
-            return (flagName.isEmpty() ? "Unknown (" + flags + ")" : String.join(", ", flagName));
-        }
-
-        return "Not Valid";
-    }
-
-    /**
-     * Utility method to convert a specified byte slice from a source byte array into an unsigned
-     * integer represented as a Java {@code long}.
-     *
-     * @param src
-     *        the source byte array
-     * @param offset
-     *        the starting byte offset within the source array
-     * @param length
-     *        the number of bytes to read (1, 2, 4, or 8)
-     * @return the converted integer value as a {@code long}
-     */
-    private static long convertToLong(byte[] src, int offset, int length)
-    {
-        long result = 0;
-
-        for (int i = 0; i < length; i++)
-        {
-            if ((offset + i) < src.length)
-            {
-                result = (result << 8) | (src[offset + i] & 0xFF);
-            }
-        }
-
-        return result;
-    }
-    
-    @Override
-    public Map<String, String> expand(EntryIFD entry)
-    {
-        if (this == RUN_TIME)
-        {
-            AppleRunTime runTime = AppleRunTime.parse(entry.getByteArray());
-
-            if (runTime != null)
-            {
-                return runTime.toMap();
-            }
-        }
-
-        return Taggable.super.expand(entry);
     }
 }

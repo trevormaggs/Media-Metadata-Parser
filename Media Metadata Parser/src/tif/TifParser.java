@@ -10,6 +10,7 @@ import common.DigitalSignature;
 import common.Utils;
 import logger.LogFactory;
 import tif.DirectoryIFD.EntryIFD;
+import tif.makernote.CameraMakerNote;
 import tif.tagspecs.TagIFD_Exif;
 import tif.tagspecs.TagIFD_Extension;
 import xmp.XmpDirectory;
@@ -272,7 +273,6 @@ public class TifParser extends AbstractImageParser<TifMetadata>
 
         if (newDir != null)
         {
-            //System.out.printf("%s\n", newDir);
             tif.addDirectory(newDir);
         }
 

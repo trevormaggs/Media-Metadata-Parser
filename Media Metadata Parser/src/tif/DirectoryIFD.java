@@ -132,7 +132,7 @@ public class DirectoryIFD implements Directory<EntryIFD>
          */
         public byte[] getByteArray()
         {
-            return (value != null) ? Arrays.copyOf(value, value.length) : null;
+            return (value != null ? Arrays.copyOf(value, value.length) : null);
         }
 
         /**

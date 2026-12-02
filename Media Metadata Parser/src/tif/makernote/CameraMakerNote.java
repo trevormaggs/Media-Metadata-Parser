@@ -1,14 +1,15 @@
-package tif;
+package tif.makernote;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import batch.MediaRecord;
 import batch.MetadataInspectionEvent;
+import tif.DirectoryIFD;
+import tif.DirectoryIdentifier;
+import tif.TagValueTranslator;
+import tif.TifMetadataProvider;
 import tif.DirectoryIFD.EntryIFD;
-import tif.tagspecs.AppleMakerNote;
-import tif.tagspecs.CanonMakerNote;
-import tif.tagspecs.NikonMakerNote;
 import tif.tagspecs.TagIFD_Baseline;
 
 public abstract class CameraMakerNote
