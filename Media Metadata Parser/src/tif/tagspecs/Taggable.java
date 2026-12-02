@@ -1,5 +1,8 @@
 package tif.tagspecs;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.TagHint;
 import tif.TagValueTranslator;
@@ -7,7 +10,7 @@ import tif.TagValueTranslator;
 public interface Taggable
 {
     String COLUMN_FORMAT = "%-16s%-32s: %s%n";
-    
+
     /**
      * @return the 16-bit numerical Tag ID (e.g., 0x0100 for ImageWidth)
      */
@@ -47,6 +50,23 @@ public interface Taggable
     default String translate(Object val)
     {
         return (val == null ? "" : TagValueTranslator.toStringValue(val, getHint()));
+    }
+
+    /**
+     * Expands this tag into one or more name/value pairs for display. Most tags yield a single
+     * pair. A tag that packs several values into one entry (for example Apple RunTime) overrides
+     * it.
+     *
+     * @param entry
+     *        the entry holding the tag's data
+     * @return an insertion-ordered map of display name to formatted value
+     */
+    default Map<String, String> expand(EntryIFD entry)
+    {
+        Map<String, String> map = new LinkedHashMap<String, String>();
+        map.put(getDescription(), translate(entry.getData()));
+
+        return map;
     }
 
     /**

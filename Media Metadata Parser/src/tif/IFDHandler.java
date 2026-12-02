@@ -17,7 +17,6 @@ import tif.DirectoryIFD.EntryIFD;
 import tif.tagspecs.TagIFD_Baseline;
 import tif.tagspecs.TagIFD_DNG;
 import tif.tagspecs.TagIFD_Pointer;
-import tif.tagspecs.TagRegistry;
 import tif.tagspecs.Taggable;
 
 /**

@@ -1,8 +1,14 @@
 package tif.tagspecs;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import batch.MediaRecord;
+import batch.MetadataInspectionEvent;
+import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.RationalNumber;
 import tif.TagHint;
@@ -11,8 +17,8 @@ import tif.TagValueTranslator;
 public enum TagIFD_Apple implements Taggable
 {
     MAKER_NOTE_VERSION(0x0001, "MakerNoteVersion"),
-    AE_MATRIX(0x0002, "AEMatrix"),
-    RUN_TIME(0x0003, "RunTime"),
+    AE_MATRIX(0x0002, "AEMatrix", TagHint.HINT_BYTE_STREAM),
+    RUN_TIME(0x0003, "RunTime", TagHint.HINT_BYTE_STREAM),
     AE_STABLE(0x0004, "AEStable"),
     AE_TARGET(0x0005, "AETarget"),
     AE_AVERAGE(0x0006, "AEAverage"),
@@ -43,19 +49,26 @@ public enum TagIFD_Apple implements Taggable
     HDR_GAIN(0x0030, "HDRGain"),
     AF_MEASURED_DEPTH(0x0038, "AFMeasuredDepth"),
     AF_CONFIDENCE(0x003D, "AFConfidence"),
-    COLOR_CORRECTION_MATRIX(0x003E, "ColorCorrectionMatrix"),
+    COLOR_CORRECTION_MATRIX(0x003E, "ColorCorrectionMatrix", TagHint.HINT_BYTE_STREAM),
     GREEN_GHOST_MITIGATION_STATUS(0x003F, "GreenGhostMitigationStatus"),
     SEMANTIC_STYLE(0x0040, "SemanticStyle"),
     SEMANTIC_STYLE_RENDERING_VERSION(0x0041, "SemanticStyleRenderingVer"),
     SEMANTIC_STYLE_PRESET(0x0042, "SemanticStylePreset");
 
     private final int numID;
+    private final TagHint hint;
     private final String desc;
 
     private TagIFD_Apple(int id, String desc)
     {
+        this(id, desc, TagHint.HINT_DEFAULT);
+    }
+
+    private TagIFD_Apple(int id, String desc, TagHint clue)
+    {
         this.numID = id;
         this.desc = desc;
+        this.hint = clue;
     }
 
     @Override
@@ -67,7 +80,7 @@ public enum TagIFD_Apple implements Taggable
     @Override
     public TagHint getHint()
     {
-        return TagHint.HINT_DEFAULT;
+        return hint;
     }
 
     @Override
@@ -95,10 +108,8 @@ public enum TagIFD_Apple implements Taggable
         switch (this)
         {
             case AE_MATRIX:
-                if (rawData instanceof byte[])
-                {
-                    rawData = String.format("Binary Data (%d bytes)", ((byte[]) rawData).length);
-                }
+            case RUN_TIME:
+                rawData = translateBinary(rawData);
             break;
 
             case AE_STABLE:
@@ -123,15 +134,12 @@ public enum TagIFD_Apple implements Taggable
             break;
 
             case IMAGE_PROCESSING_FLAGS:
-                rawData = translateImageProcessingFlags(rawData);
+            case SCENE_FLAGS:
+                rawData = translateBitmask(rawData);
             break;
 
             case AF_PERFORMANCE:
                 rawData = translateAFPerformance(rawData);
-            break;
-
-            case SCENE_FLAGS:
-                rawData = translateSceneFlags(rawData);
             break;
 
             case CAMERA_TYPE:
@@ -165,6 +173,16 @@ public enum TagIFD_Apple implements Taggable
         return new TagIFD_Unknown(tagID, DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
     }
 
+    private static Object translateBinary(Object rawData)
+    {
+        if (rawData instanceof byte[])
+        {
+            return String.format(Locale.ROOT, "Binary data (%d bytes)", ((byte[]) rawData).length);
+        }
+
+        return rawData;
+    }
+
     /**
      * Translates auto-exposure or auto-focus stability numeric codes into "Yes" or "No" strings.
      *
@@ -185,8 +203,8 @@ public enum TagIFD_Apple implements Taggable
     }
 
     /**
-     * Translates numeric image capture type codes into descriptive capture mode labels
-     * (e.g., ProRAW, Portrait, Photo).
+     * Translates numeric image capture type codes into descriptive capture mode labels, such as
+     * ProRAW, Portrait, Photo.
      *
      * @param rawData
      *        the raw image capture type numeric value
@@ -230,34 +248,30 @@ public enum TagIFD_Apple implements Taggable
         return value;
     }
 
-    /**
-     * Unpacks a raw integer bitmask into a comma-separated list of active bit indices
-     * enclosed in square brackets (e.g., {@code [1], [16]}), matching ExifTool behavior.
-     *
-     * @param rawData
-     *        the raw numeric bitmask value
-     * @return a comma-separated string of bracketed active bit indices, or "0" if none set
-     */
-    private String translateImageProcessingFlags(Object rawData)
+    private static Object translateBitmask(Object rawData)
     {
         if (rawData instanceof Number)
         {
             long flags = ((Number) rawData).longValue();
-            List<String> activeFlags = new ArrayList<>();
+            StringBuilder sb = new StringBuilder();
 
-            // Loop through all 32 bit positions just like ExifTool's bitmask evaluator
             for (int i = 0; i < 32; i++)
             {
                 if ((flags & (1L << i)) != 0)
                 {
-                    activeFlags.add("[" + i + "]");
+                    if (sb.length() > 0)
+                    {
+                        sb.append(", ");
+                    }
+
+                    sb.append('[').append(i).append(']');
                 }
             }
 
-            return activeFlags.isEmpty() ? "0" : String.join(", ", activeFlags);
+            return (sb.length() == 0 ? "(none)" : sb.toString());
         }
 
-        return rawData != null ? rawData.toString() : null;
+        return rawData;
     }
 
     /**
@@ -294,36 +308,6 @@ public enum TagIFD_Apple implements Taggable
     }
 
     /**
-     * Translates SceneFlags bitmask values using 1-based indexing to match ExifTool's exact output
-     * format.
-     *
-     * @param rawData
-     *        the raw numeric SceneFlags value
-     * @return a comma-separated string of 1-based bracketed active bit indices
-     */
-    private String translateSceneFlags(Object rawData)
-    {
-        if (rawData instanceof Number)
-        {
-            long flags = ((Number) rawData).longValue();
-            List<String> activeFlags = new ArrayList<>();
-
-            // ExifTool evaluates SceneFlags using 1-based bit indexing (i + 1)
-            for (int i = 0; i < 32; i++)
-            {
-                if ((flags & (1L << i)) != 0)
-                {
-                    activeFlags.add("[" + (i + 1) + "]");
-                }
-            }
-
-            return activeFlags.isEmpty() ? "0" : String.join(", ", activeFlags);
-        }
-
-        return rawData != null ? rawData.toString() : null;
-    }
-
-    /**
      * Translates camera type integer codes into descriptive lens or position labels
      * (e.g., Back Wide, Front, Back Ultra Wide).
      *
@@ -356,5 +340,198 @@ public enum TagIFD_Apple implements Taggable
         }
 
         return value;
+    }
+
+    /**
+     * Parses an Apple binary property list ({@code bplist00}) byte block, useful for decoding the
+     * RunTime MakerNote tag (0x0003), extracting the object offset table and scanning integer
+     * objects to identify RunTime components.
+     *
+     * <p>
+     * The decoding approach is based on the binary property list processing implemented in Phil
+     * Harvey's ExifTool. Also see the bplist layout in
+     * <a href="https://newosxbook.com/bonus/bplist.pdf">newosxbook.com/bonus/bplist.pdf</a>
+     * </p>
+     *
+     * @param block
+     *        the raw binary property list byte array
+     * @param record
+     *        the target media record associated with the inspection batch
+     * @param events
+     *        the completed list of metadata inspection events to append to
+     */
+    private void processBinaryPropertyList(byte[] block, MediaRecord record, List<MetadataInspectionEvent> events)
+    {
+        final byte[] bplist = "bplist00".getBytes(StandardCharsets.UTF_8);
+        long epoch = -1, flags = -1, timescale = -1, value = -1;
+        boolean bpmagic = Arrays.equals(bplist, Arrays.copyOf(block, bplist.length));
+
+        if (bpmagic && block.length >= bplist.length + 32)
+        {
+            int trailerOffset = block.length - 32;
+            int offsetIntSize = block[trailerOffset + 6] & 0xFF;
+            long numObjects = convertToLong(block, trailerOffset + 8, 8);
+            long offsetTableOffset = convertToLong(block, trailerOffset + 24, 8);
+
+            if ((offsetIntSize != 1 && offsetIntSize != 2 && offsetIntSize != 4 && offsetIntSize != 8)
+                    || offsetTableOffset < 0
+                    || offsetTableOffset > trailerOffset
+                    || numObjects <= 0
+                    || numObjects > Integer.MAX_VALUE
+                    || numObjects > (trailerOffset - offsetTableOffset) / offsetIntSize)
+            {
+                events.add(new MetadataInspectionEvent(record, "Apple", "RunTime", String.format("Binary Data (%d bytes)", block.length)));
+                return;
+            }
+
+            for (int i = 0; i < numObjects; i++)
+            {
+                long offset = convertToLong(block, (int) offsetTableOffset + (i * offsetIntSize), offsetIntSize);
+
+                if (offset >= bplist.length && offset < offsetTableOffset && offset <= Integer.MAX_VALUE)
+                {
+                    int pos = (int) offset;
+                    // Integer types: 0x10 (1 byte), 0x11 (2 bytes), 0x12 (4 bytes), 0x13 (8 bytes)
+                    int marker = block[pos] & 0xFF;
+                    int markerType = marker & 0xF0;
+
+                    // 0x10 indicates Integer values only
+                    if (markerType == 0x10)
+                    {
+                        int byteCount = 1 << (marker & 0x03);
+
+                        if (pos + 1 <= block.length - byteCount)
+                        {
+                            long val = convertToLong(block, pos + 1, byteCount);
+
+                            if (val == 1000000000L)
+                            {
+                                timescale = val;
+                            }
+
+                            else if (val == 0 && epoch == -1)
+                            {
+                                epoch = val;
+                            }
+
+                            else if ((val == 0 || val == 1) && flags == -1 && timescale != -1)
+                            {
+                                flags = val;
+                            }
+
+                            else if (val > 10000)
+                            {
+                                value = val;
+                            }
+                        }
+                    }
+                }
+            }
+
+            long valNum = (value != -1 ? value : 0L);
+            long ts = (timescale != -1 ? timescale : 1000000000L);
+            long flagNum = (flags != -1 ? flags : 1L);
+            String flagDesc = translateRunTimeFlags((int) flagNum);
+            long epochNum = (epoch != -1 ? epoch : 0L);
+            double seconds = (double) valNum / ts;
+
+            events.add(new MetadataInspectionEvent(record, "Apple", "RunTimeValue", valNum));
+            events.add(new MetadataInspectionEvent(record, "Apple", "RunTimeScale", ts));
+            events.add(new MetadataInspectionEvent(record, "Apple", "RunTimeFlags", flagDesc));
+            events.add(new MetadataInspectionEvent(record, "Apple", "RunTimeEpoch", epochNum));
+            events.add(new MetadataInspectionEvent(record, "Apple", "RunTime", String.format(Locale.ROOT, "%.3fs", seconds)));
+
+            return;
+        }
+
+        events.add(new MetadataInspectionEvent(record, "Apple", "RunTime", String.format("Binary Data (%d bytes)", block.length)));
+    }
+
+    /**
+     * Translates a numeric RunTime flag bitmask into a comma-separated description of active states
+     * (e.g., Valid, Rounded, Infinity).
+     *
+     * @param flags
+     *        the raw integer flag bitmask
+     * @return a human-readable description of the active flag states
+     */
+    private String translateRunTimeFlags(int flags)
+    {
+        if (flags != 0)
+        {
+            List<String> flagName = new ArrayList<>();
+
+            if ((flags & 0x01) != 0)
+            {
+                flagName.add("Valid");
+            }
+
+            if ((flags & 0x02) != 0)
+            {
+                flagName.add("Rounded");
+            }
+
+            if ((flags & 0x04) != 0)
+            {
+                flagName.add("+Infinity");
+            }
+
+            if ((flags & 0x08) != 0)
+            {
+                flagName.add("-Infinity");
+            }
+
+            if ((flags & 0x10) != 0)
+            {
+                flagName.add("Indefinite");
+            }
+
+            return (flagName.isEmpty() ? "Unknown (" + flags + ")" : String.join(", ", flagName));
+        }
+
+        return "Not Valid";
+    }
+
+    /**
+     * Utility method to convert a specified byte slice from a source byte array into an unsigned
+     * integer represented as a Java {@code long}.
+     *
+     * @param src
+     *        the source byte array
+     * @param offset
+     *        the starting byte offset within the source array
+     * @param length
+     *        the number of bytes to read (1, 2, 4, or 8)
+     * @return the converted integer value as a {@code long}
+     */
+    private static long convertToLong(byte[] src, int offset, int length)
+    {
+        long result = 0;
+
+        for (int i = 0; i < length; i++)
+        {
+            if ((offset + i) < src.length)
+            {
+                result = (result << 8) | (src[offset + i] & 0xFF);
+            }
+        }
+
+        return result;
+    }
+    
+    @Override
+    public Map<String, String> expand(EntryIFD entry)
+    {
+        if (this == RUN_TIME)
+        {
+            AppleRunTime runTime = AppleRunTime.parse(entry.getByteArray());
+
+            if (runTime != null)
+            {
+                return runTime.toMap();
+            }
+        }
+
+        return Taggable.super.expand(entry);
     }
 }

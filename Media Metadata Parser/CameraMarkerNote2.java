@@ -11,13 +11,13 @@ import tif.tagspecs.CanonMakerNote;
 import tif.tagspecs.NikonMakerNote;
 import tif.tagspecs.TagIFD_Baseline;
 
-public abstract class CameraMarkerNote
+public abstract class CameraMarkerNote2
 {
-    private static final List<CameraMarkerNote> CAMERA_MAKER;
+    private static final List<CameraMarkerNote2> CAMERA_MAKER;
 
     static
     {
-        List<CameraMarkerNote> vendors = new ArrayList<>();
+        List<CameraMarkerNote2> vendors = new ArrayList<>();
 
         vendors.add(new AppleMakerNote());
         vendors.add(new CanonMakerNote());
@@ -28,38 +28,22 @@ public abstract class CameraMarkerNote
         CAMERA_MAKER = Collections.unmodifiableList(vendors);
     }
 
-    public static List<MetadataInspectionEvent> process(String cameraMake, EntryIFD entry, MediaRecord record)
-    {
-        if (cameraMake != null && !cameraMake.isEmpty())
-        {
-            for (CameraMarkerNote vendor : CAMERA_MAKER)
-            {
-                if (vendor.isVendorSupported(cameraMake))
-                {
-                    return vendor.processMakerNote(entry, record);
-                }
-            }
-        }
-
-        return Collections.emptyList();
-    }
-
     public static DirectoryIFD handle(String cameraMake, EntryIFD entry)
     {
         if (cameraMake != null && !cameraMake.isEmpty())
         {
-            for (CameraMarkerNote vendor : CAMERA_MAKER)
+            for (CameraMarkerNote2 vendor : CAMERA_MAKER)
             {
                 if (vendor.isVendorSupported(cameraMake))
                 {
-                    return vendor.handleMakerNote(entry);
+                    return vendor.handleMakerNotes(entry);
                 }
             }
         }
 
         return null;
     }
-    
+
     public static String getCameraTypeMakerNote(TifMetadataProvider tif)
     {
         String cameraMake = "";
@@ -102,7 +86,7 @@ public abstract class CameraMarkerNote
      * @return a list of {@link MetadataInspectionEvent} items
      */
     public abstract List<MetadataInspectionEvent> processMakerNote(EntryIFD entry, MediaRecord record);
-    
+
     /**
      * Decodes the MakerNote binary block into a structured IFD directory.
      *
@@ -110,5 +94,22 @@ public abstract class CameraMarkerNote
      *        the TIFF IFD entry containing the raw MakerNote data
      * @return the decoded MakerNote directory, or {@code null} if it cannot be decoded
      */
-    public abstract DirectoryIFD handleMakerNote(EntryIFD entry);
+    public abstract DirectoryIFD handleMakerNotes(EntryIFD entry);
+
+    @Deprecated
+    public static List<MetadataInspectionEvent> process(String cameraMake, EntryIFD entry, MediaRecord record)
+    {
+        if (cameraMake != null && !cameraMake.isEmpty())
+        {
+            for (CameraMarkerNote2 vendor : CAMERA_MAKER)
+            {
+                if (vendor.isVendorSupported(cameraMake))
+                {
+                    return vendor.processMakerNote(entry, record);
+                }
+            }
+        }
+
+        return Collections.emptyList();
+    }
 }

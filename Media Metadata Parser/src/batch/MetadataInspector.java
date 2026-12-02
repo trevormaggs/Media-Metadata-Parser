@@ -11,6 +11,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import common.AbstractImageParser;
 import common.ImageParserFactory;
@@ -28,14 +29,13 @@ import png.PngDirectory;
 import png.PngMetadataProvider;
 import png.PngParser;
 import progressbar.ProgressListener;
-import tif.CameraMarkerNote;
+import tif.CameraMakerNote;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.TifMetadata;
 import tif.TifMetadataProvider;
 import tif.TifParser;
-import tif.tagspecs.TagIFD_Baseline;
 import tif.tagspecs.TagIFD_Exif;
 import tif.tagspecs.Taggable;
 import util.SystemInfo;
@@ -322,28 +322,6 @@ public final class MetadataInspector
         }
     }
 
-    private String getCameraTypeMakerNote(TifMetadataProvider tif)
-    {
-        String cameraMake = "";
-
-        for (DirectoryIFD ifd : tif)
-        {
-            if (ifd.getDirectoryType() == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
-            {
-                EntryIFD makeEntry = ifd.getTagEntry(TagIFD_Baseline.IFD_MAKE);
-
-                if (makeEntry != null && makeEntry.getData() != null)
-                {
-                    cameraMake = makeEntry.getData().toString().trim();
-                }
-
-                break;
-            }
-        }
-
-        return cameraMake;
-    }
-
     /**
      * Iterates through a collection of IFD directories and emits events for all valid metadata
      * tags.
@@ -355,45 +333,55 @@ public final class MetadataInspector
      */
     private void processDirectoriesIFD(TifMetadataProvider tif, MediaRecord record)
     {
-        String cameraMake = getCameraTypeMakerNote(tif);
-        List<MetadataInspectionEvent> makerEvents = null;
+        String vendorGroup = CameraMakerNote.getVendorGroup(CameraMakerNote.getCameraMake(tif));
 
         for (DirectoryIFD ifd : tif)
         {
             DirectoryIdentifier dirType = ifd.getDirectoryType();
+            String groupName = (dirType == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && !vendorGroup.isEmpty() ? vendorGroup : dirType.getDescription());
 
             for (EntryIFD entry : ifd)
             {
                 Taggable tag = entry.getTag();
 
-                if (tag != null)
+                if (tag != null && !(dirType == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && tag == TagIFD_Exif.EXIF_MAKER_NOTE))
                 {
-                    if (dirType == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && tag == TagIFD_Exif.EXIF_MAKER_NOTE)
+                    for (Map.Entry<String, String> item : tag.expand(entry).entrySet())
                     {
-                        makerEvents = CameraMarkerNote.process(cameraMake, entry, record);
-                        continue;
-                    }
+                        String value = item.getValue();
 
-                    String name = tag.getDescription();
-                    String value = tag.translate(entry.getData());
-
-                    if (!value.isEmpty())
-                    {
-                        String groupName = ifd.getDirectoryType().getDescription();
-                        MetadataInspectionEvent event = new MetadataInspectionEvent(record, groupName, name, value);
-                        emitMetadataEvent(event);
+                        if (value != null && !value.isEmpty())
+                        {
+                            emitMetadataEvent(new MetadataInspectionEvent(record, groupName, item.getKey(), value));
+                        }
                     }
                 }
             }
+        }
+    }
 
-            if (makerEvents != null)
+    private void processDirectoriesIFD2(TifMetadataProvider tif, MediaRecord record)
+    {
+        String vendorGroup = CameraMakerNote.getVendorGroup(CameraMakerNote.getCameraMake(tif));
+
+        for (DirectoryIFD ifd : tif)
+        {
+            DirectoryIdentifier dirType = ifd.getDirectoryType();
+            String groupName = (dirType == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && !vendorGroup.isEmpty() ? vendorGroup : dirType.getDescription());
+
+            for (EntryIFD entry : ifd)
             {
-                for (MetadataInspectionEvent event : makerEvents)
-                {
-                    emitMetadataEvent(event);
-                }
+                Taggable tag = entry.getTag();
 
-                makerEvents.clear();
+                if (tag != null && !(dirType == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && tag == TagIFD_Exif.EXIF_MAKER_NOTE))
+                {
+                    String value = tag.translate(entry.getData());
+
+                    if (value != null && !value.isEmpty())
+                    {
+                        emitMetadataEvent(new MetadataInspectionEvent(record, groupName, tag.getDescription(), value));
+                    }
+                }
             }
         }
     }

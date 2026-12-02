@@ -14,19 +14,12 @@ import common.binary.ByteArrayReader;
 import tif.DirectoryIFD.EntryIFD;
 import tif.IFDHandler;
 import tif.TifFieldType;
-import tif.CameraMarkerNote;
 import tif.DirectoryIFD;
 
-public class AppleMakerNoteTest extends CameraMarkerNote
+public class AppleMakerNoteTest extends CameraMakerNote
 {
     private static final byte[] APPLE_IOS_IDENTIFIER = "Apple iOS\0".getBytes(StandardCharsets.UTF_8);
     private static final int PREAMBLE_LENGTH = 12; // 10 bytes signature + 2 bytes version/padding
-
-    @Override
-    public boolean isVendorSupported(String cameraMake)
-    {
-        return (cameraMake != null && cameraMake.toLowerCase().contains("apple"));
-    }
 
     @Override
     public List<MetadataInspectionEvent> processMakerNote(EntryIFD entry, MediaRecord record)
@@ -262,7 +255,7 @@ public class AppleMakerNoteTest extends CameraMarkerNote
     }
 
     @Override
-    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    public DirectoryIFD handleMakerNotes(EntryIFD entry)
     {
         // TODO Auto-generated method stub
         return null;

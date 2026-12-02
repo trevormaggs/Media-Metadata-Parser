@@ -9,27 +9,30 @@ import batch.MediaRecord;
 import batch.MetadataInspectionEvent;
 import common.ByteValueConverter;
 import common.binary.ByteArrayReader;
-import tif.CameraMarkerNote;
+import tif.CameraMakerNote;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 import tif.IFDHandler;
 import tif.TifFieldType;
 
-public class CanonMakerNote extends CameraMarkerNote
+public class CanonMakerNote extends CameraMakerNote
 {
     @Override
-    public boolean isVendorSupported(String cameraMake)
+    public String getGroupName()
     {
-        return cameraMake != null && cameraMake.toLowerCase().contains("canon");
+        return "Canon";
     }
-
+    
     @Override
     public List<MetadataInspectionEvent> processMakerNote(EntryIFD entry, MediaRecord record)
     {
         byte[] rawBytes = entry.getByteArray();
         List<MetadataInspectionEvent> events = new ArrayList<>();
 
-        if (rawBytes == null || rawBytes.length < 2) return Collections.emptyList();
+        if (rawBytes == null || rawBytes.length < 2)
+        {
+            return Collections.emptyList();
+        }
 
         try (ByteArrayReader reader = new ByteArrayReader(rawBytes, ByteOrder.LITTLE_ENDIAN))
         {
@@ -119,7 +122,7 @@ public class CanonMakerNote extends CameraMarkerNote
     }
 
     @Override
-    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    public DirectoryIFD handleMakerNotes(EntryIFD entry)
     {
         // TODO Auto-generated method stub
         return null;

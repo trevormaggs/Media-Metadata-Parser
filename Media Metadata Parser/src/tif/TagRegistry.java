@@ -1,9 +1,18 @@
-package tif.tagspecs;
+package tif;
 
 import java.util.HashMap;
 import java.util.Map;
 import logger.LogFactory;
-import tif.DirectoryIdentifier;
+import tif.tagspecs.TagExif_Interop;
+import tif.tagspecs.TagIFD_Baseline;
+import tif.tagspecs.TagIFD_DNG;
+import tif.tagspecs.TagIFD_Exif;
+import tif.tagspecs.TagIFD_Extension;
+import tif.tagspecs.TagIFD_GPS;
+import tif.tagspecs.TagIFD_Pointer;
+import tif.tagspecs.TagIFD_Private;
+import tif.tagspecs.TagIFD_Unknown;
+import tif.tagspecs.Taggable;
 
 /**
  * Central registry that maps TIFF tag IDs and directory types to their corresponding

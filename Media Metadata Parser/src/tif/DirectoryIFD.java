@@ -128,7 +128,7 @@ public class DirectoryIFD implements Directory<EntryIFD>
         }
 
         /**
-         * @return this entry's raw byte array, or null if not set
+         * @return a copy of this entry's raw bytes, or {@code null} if not set
          */
         public byte[] getByteArray()
         {
@@ -175,7 +175,6 @@ public class DirectoryIFD implements Directory<EntryIFD>
             sb.append(String.format(Utils.FORMATTER, "Tag Name", getTag() + " (Tag ID: " + String.format("0x%04X", getTagID()) + ")"));
             sb.append(String.format(Utils.FORMATTER, "Field Type", getFieldType() + " (count: " + getCount() + ")"));
             sb.append(String.format(Utils.FORMATTER, "Value", TagValueTranslator.toStringValue(this)));
-            sb.append(String.format(Utils.FORMATTER, "Hint", getTag().getHint()));
 
             if (getByteLength() > IFDHandler.ENTRY_MAX_VALUE_LENGTH)
             {
@@ -185,8 +184,10 @@ public class DirectoryIFD implements Directory<EntryIFD>
             else
             {
                 String hexVal = String.format("0x%08X", valueOffset);
-                sb.append(String.format(Utils.FORMATTER, "Inline Value", valueOffset + " (" + hexVal + ")"));
+                sb.append(String.format(Utils.FORMATTER, "Inline Hex Value", hexVal));
             }
+
+            sb.append(String.format(Utils.FORMATTER, "Hint", getTag().getHint()));
 
             return sb.toString();
         }

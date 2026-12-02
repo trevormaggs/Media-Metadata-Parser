@@ -268,6 +268,14 @@ public class TifParser extends AbstractImageParser<TifMetadata>
             tif.addDirectory(dir);
         }
 
+        DirectoryIFD newDir = processMakerNotes(tif);
+
+        if (newDir != null)
+        {
+            //System.out.printf("%s\n", newDir);
+            tif.addDirectory(newDir);
+        }
+
         // Traverse in reverse to honour the "last-one-wins" XMP strategy
         for (int i = directories.size() - 1; i >= 0; i--)
         {
@@ -297,30 +305,41 @@ public class TifParser extends AbstractImageParser<TifMetadata>
         }
     }
 
-    private static TifMetadataProvider processMakerNotes(TifMetadataProvider tif)
+    /**
+     * Decodes the vendor-specific MakerNote from the EXIF sub-IFD, if present.
+     *
+     * @param tif
+     *        the metadata whose directories have already been populated
+     * @return the decoded MakerNote directory, or {@code null} if there is no MakerNote, the make
+     *         is unsupported, or the note cannot be decoded
+     */
+    private static DirectoryIFD processMakerNotes(TifMetadataProvider tif)
     {
-        String cameraMake = CameraMarkerNote.getCameraTypeMakerNote(tif);
+        String cameraMake = CameraMakerNote.getCameraMake(tif);
 
         if (!cameraMake.isEmpty())
         {
             DirectoryIFD exifDir = tif.getDirectory(DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY);
 
-            if (exifDir != null && exifDir.hasTag(TagIFD_Exif.EXIF_MAKER_NOTE))
+            if (exifDir != null)
             {
-                EntryIFD makerNote = exifDir.getTagEntry(TagIFD_Exif.EXIF_MAKER_NOTE);
+                EntryIFD makerNoteEntry = exifDir.getTagEntry(TagIFD_Exif.EXIF_MAKER_NOTE);
 
-                if (makerNote != null)
+                if (makerNoteEntry != null)
                 {
-                    DirectoryIFD newDir = CameraMarkerNote.handle(cameraMake, makerNote);
-
-                    if (newDir != null)
+                    try
                     {
-                        tif.addDirectory(newDir);
+                        return CameraMakerNote.handle(cameraMake, makerNoteEntry);
+                    }
+
+                    catch (Exception exc)
+                    {
+                        LOGGER.error("Unable to decode MakerNote for make [" + cameraMake + "]", exc);
                     }
                 }
             }
         }
 
-        return tif;
+        return null;
     }
 }

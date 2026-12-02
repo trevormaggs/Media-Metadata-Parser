@@ -6,20 +6,20 @@ import java.util.Collections;
 import java.util.List;
 import batch.MediaRecord;
 import batch.MetadataInspectionEvent;
-import tif.CameraMarkerNote;
+import tif.CameraMakerNote;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 
-public class NikonMakerNote extends CameraMarkerNote
+public class NikonMakerNote extends CameraMakerNote
 {
     private static final byte[] NIKON_IDENTIFIER = "Nikon\0".getBytes(StandardCharsets.UTF_8);
 
     @Override
-    public boolean isVendorSupported(String cameraMake)
+    public String getGroupName()
     {
-        return cameraMake != null && cameraMake.toLowerCase().contains("nikon");
+        return "Nikon";
     }
-
+    
     @Override
     public List<MetadataInspectionEvent> processMakerNote(EntryIFD entry, MediaRecord record)
     {
@@ -36,7 +36,7 @@ public class NikonMakerNote extends CameraMarkerNote
     }
 
     @Override
-    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    public DirectoryIFD handleMakerNotes(EntryIFD entry)
     {
         // TODO Auto-generated method stub
         return null;
