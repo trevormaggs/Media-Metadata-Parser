@@ -1,26 +1,46 @@
 package tif.makernote;
 
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import batch.MediaRecord;
-import batch.MetadataInspectionEvent;
 import tif.DirectoryIFD;
+import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.TagValueTranslator;
 import tif.TifMetadataProvider;
-import tif.DirectoryIFD.EntryIFD;
 import tif.tagspecs.TagIFD_Baseline;
 
+/**
+ * Base class for decoding camera manufacturer MakerNotes embedded in EXIF metadata.
+ *
+ * <p>
+ * A MakerNote is a proprietary binary block whose layout differs for each manufacturer. Each
+ * supported manufacturer has a subclass that decodes its own layout into a {@link DirectoryIFD}.
+ * The static methods of this class select the right subclass from the {@code Make} tag, so callers
+ * never need to know which vendors exist.
+ * </p>
+ *
+ * <p>
+ * To support a new manufacturer, extend this class and add a matching branch to
+ * {@link #createVendor(String)}. Subclasses should be stateless, because a new instance is created
+ * for each lookup.
+ * </p>
+ *
+ * @author Trevor Maggs
+ * @version 1.0
+ */
 public abstract class CameraMakerNote
 {
     /**
-     * Extracts the camera manufacturer from the Make tag in the primary image directory (IFD0).
+     * Extracts the camera manufacturer from the {@code Make} tag in the primary image directory
+     * (IFD0).
      *
      * @param tif
      *        the parsed TIFF metadata to search
-     * @return the trimmed Make tag value, or an empty string if IFD0 or the Make tag is absent, or
-     *         if the tag data is not a {@code String}. Never {@code null}
+     * @return the Make tag value as text, or an empty string if IFD0 or the Make tag is absent or
+     *         empty. Never {@code null}
+     *
+     * @throws NullPointerException
+     *         if {@code tif} is {@code null}
      */
     public static String getCameraMake(TifMetadataProvider tif)
     {
@@ -50,8 +70,15 @@ public abstract class CameraMakerNote
     }
 
     /**
-     * @return the vendor group label (for example, {@code Apple}), or {@code null} if the make is
-     *         unsupported
+     * Returns the group label used to display tags decoded from the MakerNote of the given
+     * manufacturer, for example {@code Apple}.
+     *
+     * @param cameraMake
+     *        the Make tag value. It may be empty but not {@code null}
+     * @return the vendor group label, or {@code null} if the make is unsupported
+     *
+     * @throws NullPointerException
+     *         if {@code cameraMake} is {@code null}
      */
     public static String getVendorGroup(String cameraMake)
     {
@@ -79,9 +106,21 @@ public abstract class CameraMakerNote
         Objects.requireNonNull(entry, "entry cannot be null");
         CameraMakerNote vendor = createVendor(cameraMake);
 
-        return (vendor == null ? null : vendor.handleMakerNotes(entry));
+        return (vendor == null ? null : vendor.handleMakerNote(entry));
     }
 
+    /**
+     * Selects the decoder for the given camera make. The match ignores case and leading or
+     * trailing whitespace, and only compares the start of the string, so that values such as
+     * {@code NIKON CORPORATION} are recognised.
+     *
+     * @param cameraMake
+     *        the Make tag value
+     * @return a new decoder for the manufacturer, or {@code null} if the make is unsupported
+     *
+     * @throws NullPointerException
+     *         if {@code cameraMake} is {@code null}
+     */
     private static CameraMakerNote createVendor(String cameraMake)
     {
         String make = cameraMake.trim().toUpperCase(Locale.ROOT);
@@ -104,17 +143,26 @@ public abstract class CameraMakerNote
         return null;
     }
 
+    /**
+     * Returns the group label for tags decoded by this manufacturer's decoder. It is used as the
+     * display group, in place of the generic directory name.
+     *
+     * @return the group label, for example {@code Apple}
+     */
     public abstract String getGroupName();
 
     /**
      * Decodes the MakerNote binary block into a structured IFD directory.
      *
+     * <p>
+     * Implementations must treat the data as untrusted. A header that does not match, a truncated
+     * payload, or an out-of-range offset must result in {@code null} (or the entry being skipped),
+     * and never an exception.
+     * </p>
+     *
      * @param entry
      *        the TIFF IFD entry containing the raw MakerNote data
      * @return the decoded MakerNote directory, or {@code null} if it cannot be decoded
      */
-    public abstract DirectoryIFD handleMakerNotes(EntryIFD entry);
-
-    @Deprecated
-    public abstract List<MetadataInspectionEvent> processMakerNote(EntryIFD entry, MediaRecord record);
+    public abstract DirectoryIFD handleMakerNote(EntryIFD entry);
 }

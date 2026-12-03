@@ -3,18 +3,15 @@ package tif.makernote;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.List;
-import batch.MediaRecord;
-import batch.MetadataInspectionEvent;
 import common.ByteValueConverter;
 import common.binary.ByteArrayReader;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
-import tif.tagspecs.TagIFD_Apple;
-import tif.tagspecs.Taggable;
 import tif.DirectoryIdentifier;
 import tif.IFDHandler;
 import tif.TifFieldType;
+import tif.tagspecs.TagIFD_Apple;
+import tif.tagspecs.Taggable;
 
 /**
  * TODO: Copy/paste statements here from old version
@@ -37,7 +34,7 @@ public class AppleMakerNote extends CameraMakerNote
     }
 
     @Override
-    public DirectoryIFD handleMakerNotes(EntryIFD entry)
+    public DirectoryIFD handleMakerNote(EntryIFD entry)
     {
         if (entry != null)
         {
@@ -123,13 +120,6 @@ public class AppleMakerNote extends CameraMakerNote
             }
         }
 
-        return null;
-    }
-
-    @Override
-    public List<MetadataInspectionEvent> processMakerNote(EntryIFD entry, MediaRecord record)
-    {
-        // TODO Delete it soon
         return null;
     }
 

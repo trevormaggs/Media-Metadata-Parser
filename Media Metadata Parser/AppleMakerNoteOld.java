@@ -240,7 +240,7 @@ import tif.TifFieldType;
  * @version 1.0
  * @since 27 November 2026
  */
-public class AppleMakerNote2 extends CameraMakerNote
+public class AppleMakerNoteOld extends CameraMakerNote
 {
     // Premable or header has 10 bytes signature + 2 bytes version/padding + 2 bytes byte order
     private static final int PREAMBLE_LENGTH = 14;
@@ -265,7 +265,6 @@ public class AppleMakerNote2 extends CameraMakerNote
      *        the target media record associated with the inspection batch
      * @return a list of extracted {@link MetadataInspectionEvent} objects
      */
-    @Override
     public List<MetadataInspectionEvent> processMakerNote(EntryIFD entry, MediaRecord record)
     {
         byte[] rawBytes = entry.getByteArray();
@@ -930,7 +929,7 @@ public class AppleMakerNote2 extends CameraMakerNote
     }
 
     @Override
-    public DirectoryIFD handleMakerNotes(EntryIFD entry)
+    public DirectoryIFD handleMakerNote(EntryIFD entry)
     {
         DirectoryIFD ifd = null;
 

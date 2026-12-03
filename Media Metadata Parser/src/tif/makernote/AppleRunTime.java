@@ -7,7 +7,18 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Decodes the Apple RunTime MakerNote value, a small binary property list (bplist00).
+ * Decodes the Apple {@code RunTime} MakerNote value (tag 0x0003). It is a small binary property
+ * list ({@code bplist00}) holding the elements of a Core Media {@code CMTime} structure, which
+ * together give the amount of time the device has been running since its last boot, not including
+ * standby time.
+ *
+ * <p>
+ * The decoded fields are exported through {@link #toMap()} using the names ExifTool uses:
+ * {@code RunTimeFlags}, {@code RunTimeValue}, {@code RunTimeScale} and {@code RunTimeEpoch}.
+ * </p>
+ *
+ * @author Trevor Maggs
+ * @version 1.0
  */
 public final class AppleRunTime
 {
@@ -27,6 +38,18 @@ public final class AppleRunTime
         this.epoch = epoch;
     }
 
+    /**
+     * Returns the decoded values as display lines, in the order ExifTool prints them.
+     *
+     * <p>
+     * The first four entries correspond to ExifTool's RunTime tags. The last entry,
+     * {@code RunTime}, is an addition: the value divided by the timescale, shown as {@code h:mm:ss}
+     * with the hours not capped at 24. ExifTool reports that duration separately, as the composite
+     * tag {@code RunTimeSincePowerUp}.
+     * </p>
+     *
+     * @return an insertion-ordered map of tag name to formatted value
+     */
     public Map<String, String> toMap()
     {
         long t = Math.round((double) value / timescale);
@@ -41,26 +64,39 @@ public final class AppleRunTime
         return map;
     }
 
-    @Override
-    public String toString()
-    {
-        return String.format(Locale.ROOT, "%.3f s (%s)", (double) value / timescale, describeFlags());
-    }
-
     /**
-     * Parses an Apple binary property list ({@code bplist00}) byte block, useful for decoding the
-     * RunTime MakerNote tag (0x0003), extracting the object offset table and scanning integer
-     * objects to identify RunTime components.
+     * Parses an Apple binary property list ({@code bplist00}) block holding the RunTime value.
      *
      * <p>
-     * The decoding approach is based on the binary property list processing implemented in Phil
-     * Harvey's ExifTool. Also see the bplist layout in
+     * This is a simplified scan, not a full property list reader. It reads the offset table from
+     * the 32-byte trailer, visits each integer object, and assigns it to a field by its value:
+     * </p>
+     *
+     * <ul>
+     * <li>1000000000 is taken as the timescale</li>
+     * <li>the first 0 is taken as the epoch</li>
+     * <li>a 0 or 1 found after the timescale is taken as the flags</li>
+     * <li>any value above 10000 is taken as the value</li>
+     * </ul>
+     *
+     * <p>
+     * A field that is not found takes a default: value 0, timescale 1000000000, flags 1
+     * ({@code Valid}) and epoch 0. As a result, the flags are reported as {@code Valid} even when
+     * the block does not contain them, and flags other than 0 or 1 are not detected. ExifTool
+     * avoids this by reading each value from the dictionary by its key name ({@code flags},
+     * {@code value}, {@code timescale}, {@code epoch}), which this method does not do.
+     * </p>
+     *
+     * <p>
+     * The field names and flag meanings come from ExifTool's {@code Apple.pm}. For the property
+     * list layout, see
      * <a href="https://newosxbook.com/bonus/bplist.pdf">newosxbook.com/bonus/bplist.pdf</a>
      * </p>
      *
      * @param block
      *        the raw binary property list byte array
-     * @return the decoded value, or {@code null} if the block is not a usable bplist
+     * @return the decoded value, or {@code null} if the block lacks the {@code bplist00} signature
+     *         or its trailer is inconsistent with the block length
      */
     public static AppleRunTime parse(byte[] block)
     {
@@ -137,8 +173,12 @@ public final class AppleRunTime
     }
 
     /**
-     * Converts a specified byte slice from a source byte array into an unsigned integer represented
-     * as a Java {@code long}.
+     * Reads a big-endian integer of the given width from the source array.
+     *
+     * <p>
+     * The read stops at the end of the array and returns whatever was read up to that point,
+     * instead of throwing. An 8-byte value with its top bit set is returned as a negative number.
+     * </p>
      *
      * @param src
      *        the source byte array
@@ -146,7 +186,7 @@ public final class AppleRunTime
      *        the starting byte offset within the source array
      * @param length
      *        the number of bytes to read (1, 2, 4, or 8)
-     * @return the converted integer value as a {@code long}
+     * @return the converted value
      */
     private static long toLong(byte[] src, int offset, int length)
     {
