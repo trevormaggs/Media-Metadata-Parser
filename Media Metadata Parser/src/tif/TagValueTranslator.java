@@ -781,7 +781,7 @@ public final class TagValueTranslator
             ZonedDateTime zdt = toZonedDateTime(data);
 
             // zdt.format(DateTimeFormatter.ofPattern("dd MMM yyyy @ HH:mm:ss z"))
-            result = (zdt != null) ? SmartDateParser.convertToLocalisedDateTime(dt, Locale.getDefault()) : dt;
+            result = (zdt != null ? SmartDateParser.convertToLocalisedDateTime(dt, Locale.getDefault()) : dt);
         }
 
         else if (hint == TagHint.HINT_MASK)

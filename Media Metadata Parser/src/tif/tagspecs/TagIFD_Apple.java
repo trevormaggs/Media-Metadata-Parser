@@ -3,11 +3,11 @@ package tif.tagspecs;
 import java.util.Locale;
 import java.util.Map;
 import tif.DirectoryIFD.EntryIFD;
-import tif.makernote.AppleRunTime;
 import tif.DirectoryIdentifier;
 import tif.RationalNumber;
 import tif.TagHint;
 import tif.TagValueTranslator;
+import tif.makernote.AppleRunTime;
 
 public enum TagIFD_Apple implements Taggable
 {
@@ -46,7 +46,7 @@ public enum TagIFD_Apple implements Taggable
     AF_CONFIDENCE(0x003D, "AFConfidence"),
     COLOR_CORRECTION_MATRIX(0x003E, "ColorCorrectionMatrix", TagHint.HINT_BYTE_STREAM),
     GREEN_GHOST_MITIGATION_STATUS(0x003F, "GreenGhostMitigationStatus"),
-    SEMANTIC_STYLE(0x0040, "SemanticStyle"),
+    SEMANTIC_STYLE(0x0040, "SemanticStyle", TagHint.HINT_BYTE_STREAM),
     SEMANTIC_STYLE_RENDERING_VERSION(0x0041, "SemanticStyleRenderingVer"),
     SEMANTIC_STYLE_PRESET(0x0042, "SemanticStylePreset");
 
@@ -102,14 +102,17 @@ public enum TagIFD_Apple implements Taggable
     {
         switch (this)
         {
-            case AE_MATRIX:
-            case RUN_TIME:
-                rawData = translateBinary(rawData);
-            break;
-
             case AE_STABLE:
             case AF_STABLE:
-                rawData = translateAStable(rawData);
+                rawData = translateYesNo(rawData);
+            break;
+
+            case ACCELERATION_VECTOR:
+            case HDR_HEADROOM:
+            case SIGNAL_TO_NOISE_RATIO:
+            case HDR_GAIN:
+            case LUMINANCE_NOISE_AMPLITUDE:
+                rawData = translateRational(rawData);
             break;
 
             case FOCUS_DISTANCE_RANGE:
@@ -184,16 +187,6 @@ public enum TagIFD_Apple implements Taggable
         return new TagIFD_Unknown(tagID, DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
     }
 
-    private Object translateBinary(Object rawData)
-    {
-        if (rawData instanceof byte[])
-        {
-            return String.format(Locale.ROOT, "Binary data (%d bytes)", ((byte[]) rawData).length);
-        }
-
-        return rawData;
-    }
-
     /**
      * Translates auto-exposure or auto-focus stability numeric codes into "Yes" or "No" strings.
      *
@@ -201,16 +194,24 @@ public enum TagIFD_Apple implements Taggable
      *        the raw stability indicator object
      * @return "Yes" if the value equals 1, "No" otherwise (or string representation if non-numeric)
      */
-    private String translateAStable(Object rawData)
+    private static Object translateYesNo(Object rawData)
     {
-        String value = rawData.toString();
-
         if (rawData instanceof Number)
         {
-            value = (((Number) rawData).longValue() == 1 ? "Yes" : "No");
+            long v = ((Number) rawData).longValue();
+
+            if (v == 0)
+            {
+                return "No";
+            }
+
+            if (v == 1)
+            {
+                return "Yes";
+            }
         }
 
-        return value;
+        return rawData;
     }
 
     /**
@@ -351,5 +352,32 @@ public enum TagIFD_Apple implements Taggable
         }
 
         return value;
+    }
+
+    private static Object translateRational(Object rawData)
+    {
+        if (rawData instanceof RationalNumber)
+        {
+            return ((RationalNumber) rawData).toSignificantString(10);
+        }
+
+        if (rawData instanceof RationalNumber[])
+        {
+            StringBuilder sb = new StringBuilder();
+
+            for (RationalNumber r : (RationalNumber[]) rawData)
+            {
+                if (sb.length() > 0)
+                {
+                    sb.append(' ');
+                }
+
+                sb.append(r == null ? "0" : r.toSignificantString(10));
+            }
+
+            return sb.toString();
+        }
+
+        return rawData;
     }
 }

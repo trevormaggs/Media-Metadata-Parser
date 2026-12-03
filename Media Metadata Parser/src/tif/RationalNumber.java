@@ -1,5 +1,7 @@
 package tif;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
@@ -319,6 +321,44 @@ public class RationalNumber extends Number
         }
 
         return toString();
+    }
+
+    /**
+     * Returns the value with at most the given number of significant digits and no trailing zeros.
+     * Unlike {@link #toSimpleString(boolean)}, a whole number has no decimal point and zero is
+     * shown as {@code 0}. For example, with 10 digits, 1.5688730480 becomes {@code 1.568873048}.
+     *
+     * <p>
+     * Very small values are written in plain notation (0.00001234), not in exponent notation.
+     * </p>
+     *
+     * @param digits
+     *        the maximum number of significant digits, which must be at least 1
+     * @return the formatted value, or the result of {@link #toString()} if the rational is invalid
+     *
+     * @throws IllegalArgumentException
+     *         if {@code digits} is less than 1
+     */
+    public String toSignificantString(int digits)
+    {
+        if (digits < 1)
+        {
+            throw new IllegalArgumentException("digits must be at least 1");
+        }
+
+        double value = doubleValue();
+
+        if (Double.isNaN(value) || Double.isInfinite(value))
+        {
+            return toString();
+        }
+
+        if (value == 0.0)
+        {
+            return "0";
+        }
+
+        return new BigDecimal(value).round(new MathContext(digits)).stripTrailingZeros().toPlainString();
     }
 
     /**

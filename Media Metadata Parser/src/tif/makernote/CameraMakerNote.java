@@ -48,21 +48,40 @@ public abstract class CameraMakerNote
 
         for (DirectoryIFD ifd : tif)
         {
-            if (ifd.getDirectoryType() == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
+            String make = getCameraMake(ifd);
+
+            if (!make.isEmpty())
             {
-                EntryIFD makeEntry = ifd.getTagEntry(TagIFD_Baseline.IFD_MAKE);
+                return make;
+            }
+        }
 
-                if (makeEntry != null)
-                {
-                    String make = TagValueTranslator.toStringValue(makeEntry);
+        return "";
+    }
 
-                    if (!make.isEmpty())
-                    {
-                        return make;
-                    }
-                }
+    /**
+     * Extracts the camera manufacturer from the {@code Make} tag of the given directory, which must
+     * be the primary image directory (IFD0).
+     *
+     * @param dir
+     *        the directory to read. Any other directory type yields an empty string
+     * @return the Make tag value as text, or an empty string if the directory is not IFD0 or the
+     *         Make tag is absent or empty. Never {@code null}
+     *
+     * @throws NullPointerException
+     *         if {@code dir} is {@code null}
+     */
+    public static String getCameraMake(DirectoryIFD dir)
+    {
+        Objects.requireNonNull(dir, "dir cannot be null");
 
-                break;
+        if (dir.getDirectoryType() == DirectoryIdentifier.IFD_DIRECTORY_IFD0 && dir.hasTag(TagIFD_Baseline.IFD_MAKE))
+        {
+            String make = TagValueTranslator.toStringValue(dir.getTagEntry(TagIFD_Baseline.IFD_MAKE));
+
+            if (!make.isEmpty())
+            {
+                return make;
             }
         }
 

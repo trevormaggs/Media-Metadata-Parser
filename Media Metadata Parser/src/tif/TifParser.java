@@ -252,28 +252,62 @@ public class TifParser extends AbstractImageParser<TifMetadata>
     }
 
     /**
-     * Populates a metadata container with directories and tags extracted by the TIF handler.
+     * Populates a metadata container with directories and tags extracted by the TIF handler. If the
+     * metadata contains a makernote directory, it will be processed on the fly.
      *
      * @param target
      *        the {@link TifMetadata} instance to populate
      * @param handler
      *        the {@link IFDHandler} containing the successfully parsed structures
      */
+
+    /**
+     * Populates a metadata container with directories and tags extracted by the TIFF handler. When
+     * the EXIF sub-IFD contains a MakerNote from a supported manufacturer, it is decoded as the
+     * directories are added and stored as a separate directory immediately after the EXIF sub-IFD.
+     *
+     * <p>
+     * The camera make is read from IFD0, so IFD0 must precede the EXIF sub-IFD in the handler's *
+     * directory list. If it does not, the make is not known when the sub-IFD is reached and the
+     * MakerNote is skipped.
+     * </p>
+     *
+     * @param tif
+     *        the {@link TifMetadata} instance to populate
+     * @param handler
+     *        the {@link IFDHandler} containing the parsed structures
+     */
     private static void populateMetadata(TifMetadata tif, IFDHandler handler)
     {
-        List<DirectoryIFD> directories = handler.getDirectories();
+        String cameraMake = "";
         tif.setByteOrder(handler.getTifByteOrder());
+        List<DirectoryIFD> directories = handler.getDirectories();
 
         for (DirectoryIFD dir : directories)
         {
             tif.addDirectory(dir);
-        }
 
-        DirectoryIFD newDir = processMakerNotes(tif);
+            DirectoryIdentifier type = dir.getDirectoryType();
 
-        if (newDir != null)
-        {
-            tif.addDirectory(newDir);
+            if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
+            {
+                cameraMake = CameraMakerNote.getCameraMake(dir);
+            }
+
+            else if (type == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && !cameraMake.isEmpty())
+            {
+                EntryIFD makerNote = dir.getTagEntry(TagIFD_Exif.EXIF_MAKER_NOTE);
+
+                if (makerNote != null)
+                {
+                    DirectoryIFD makerNoteDir = decodeMakerNote(cameraMake, makerNote);
+
+                    if (makerNoteDir != null)
+                    {
+                        tif.addDirectory(makerNoteDir);
+                    }
+                }
+            }
         }
 
         // Traverse in reverse to honour the "last-one-wins" XMP strategy
@@ -306,38 +340,28 @@ public class TifParser extends AbstractImageParser<TifMetadata>
     }
 
     /**
-     * Decodes the vendor-specific MakerNote from the EXIF sub-IFD, if present.
+     * Decodes a vendor-specific MakerNote, guarding against failures in the vendor decoder so that
+     * one
+     * malformed note cannot prevent the rest of the metadata from loading.
      *
-     * @param tif
-     *        the metadata whose directories have already been populated
-     * @return the decoded MakerNote directory, or {@code null} if there is no MakerNote, the make
-     *         is unsupported, or the note cannot be decoded
+     * @param cameraMake
+     *        the Make tag value from IFD0
+     * @param makerNote
+     *        the EXIF MakerNote entry holding the raw data
+     * @return the decoded MakerNote directory, or {@code null} if the make is unsupported or the
+     *         note
+     *         cannot be decoded
      */
-    private static DirectoryIFD processMakerNotes(TifMetadataProvider tif)
+    private static DirectoryIFD decodeMakerNote(String cameraMake, EntryIFD makerNote)
     {
-        String cameraMake = CameraMakerNote.getCameraMake(tif);
-
-        if (!cameraMake.isEmpty())
+        try
         {
-            DirectoryIFD exifDir = tif.getDirectory(DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY);
+            return CameraMakerNote.handle(cameraMake, makerNote);
+        }
 
-            if (exifDir != null)
-            {
-                EntryIFD makerNoteEntry = exifDir.getTagEntry(TagIFD_Exif.EXIF_MAKER_NOTE);
-
-                if (makerNoteEntry != null)
-                {
-                    try
-                    {
-                        return CameraMakerNote.handle(cameraMake, makerNoteEntry);
-                    }
-
-                    catch (Exception exc)
-                    {
-                        LOGGER.error("Unable to decode MakerNote for make [" + cameraMake + "]", exc);
-                    }
-                }
-            }
+        catch (Exception exc)
+        {
+            LOGGER.error("Unable to decode MakerNote for make [" + cameraMake + "]", exc);
         }
 
         return null;

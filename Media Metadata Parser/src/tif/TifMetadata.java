@@ -2,8 +2,8 @@ package tif;
 
 import java.nio.ByteOrder;
 import java.time.ZonedDateTime;
-import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -50,7 +50,7 @@ public class TifMetadata implements TifMetadataProvider
      */
     public TifMetadata(DigitalSignature imageFormat)
     {
-        this.ifdMap = new HashMap<>();
+        this.ifdMap = new LinkedHashMap<>();
         this.imageFormat = imageFormat;
     }
 
@@ -86,7 +86,7 @@ public class TifMetadata implements TifMetadataProvider
      *
      * @param directory
      *        the directory to add
-     * 
+     *
      * @throws NullPointerException
      *         if the directory is null
      * @throws IllegalStateException
