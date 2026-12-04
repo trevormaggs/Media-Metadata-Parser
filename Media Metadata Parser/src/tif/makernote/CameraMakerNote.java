@@ -6,7 +6,6 @@ import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.TagValueTranslator;
-import tif.TifMetadataProvider;
 import tif.tagspecs.TagIFD_Baseline;
 
 /**
@@ -30,35 +29,6 @@ import tif.tagspecs.TagIFD_Baseline;
  */
 public abstract class CameraMakerNote
 {
-    /**
-     * Extracts the camera manufacturer from the {@code Make} tag in the primary image directory
-     * (IFD0).
-     *
-     * @param tif
-     *        the parsed TIFF metadata to search
-     * @return the Make tag value as text, or an empty string if IFD0 or the Make tag is absent or
-     *         empty. Never {@code null}
-     *
-     * @throws NullPointerException
-     *         if {@code tif} is {@code null}
-     */
-    public static String getCameraMake(TifMetadataProvider tif)
-    {
-        Objects.requireNonNull(tif, "tif cannot be null");
-
-        for (DirectoryIFD ifd : tif)
-        {
-            String make = getCameraMake(ifd);
-
-            if (!make.isEmpty())
-            {
-                return make;
-            }
-        }
-
-        return "";
-    }
-
     /**
      * Extracts the camera manufacturer from the {@code Make} tag of the given directory, which must
      * be the primary image directory (IFD0).

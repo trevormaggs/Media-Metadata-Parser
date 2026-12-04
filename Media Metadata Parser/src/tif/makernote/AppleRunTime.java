@@ -16,6 +16,157 @@ import java.util.Map;
  * The decoded fields are exported through {@link #toMap()} using the names ExifTool uses:
  * {@code RunTimeFlags}, {@code RunTimeValue}, {@code RunTimeScale} and {@code RunTimeEpoch}.
  * </p>
+ * 
+ * <p>
+ * <strong>Binary Property List ({@code bplist00}) Reference</strong>
+ * </p>
+ *
+ * <p>
+ * Apple stores some MakerNote tags, such as {@code RunTime} (0x0003), as binary property lists.
+ * ExifTool also defines {@code AEMatrix} (0x0002) and {@code ColorCorrectionMatrix} (0x003E) as
+ * property lists, but files may hold raw binary data in those tags instead. All multi-byte
+ * integers in the format are big-endian.
+ * </p>
+ *
+ * <pre>
+ *  +-----------------------+
+ *  | Header (8 bytes)      | -&gt; "bplist00" magic signature
+ *  +-----------------------+
+ *  | Object Table          | -&gt; Markers, dictionaries, and numeric values
+ *  +-----------------------+
+ *  | Offset Table          | -&gt; Fixed-size offsets pointing to each object
+ *  +-----------------------+
+ *  | Trailer (32 bytes)    | -&gt; Fixed block at the very end of the array
+ *  +-----------------------+
+ * </pre>
+ *
+ * <p>
+ * <table border="1" cellpadding="4" cellspacing="0">
+ * <caption>bplist00 Trailer Layout (32 bytes)</caption>
+ * <thead>
+ * <tr>
+ * <th>Offset</th>
+ * <th>Size</th>
+ * <th>Field</th>
+ * <th>Description</th>
+ * </tr>
+ * </thead>
+ * <tbody>
+ * <tr>
+ * <td>0 to 4</td>
+ * <td>5 bytes</td>
+ * <td>unused</td>
+ * <td>Reserved</td>
+ * </tr>
+ * <tr>
+ * <td>5</td>
+ * <td>1 byte</td>
+ * <td>{@code sortVersion}</td>
+ * <td>Always 0</td>
+ * </tr>
+ * <tr>
+ * <td>6</td>
+ * <td>1 byte</td>
+ * <td>{@code offsetIntSize}</td>
+ * <td>Size of each offset table entry (1 to 8. This parser accepts 1, 2, 4 or 8)</td>
+ * </tr>
+ * <tr>
+ * <td>7</td>
+ * <td>1 byte</td>
+ * <td>{@code objectRefSize}</td>
+ * <td>Size of each object reference inside arrays and dictionaries</td>
+ * </tr>
+ * <tr>
+ * <td>8 to 15</td>
+ * <td>8 bytes</td>
+ * <td>{@code numObjects}</td>
+ * <td>Number of objects in the object table</td>
+ * </tr>
+ * <tr>
+ * <td>16 to 23</td>
+ * <td>8 bytes</td>
+ * <td>{@code topObject}</td>
+ * <td>Index of the root object</td>
+ * </tr>
+ * <tr>
+ * <td>24 to 31</td>
+ * <td>8 bytes</td>
+ * <td>{@code offsetTableOffset}</td>
+ * <td>Byte offset of the offset table</td>
+ * </tr>
+ * </tbody>
+ * </table>
+ * </p>
+ *
+ * <p>
+ * <table border="1" cellpadding="4" cellspacing="0">
+ * <caption>bplist00 Object Markers</caption>
+ * <thead>
+ * <tr>
+ * <th>Marker</th>
+ * <th>Type</th>
+ * <th>Description</th>
+ * </tr>
+ * </thead>
+ * <tbody>
+ * <tr>
+ * <td>0x00, 0x08, 0x09</td>
+ * <td>Null, Boolean</td>
+ * <td>Null, false, true</td>
+ * </tr>
+ * <tr>
+ * <td>0x10 to 0x13</td>
+ * <td>Integer</td>
+ * <td>1, 2, 4 or 8 bytes (the only type this parser reads)</td>
+ * </tr>
+ * <tr>
+ * <td>0x22, 0x23</td>
+ * <td>Real</td>
+ * <td>4-byte or 8-byte floating point</td>
+ * </tr>
+ * <tr>
+ * <td>0x33</td>
+ * <td>Date</td>
+ * <td>8-byte double, seconds since 2001-01-01</td>
+ * </tr>
+ * <tr>
+ * <td>0x40 to 0x4F</td>
+ * <td>Data</td>
+ * <td>Raw bytes</td>
+ * </tr>
+ * <tr>
+ * <td>0x50 to 0x5F</td>
+ * <td>ASCII string</td>
+ * <td>Single-byte text</td>
+ * </tr>
+ * <tr>
+ * <td>0x60 to 0x6F</td>
+ * <td>Unicode string</td>
+ * <td>UTF-16 text</td>
+ * </tr>
+ * <tr>
+ * <td>0x80 to 0x8F</td>
+ * <td>UID</td>
+ * <td>Unique identifier</td>
+ * </tr>
+ * <tr>
+ * <td>0xA0 to 0xAF</td>
+ * <td>Array</td>
+ * <td>List of object references</td>
+ * </tr>
+ * <tr>
+ * <td>0xD0 to 0xDF</td>
+ * <td>Dictionary</td>
+ * <td>n key references followed by n value references</td>
+ * </tr>
+ * </tbody>
+ * </table>
+ * </p>
+ *
+ * <p>
+ * For data, strings, arrays and dictionaries, the low nibble of the marker is the element count. A
+ * nibble of 0xF means the real count follows as an integer object.
+ * </p>
  *
  * @author Trevor Maggs
  * @version 1.0

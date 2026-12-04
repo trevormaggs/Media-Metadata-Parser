@@ -333,18 +333,24 @@ public final class MetadataInspector
      */
     private void processDirectoriesIFD(TifMetadataProvider tif, MediaRecord record)
     {
-        String vendorGroup = CameraMakerNote.getVendorGroup(CameraMakerNote.getCameraMake(tif));
+        String vendorGroup = "";
 
-        for (DirectoryIFD ifd : tif)
+        for (DirectoryIFD dir : tif)
         {
-            DirectoryIdentifier dirType = ifd.getDirectoryType();
-            String groupName = (dirType == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && !vendorGroup.isEmpty() ? vendorGroup : dirType.getDescription());
+            DirectoryIdentifier type = dir.getDirectoryType();
 
-            for (EntryIFD entry : ifd)
+            if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
+            {
+                vendorGroup = CameraMakerNote.getCameraMake(dir);
+            }
+
+            String groupName = (type == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && !vendorGroup.isEmpty() ? vendorGroup : type.getDescription());
+
+            for (EntryIFD entry : dir)
             {
                 Taggable tag = entry.getTag();
 
-                if (tag != null && !(dirType == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && tag == TagIFD_Exif.EXIF_MAKER_NOTE))
+                if (tag != null && (type != DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY || tag != TagIFD_Exif.EXIF_MAKER_NOTE))
                 {
                     for (Map.Entry<String, String> item : tag.expand(entry).entrySet())
                     {

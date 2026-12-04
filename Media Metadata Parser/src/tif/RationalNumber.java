@@ -324,12 +324,14 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Returns the value with at most the given number of significant digits and no trailing zeros.
-     * Unlike {@link #toSimpleString(boolean)}, a whole number has no decimal point and zero is
-     * shown as {@code 0}. For example, with 10 digits, 1.5688730480 becomes {@code 1.568873048}.
+     * Returns the value with at most the specified number of significant digits, without trailing
+     * zeros. Unlike {@link #toSimpleString(boolean)}, whole numbers have no decimal point and zero
+     * is represented as {@code 0}. For example, with 10 significant digits, {@code 1.5688730480}
+     * becomes {@code 1.568873048}.
      *
      * <p>
-     * Very small values are written in plain notation (0.00001234), not in exponent notation.
+     * Very small values are represented in plain notation (for example, {@code 0.00001234}) rather
+     * than scientific notation.
      * </p>
      *
      * @param digits
@@ -358,7 +360,7 @@ public class RationalNumber extends Number
             return "0";
         }
 
-        return new BigDecimal(value).round(new MathContext(digits)).stripTrailingZeros().toPlainString();
+        return BigDecimal.valueOf(value).round(new MathContext(digits)).stripTrailingZeros().toPlainString();
     }
 
     /**
@@ -373,6 +375,6 @@ public class RationalNumber extends Number
      */
     private static long gcd(long a, long b)
     {
-        return (b == 0) ? a : gcd(b, a % b);
+        return (b == 0 ? a : gcd(b, a % b));
     }
 }

@@ -20,10 +20,61 @@ import tif.makernote.AppleRunTime;
  * </p>
  * 
  * <p>
- * Some implementations are based on the corresponding Perl code in ExifTool'<a href=
- * "https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm">Apple.pm from
- * GitHub</a>
+ * Some implementations are based on the corresponding Perl code in ExifTool's <a href="https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm">Apple.pm from
+ * GitHub.</a>
  * </p>
+ * 
+ * <p>
+ * <strong>Apple MakerNote Binary Specification</strong>
+ * </p>
+ *
+ * <table border="1" cellpadding="4" cellspacing="0">
+ * <caption>Apple MakerNote Binary Layout</caption>
+ * <thead>
+ * <tr>
+ * <th>Offset / Range</th>
+ * <th>Size</th>
+ * <th>Description</th>
+ * </tr>
+ * </thead>
+ * <tbody>
+ * <tr>
+ * <td>Bytes 0–9</td>
+ * <td>10 bytes</td>
+ * <td>Preamble signature string {@code "Apple iOS\0"} (header) identifying the MakerNote
+ * payload.</td>
+ * </tr>
+ * <tr>
+ * <td>Bytes 10–11</td>
+ * <td>2 bytes</td>
+ * <td>Version padding and alignment bytes.</td>
+ * </tr>
+ * <tr>
+ * <td>Bytes 12–13</td>
+ * <td>2 bytes</td>
+ * <td>Endianness marker {@code 'MM'}. Always big-Endian order (Motorola byte ordering).</td>
+ * </tr>
+ * <tr>
+ * <td>Offset 0x0E (14)</td>
+ * <td>2 bytes</td>
+ * <td>Entry Count read as unsigned short specifying the total number of MakerNote entries
+ * contained.</td>
+ * </tr>
+ * <tr>
+ * <td>Offset 0x10 onward</td>
+ * <td>Variable</td>
+ * <td>Flat 12-byte IFD entry blocks structured as:
+ * <ul>
+ * <li><strong>Tag ID:</strong> 2-byte unsigned short identifier.</li>
+ * <li><strong>Field Type:</strong> 2-byte TIFF field type descriptor ({@link TifFieldType}).</li>
+ * <li><strong>Count:</strong> 4-byte unsigned integer element count.</li>
+ * <li><strong>Value/Offset:</strong> 4-byte field containing either inline data (if &le; 4 bytes)
+ * or an absolute byte offset relative to the start of the MakerNote buffer ({@code 0x00}).</li>
+ * </ul>
+ * </td>
+ * </tr>
+ * </tbody>
+ * </table>
  *
  * @author Trevor Maggs
  * @version 1.0

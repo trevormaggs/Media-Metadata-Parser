@@ -14,8 +14,44 @@ import tif.tagspecs.TagIFD_Apple;
 import tif.tagspecs.Taggable;
 
 /**
- * TODO: Copy/paste statements here from old version
+ * Decodes proprietary Apple iOS and macOS MakerNote metadata structures embedded within EXIF
+ * containers, with the aim of closely matching the metadata extraction performed by Phil Harvey's
+ * ExifTool.
+ * 
+ * <p>
+ * Since Apple does not publicly document the MakerNote specification, this implementation is based
+ * on reverse-engineering its proprietary structures and studying the metadata decoding algorithms
+ * used by Phil Harvey's ExifTool project. The following diagram illustrates the general structure
+ * of an Apple MakerNote.
+ * </p>
+ * 
+ * <p>
+ * <strong>MakerNote Structure</strong>
+ * </p>
+ * 
+ * <pre>
+ * Image File (HEIC / JPEG / ProRAW)
+ └── EXIF Metadata Container
+      ├── IFD0 (Primary Image Data: Make, Model, Orientation)
+      └── ExifIFD (Standard Capture Settings: ISO, Shutter, Aperture)
+           └── Tag 0x927C: Apple MakerNote (Proprietary Sub-IFD)
+                ├── Header ("Apple iOS\0" + Version/Endianness bytes)
+                ├── IFD Entry Count (Number of proprietary tags)
+                └── Tag Directory (Tag ID | Data Type | Count | Value/Offset)
+                     ├── 0x0001 : MakerNoteVersion (int32s)
+                     ├── 0x0003 : RunTime ──► Embedded Binary Plist (bplist00)
+                     │                         └── CMTime (epoch, flags, timescale, value)
+                     ├── 0x0008 : AccelerationVector (XYZ g-force orientation)
+                     ├── 0x000A : HDRImageType (3 = HDR, 4 = Original)
+                     ├── 0x000B : BurstUUID (Links frames in a burst sequence)
+                     ├── 0x0011 : ContentIdentifier (Pairs Live Photo still + .MOV)
+                     ├── 0x0014 : ImageCaptureType (ProRAW, Portrait, Photo, etc.)
+                     ├── 0x002E : CameraType (Wide, Telephoto, Ultra-Wide, Front)
+                     └── 0x0063 : Reference Image / Provenance Flag
+ * </pre>
  *
+ * For details of the supported Apple MakerNote tags, see {@link tif.makernote.AppleRunTime}.
+ * 
  * @author Trevor Maggs
  * @version 1.0
  * @since 27 November 2026
@@ -40,83 +76,82 @@ public class AppleMakerNote extends CameraMakerNote
         {
             byte[] rawBytes = entry.getByteArray();
 
-            if (rawBytes == null || rawBytes.length < PREAMBLE_LENGTH + 2 || !Arrays.equals(APPLE_IOS_IDENTIFIER, Arrays.copyOf(rawBytes, APPLE_IOS_IDENTIFIER.length)))
+            if (rawBytes != null && rawBytes.length >= PREAMBLE_LENGTH + 2 && Arrays.equals(APPLE_IOS_IDENTIFIER, Arrays.copyOf(rawBytes, APPLE_IOS_IDENTIFIER.length)))
             {
-                return null;
-            }
+                DirectoryIFD ifd = new DirectoryIFD(DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
 
-            DirectoryIFD ifd = new DirectoryIFD(DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
-
-            try (ByteArrayReader reader = new ByteArrayReader(rawBytes, ByteOrder.BIG_ENDIAN))
-            {
-                /*
-                 * Jump to the beginning of EntryCount, skipping the header (10 bytes signature + 2
-                 * bytes version/padding + 2 bytes byte order).
-                 */
-                reader.seek(PREAMBLE_LENGTH);
-
-                int entryCount = reader.readUnsignedShort();
-
-                if (entryCount > reader.remaining() / ENTRY_SIZE)
+                try (ByteArrayReader reader = new ByteArrayReader(rawBytes, ByteOrder.BIG_ENDIAN))
                 {
-                    return null;
-                }
+                    /*
+                     * Jump to the beginning of EntryCount, skipping the header (10 bytes signature
+                     * + 2
+                     * bytes version/padding + 2 bytes byte order).
+                     */
+                    reader.seek(PREAMBLE_LENGTH);
 
-                /* Process all 12-byte entries in this IFD sequentially */
-                for (int i = 0; i < entryCount; i++)
-                {
-                    int tagId = reader.readUnsignedShort();
-                    int type = reader.readUnsignedShort();
-                    long count = reader.readUnsignedInteger();
-                    byte[] valueBytes = reader.readBytes(4);
-                    long valueOrOffset = ByteValueConverter.toUnsignedInteger(valueBytes, reader.getByteOrder());
-                    Taggable tagEnum = TagIFD_Apple.getTag(tagId);
+                    int entryCount = reader.readUnsignedShort();
 
-                    if (tagEnum.isUnknown())
+                    if (entryCount > reader.remaining() / ENTRY_SIZE)
                     {
-                        continue;
+                        return null;
                     }
 
-                    if (count == 1 && type == APPLE_LONG8_TYPE)
+                    /* Process all 12-byte entries in this IFD sequentially */
+                    for (int i = 0; i < entryCount; i++)
                     {
-                        EntryIFD long8Entry = readLong8Entry(reader, tagEnum, valueOrOffset);
+                        int tagId = reader.readUnsignedShort();
+                        int type = reader.readUnsignedShort();
+                        long count = reader.readUnsignedInteger();
+                        byte[] valueBytes = reader.readBytes(4);
+                        long valueOrOffset = ByteValueConverter.toUnsignedInteger(valueBytes, reader.getByteOrder());
+                        Taggable tagEnum = TagIFD_Apple.getTag(tagId);
 
-                        if (long8Entry != null)
-                        {
-                            ifd.add(long8Entry);
-                        }
-
-                        continue;
-                    }
-
-                    TifFieldType fieldType = TifFieldType.getTiffType(type);
-
-                    if (fieldType == TifFieldType.TYPE_ERROR || !TifFieldType.dataTypeinRange(fieldType.getDataType()))
-                    {
-                        continue;
-                    }
-
-                    long totalBytes = count * fieldType.getFieldSize();
-
-                    if (totalBytes > IFDHandler.ENTRY_MAX_VALUE_LENGTH)
-                    {
-                        if (valueOrOffset > reader.length() - totalBytes)
+                        if (tagEnum.isUnknown())
                         {
                             continue;
                         }
 
-                        valueBytes = reader.peek(valueOrOffset, (int) totalBytes);
+                        if (count == 1 && type == APPLE_LONG8_TYPE)
+                        {
+                            EntryIFD long8Entry = readLong8Entry(reader, tagEnum, valueOrOffset);
+
+                            if (long8Entry != null)
+                            {
+                                ifd.add(long8Entry);
+                            }
+
+                            continue;
+                        }
+
+                        TifFieldType fieldType = TifFieldType.getTiffType(type);
+
+                        if (fieldType == TifFieldType.TYPE_ERROR || !TifFieldType.dataTypeinRange(fieldType.getDataType()))
+                        {
+                            continue;
+                        }
+
+                        long totalBytes = count * fieldType.getFieldSize();
+
+                        if (totalBytes > IFDHandler.ENTRY_MAX_VALUE_LENGTH)
+                        {
+                            if (valueOrOffset > reader.length() - totalBytes)
+                            {
+                                continue;
+                            }
+
+                            valueBytes = reader.peek(valueOrOffset, (int) totalBytes);
+                        }
+
+                        ifd.add(new EntryIFD(tagEnum, fieldType, count, valueOrOffset, valueBytes, reader.getByteOrder()));
                     }
 
-                    ifd.add(new EntryIFD(tagEnum, fieldType, count, valueOrOffset, valueBytes, reader.getByteOrder()));
+                    return ifd;
                 }
 
-                return ifd;
-            }
-
-            catch (Exception exc)
-            {
-                // Malformed MakerNote detected.
+                catch (Exception exc)
+                {
+                    // Malformed MakerNote detected.
+                }
             }
         }
 
@@ -124,7 +159,7 @@ public class AppleMakerNote extends CameraMakerNote
     }
 
     /**
-     * Reads a single 64-bit integer entry (type 16, LONG8) from an Apple MakerNote.
+     * Reads a non-standard single 64-bit integer entry (type 16, LONG8) from an Apple MakerNote.
      *
      * <p>
      * LONG8 is not part of TIFF 6.0. It comes from the BigTIFF extension, but Apple uses it for
