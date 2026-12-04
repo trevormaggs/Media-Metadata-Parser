@@ -2,9 +2,6 @@ package common;
 
 /**
  * Represents an operation that accepts a property key and a typed value for display or processing.
- *
- * @param <V>
- *        the type of the property value
  * 
  * @author Trevor Maggs
  * @version 1.0

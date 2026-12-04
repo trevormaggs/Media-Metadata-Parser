@@ -252,22 +252,12 @@ public class TifParser extends AbstractImageParser<TifMetadata>
     }
 
     /**
-     * Populates a metadata container with directories and tags extracted by the TIF handler. If the
-     * metadata contains a makernote directory, it will be processed on the fly.
-     *
-     * @param target
-     *        the {@link TifMetadata} instance to populate
-     * @param handler
-     *        the {@link IFDHandler} containing the successfully parsed structures
-     */
-
-    /**
      * Populates a metadata container with directories and tags extracted by the TIFF handler. When
      * the EXIF sub-IFD contains a MakerNote from a supported manufacturer, it is decoded as the
      * directories are added and stored as a separate directory immediately after the EXIF sub-IFD.
      *
      * <p>
-     * The camera make is read from IFD0, so IFD0 must precede the EXIF sub-IFD in the handler's *
+     * The camera make is read from IFD0, so IFD0 must precede the EXIF sub-IFD in the handler's
      * directory list. If it does not, the make is not known when the sub-IFD is reached and the
      * MakerNote is skipped.
      * </p>

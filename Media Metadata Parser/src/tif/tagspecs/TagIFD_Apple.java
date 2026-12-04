@@ -9,6 +9,25 @@ import tif.TagHint;
 import tif.TagValueTranslator;
 import tif.makernote.AppleRunTime;
 
+/**
+ * Tag definitions for the Apple MakerNote found in iPhone and iPad images.
+ *
+ * <p>
+ * Apple does not publish this structure. The tag IDs, names and value items follow the
+ * reverse-engineered definitions maintained in Phil Harvey's ExifTool, as listed on
+ * <a href="https://exiftool.org/TagNames/Apple.html">exiftool.org/TagNames/Apple.html</a>. Tag IDs
+ * not listed here are resolved as {@link TagIFD_Unknown}.
+ * </p>
+ * 
+ * <p>
+ * Some implementations are based on the corresponding Perl code in ExifTool'<a href=
+ * "https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm">Apple.pm from
+ * GitHub</a>
+ * </p>
+ *
+ * @author Trevor Maggs
+ * @version 1.0
+ */
 public enum TagIFD_Apple implements Taggable
 {
     MAKER_NOTE_VERSION(0x0001, "MakerNoteVersion"),
@@ -91,11 +110,14 @@ public enum TagIFD_Apple implements Taggable
     }
 
     /**
-     * Translates the supplied raw unpacked value into a formatted string.
+     * Translates the supplied raw unpacked value into a formatted string, closely matching
+     * ExifTool's output for the tags that have a defined conversion. A tag without one is formatted
+     * by the default translator, using this tag's {@link TagHint}.
      *
      * @param rawData
-     *        the raw extracted object data for the tag
-     * @return the formatted string representation of the value
+     *        the raw extracted object data for the tag, which may be {@code null}
+     * @return the formatted string representation of the value, or an empty string if there is no
+     *         value
      */
     @Override
     public String translate(Object rawData)
@@ -151,6 +173,16 @@ public enum TagIFD_Apple implements Taggable
         return TagValueTranslator.toStringValue(rawData, getHint());
     }
 
+    /**
+     * Expands this tag into the lines to display. Most tags yield a single line. {@code RunTime}
+     * packs several values into one binary property list, so it yields one line for each of
+     * RunTimeFlags, RunTimeValue, RunTimeScale and RunTimeEpoch, followed by a derived duration. If
+     * the property list cannot be decoded, the tag falls back to a single line.
+     *
+     * @param entry
+     *        the entry holding this tag's data
+     * @return an insertion-ordered map of display name to formatted value
+     */
     @Override
     public Map<String, String> expand(EntryIFD entry)
     {
@@ -172,7 +204,7 @@ public enum TagIFD_Apple implements Taggable
      *
      * @param tagID
      *        the numeric tag identifier
-     * @return the matching tag, or {@code null} if the tag is not recognised
+     * @return the matching tag, or a {@link TagIFD_Unknown} if the ID is not defined
      */
     public static Taggable getTag(int tagID)
     {
@@ -188,11 +220,13 @@ public enum TagIFD_Apple implements Taggable
     }
 
     /**
-     * Translates auto-exposure or auto-focus stability numeric codes into "Yes" or "No" strings.
+     * Translates auto-exposure and auto-focus stability codes. 0 is shown as {@code No} and 1 as
+     * {@code Yes}.
      *
      * @param rawData
-     *        the raw stability indicator object
-     * @return "Yes" if the value equals 1, "No" otherwise (or string representation if non-numeric)
+     *        the raw stability indicator
+     * @return {@code No} or {@code Yes}, or the original value if it is any other number or is
+     *         not numeric
      */
     private static Object translateYesNo(Object rawData)
     {
@@ -215,12 +249,12 @@ public enum TagIFD_Apple implements Taggable
     }
 
     /**
-     * Translates numeric image capture type codes into descriptive capture mode labels, such as
-     * ProRAW, Portrait, Photo.
+     * Translates image capture type codes into capture mode labels: 1 is ProRAW, 2 is Portrait, 10
+     * is Photo, 11 is Manual Focus and 12 is Scene.
      *
      * @param rawData
-     *        the raw image capture type numeric value
-     * @return the descriptive capture type string, or the numeric value string if unrecognized
+     *        the raw image capture type value
+     * @return the capture mode label, or the number as text if it is not one of the known codes
      */
     private String translateImageCaptureType(Object rawData)
     {
@@ -260,6 +294,16 @@ public enum TagIFD_Apple implements Taggable
         return value;
     }
 
+    /**
+     * Unpacks a bitmask into a comma-separated list of the set bit positions in square brackets,
+     * for example {@code [1], [16]}. Bits are numbered from 0, and no bit names are defined for
+     * these tags.
+     *
+     * @param rawData
+     *        the raw bitmask value
+     * @return the list of set bits, {@code (none)} if no bit is set, or the original value if it is
+     *         not numeric
+     */
     private static Object translateBitmask(Object rawData)
     {
         if (rawData instanceof Number)
@@ -287,18 +331,14 @@ public enum TagIFD_Apple implements Taggable
     }
 
     /**
-     * Decodes the Apple AFPerformance value into its constituent subfields, following the algorithm
-     * implemented in Phil Harvey's ExifTool.
-     *
-     * <p>
-     * The implementation is based on the corresponding Perl code in ExifTool'<a href=
-     * "https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm">github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Apple.pm</a>
-     * </p>
+     * Decodes the Apple AFPerformance value, which consists of two 32-bit integers. The first is
+     * shown as is. The second is split into its top 4 bits and its lower 28 bits, giving three
+     * numbers separated by spaces. The split follows the conversion defined for this tag in
+     * ExifTool.
      *
      * @param rawData
-     *        the original data extracted from the MakerNote segment
-     * @return a formatted string containing the unpacked subfield values,
-     *         or the original value if it cannot be decoded
+     *        the raw value, an array of two integers
+     * @return the three numbers as text, or the original value if it cannot be decoded
      */
     private Object translateAFPerformance(Object rawData)
     {
@@ -320,12 +360,12 @@ public enum TagIFD_Apple implements Taggable
     }
 
     /**
-     * Translates camera type integer codes into descriptive lens or position labels
-     * (e.g., Back Wide, Front, Back Ultra Wide).
+     * Translates camera type codes into labels: 0 is Back Wide Angle, 1 is Back Normal and 6 is
+     * Front.
      *
      * @param rawData
-     *        the raw camera type numeric value
-     * @return the descriptive camera position string, or the numeric value string if unrecognized
+     *        the raw camera type value
+     * @return the camera label, or the number as text if it is not one of the known codes
      */
     private String translateCameraType(Object rawData)
     {
@@ -354,6 +394,15 @@ public enum TagIFD_Apple implements Taggable
         return value;
     }
 
+    /**
+     * Formats rational values with at most 10 significant digits and no trailing zeros, which is
+     * how ExifTool displays them (for example {@code 1.568873048}, or {@code 0} for zero).
+     *
+     * @param rawData
+     *        a single {@link RationalNumber} or an array of them
+     * @return the formatted value, with array elements separated by spaces, or the original value
+     *         if it is not rational
+     */
     private static Object translateRational(Object rawData)
     {
         if (rawData instanceof RationalNumber)
