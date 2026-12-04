@@ -11,6 +11,7 @@ import tif.DirectoryIdentifier;
 import tif.IFDHandler;
 import tif.TifFieldType;
 import tif.tagspecs.TagIFD_Nikon;
+import tif.tagspecs.TagIFD_NikonType1;
 import tif.tagspecs.Taggable;
 
 public class NikonMakerNote extends CameraMakerNote
@@ -18,8 +19,14 @@ public class NikonMakerNote extends CameraMakerNote
     private static final int ENTRY_SIZE = 12;
     private static final int TIFF_BASE = 10;
     private static final int MIN_LENGTH = 20;
+    private static final int TYPE1_IFD_START = 8;
     private static final byte[] NIKON_IDENTIFIER = "Nikon\0".getBytes(StandardCharsets.UTF_8);
 
+    public NikonMakerNote(String cameraMake, ByteOrder parentOrder)
+    {
+        super(cameraMake, parentOrder);
+    }
+    
     @Override
     public String getGroupName()
     {
@@ -37,9 +44,30 @@ public class NikonMakerNote extends CameraMakerNote
             {
                 return decodeType3(raw);
             }
+
+            if (isType1(raw))
+            {
+                System.out.printf("LOOK: %s\n", "Yes Type 1!");
+                return readIfd(raw, parentOrder, TYPE1_IFD_START, -entry.getOffset(), true);
+            }
+
+            // if (isHeaderless(raw, outer))
+            {
+                // return readIfd(raw, outer, 0, -entry.getOffset(), false);
+            }
         }
 
         return null;
+    }
+
+    private static boolean isType1(byte[] header)
+    {
+        if (header != null && header.length >= TYPE1_IFD_START + 2)
+        {
+            return Arrays.equals(NIKON_IDENTIFIER, Arrays.copyOf(header, NIKON_IDENTIFIER.length)) && header[6] == 0x01;
+        }
+
+        return false;
     }
 
     private boolean isType3(byte[] header)
@@ -52,6 +80,85 @@ public class NikonMakerNote extends CameraMakerNote
         return false;
     }
 
+    /**
+     * Reads a Nikon MakerNote IFD.
+     *
+     * @param raw
+     *        the MakerNote bytes
+     * @param order
+     *        the byte order of the IFD
+     * @param ifdStart
+     *        the position of the IFD within {@code raw}
+     * @param base
+     *        the position within {@code raw} that value offsets are measured from. It is negative
+     *        when the
+     *        base lies before the note, as in Type 1
+     * @param legacyTags
+     *        {@code true} to use the Type 1 tag table, otherwise the modern table
+     * @return the decoded directory, or {@code null} if the IFD cannot be read
+     */
+    private static DirectoryIFD readIfd(byte[] raw, ByteOrder order, long ifdStart, long base, boolean legacyTags)
+    {
+        DirectoryIFD ifd = new DirectoryIFD(DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
+
+        try (ByteArrayReader reader = new ByteArrayReader(raw, order))
+        {
+            reader.seek(ifdStart);
+
+            int entryCount = reader.readUnsignedShort();
+
+            if (entryCount > reader.remaining() / ENTRY_SIZE)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < entryCount; i++)
+            {
+                int tagId = reader.readUnsignedShort();
+                TifFieldType fieldType = TifFieldType.getTiffType(reader.readUnsignedShort());
+                long count = reader.readUnsignedInteger();
+                byte[] valueBytes = reader.readBytes(4);
+                long valueOrOffset = ByteValueConverter.toUnsignedInteger(valueBytes, order);
+                Taggable tagEnum = (legacyTags ? TagIFD_NikonType1.getTag(tagId) : TagIFD_Nikon.getTag(tagId));
+
+                if (tagEnum.isUnknown() || fieldType == TifFieldType.TYPE_ERROR || !TifFieldType.dataTypeinRange(fieldType.getDataType()))
+                {
+                    continue;
+                }
+
+                long totalBytes = count * fieldType.getFieldSize();
+
+                if (totalBytes == 0L)
+                {
+                    continue;
+                }
+
+                if (totalBytes > IFDHandler.ENTRY_MAX_VALUE_LENGTH)
+                {
+                    long start = base + valueOrOffset;
+
+                    if (start < 0 || start > reader.length() - totalBytes)
+                    {
+                        continue;
+                    }
+
+                    valueBytes = reader.peek(start, (int) totalBytes);
+                }
+
+                ifd.add(new EntryIFD(tagEnum, fieldType, count, valueOrOffset, valueBytes, order));
+            }
+
+            return ifd;
+        }
+
+        catch (Exception exc)
+        {
+            // Malformed MakerNote: treat as undecodable
+        }
+
+        return null;
+    }
+
     private static DirectoryIFD decodeType3(byte[] raw)
     {
         DirectoryIFD ifd = new DirectoryIFD(DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
@@ -59,7 +166,7 @@ public class NikonMakerNote extends CameraMakerNote
         // Initial wrapper order doesn't matter much since we immediately parse the nested BOM
         try (ByteArrayReader reader = new ByteArrayReader(raw, ByteOrder.BIG_ENDIAN))
         {
-            reader.seek(NIKON_IDENTIFIER.length + 4);
+            reader.seek(TIFF_BASE);
             byte firstByte = reader.readByte();
             byte secondByte = reader.readByte();
 
@@ -83,12 +190,15 @@ public class NikonMakerNote extends CameraMakerNote
                 return null;
             }
 
-            int ifdStart = reader.readInteger();
+            long ifdOffset = reader.readUnsignedInteger();
+            long ifdStart = TIFF_BASE + ifdOffset;
 
-            if (ifdStart < 8 || ifdStart + 2 > raw.length)
+            if (ifdOffset < 8 || ifdStart + 2 > raw.length)
             {
                 return null;
             }
+
+            reader.seek(ifdStart);
 
             int entryCount = reader.readUnsignedShort();
 
@@ -106,12 +216,7 @@ public class NikonMakerNote extends CameraMakerNote
                 long valueOrOffset = ByteValueConverter.toUnsignedInteger(valueBytes, reader.getByteOrder());
                 Taggable tagEnum = TagIFD_Nikon.getTag(tagId);
 
-                if (tagEnum.isUnknown())
-                {
-                    continue;
-                }
-
-                if (fieldType == TifFieldType.TYPE_ERROR || !TifFieldType.dataTypeinRange(fieldType.getDataType()))
+                if (tagEnum.isUnknown() || fieldType == TifFieldType.TYPE_ERROR || !TifFieldType.dataTypeinRange(fieldType.getDataType()))
                 {
                     continue;
                 }
@@ -146,6 +251,13 @@ public class NikonMakerNote extends CameraMakerNote
             // Malformed MakerNote: treat as undecodable
         }
 
+        return null;
+    }
+
+    @Override
+    protected DirectoryIFD decode(EntryIFD entry)
+    {
+        // TODO Auto-generated method stub
         return null;
     }
 }

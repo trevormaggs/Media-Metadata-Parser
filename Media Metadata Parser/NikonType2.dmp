@@ -1,0 +1,262 @@
+  ExifToolVersion = 13.29
+  FileName = DSCN0449.TIF
+  Directory = .
+  FileSize = 9550153
+  ZoneIdentifier = Exists
+  FileModifyDate = 1796409940.69308
+  FileAccessDate = 1796410036.62771
+  FileCreateDate = 1796409940.48247
+  FilePermissions = 33206
+  FileType = TIFF
+  FileTypeExtension = TIF
+  MIMEType = image/tiff
+  ExifByteOrder = II
+  + [IFD0 directory with 19 entries]
+  | 0)  ImageWidth = 2048
+  |     - Tag 0x0100 (4 bytes, int32u[1]):
+  |         0012: 00 08 00 00                                     [....]
+  | 1)  ImageHeight = 1536
+  |     - Tag 0x0101 (4 bytes, int32u[1]):
+  |         001e: 00 06 00 00                                     [....]
+  | 2)  BitsPerSample = 8 8 8
+  |     - Tag 0x0102 (6 bytes, int16u[3]):
+  |         00f2: 08 00 08 00 08 00                               [......]
+  | 3)  Compression = 1
+  |     - Tag 0x0103 (2 bytes, int16u[1]):
+  |         0036: 01 00                                           [..]
+  | 4)  PhotometricInterpretation = 2
+  |     - Tag 0x0106 (2 bytes, int16u[1]):
+  |         0042: 02 00                                           [..]
+  | 5)  ImageDescription =           
+  |     - Tag 0x010e (11 bytes, string[11]):
+  |         00f8: 20 20 20 20 20 20 20 20 20 20 00                [          .]
+  | 6)  Make = NIKON
+  |     - Tag 0x010f (6 bytes, string[6]):
+  |         0118: 4e 49 4b 4f 4e 00                               [NIKON.]
+  | 7)  Model = E990
+  |     - Tag 0x0110 (5 bytes, string[5]):
+  |         0130: 45 39 39 30 00                                  [E990.]
+  | 8)  StripOffsets = 112969 162121 211273 260425 309577 358729 407881 457033 506185 5[snip]
+  |     - Tag 0x0111 (768 bytes, int32u[192]):
+  |         052a: 49 b9 01 00 49 79 02 00 49 39 03 00 49 f9 03 00 [I...Iy..I9..I...]
+  |         053a: 49 b9 04 00 49 79 05 00 49 39 06 00 49 f9 06 00 [I...Iy..I9..I...]
+  |         054a: 49 b9 07 00 49 79 08 00 49 39 09 00 49 f9 09 00 [I...Iy..I9..I...]
+  |         055a: 49 b9 0a 00 49 79 0b 00 49 39 0c 00 49 f9 0c 00 [I...Iy..I9..I...]
+  |         056a: 49 b9 0d 00 49 79 0e 00 49 39 0f 00 49 f9 0f 00 [I...Iy..I9..I...]
+  |         [snip 688 bytes]
+  | 9)  Orientation = 1
+  |     - Tag 0x0112 (2 bytes, int16u[1]):
+  |         007e: 01 00                                           [..]
+  | 10) SamplesPerPixel = 3
+  |     - Tag 0x0115 (2 bytes, int16u[1]):
+  |         008a: 03 00                                           [..]
+  | 11) RowsPerStrip = 8
+  |     - Tag 0x0116 (4 bytes, int32u[1]):
+  |         0096: 08 00 00 00                                     [....]
+  | 12) StripByteCounts = 49152 49152 49152 49152 49152 49152 49152 49152 49152 49152 4[snip]
+  |     - Tag 0x0117 (768 bytes, int32u[192]):
+  |         082a: 00 c0 00 00 00 c0 00 00 00 c0 00 00 00 c0 00 00 [................]
+  |         083a: 00 c0 00 00 00 c0 00 00 00 c0 00 00 00 c0 00 00 [................]
+  |         084a: 00 c0 00 00 00 c0 00 00 00 c0 00 00 00 c0 00 00 [................]
+  |         085a: 00 c0 00 00 00 c0 00 00 00 c0 00 00 00 c0 00 00 [................]
+  |         086a: 00 c0 00 00 00 c0 00 00 00 c0 00 00 00 c0 00 00 [................]
+  |         [snip 688 bytes]
+  | 13) XResolution = 300 (300/1)
+  |     - Tag 0x011a (8 bytes, rational64u[1]):
+  |         013e: 2c 01 00 00 01 00 00 00                         [,.......]
+  | 14) YResolution = 300 (300/1)
+  |     - Tag 0x011b (8 bytes, rational64u[1]):
+  |         0146: 2c 01 00 00 01 00 00 00                         [,.......]
+  | 15) ResolutionUnit = 2
+  |     - Tag 0x0128 (2 bytes, int16u[1]):
+  |         00c6: 02 00                                           [..]
+  | 16) Software = E990v1.1
+  |     - Tag 0x0131 (9 bytes, string[9]):
+  |         014e: 45 39 39 30 76 31 2e 31 00                      [E990v1.1.]
+  | 17) ModifyDate = 0000:00:00 00:00:00
+  |     - Tag 0x0132 (20 bytes, string[20]):
+  |         016e: 30 30 30 30 3a 30 30 3a 30 30 20 30 30 3a 30 30 [0000:00:00 00:00]
+  |         017e: 3a 30 30 00                                     [:00.]
+  | 18) ExifOffset (SubDirectory) -->
+  |     - Tag 0x8769 (4 bytes, int32u[1]):
+  |         00ea: 82 01 00 00                                     [....]
+  | + [ExifIFD directory with 19 entries]
+  | | 0)  ExposureTime = 0.008368200837 (10/1195)
+  | |     - Tag 0x829a (8 bytes, rational64u[1]):
+  | |         026c: 0a 00 00 00 ab 04 00 00                         [........]
+  | | 1)  FNumber = 2.5 (25/10)
+  | |     - Tag 0x829d (8 bytes, rational64u[1]):
+  | |         0274: 19 00 00 00 0a 00 00 00                         [........]
+  | | 2)  ExposureProgram = 2
+  | |     - Tag 0x8822 (2 bytes, int16u[1]):
+  | |         01a4: 02 00                                           [..]
+  | | 3)  ISO = 100
+  | |     - Tag 0x8827 (2 bytes, int16u[1]):
+  | |         01b0: 64 00                                           [d.]
+  | | 4)  ExifVersion = 0210
+  | |     - Tag 0x9000 (4 bytes, undef[4]):
+  | |         01bc: 30 32 31 30                                     [0210]
+  | | 5)  DateTimeOriginal = 0000:00:00 00:00:00
+  | |     - Tag 0x9003 (20 bytes, string[20]):
+  | |         027c: 30 30 30 30 3a 30 30 3a 30 30 20 30 30 3a 30 30 [0000:00:00 00:00]
+  | |         028c: 3a 30 30 00                                     [:00.]
+  | | 6)  CreateDate = 0000:00:00 00:00:00
+  | |     - Tag 0x9004 (20 bytes, string[20]):
+  | |         0290: 30 30 30 30 3a 30 30 3a 30 30 20 30 30 3a 30 30 [0000:00:00 00:00]
+  | |         02a0: 3a 30 30 00                                     [:00.]
+  | | 7)  ExposureCompensation = 0 (0/10)
+  | |     - Tag 0x9204 (8 bytes, rational64s[1]):
+  | |         02a4: 00 00 00 00 0a 00 00 00                         [........]
+  | | 8)  MaxApertureValue = 3.5 (35/10)
+  | |     - Tag 0x9205 (8 bytes, rational64u[1]):
+  | |         02ac: 23 00 00 00 0a 00 00 00                         [#.......]
+  | | 9)  MeteringMode = 5
+  | |     - Tag 0x9207 (2 bytes, int16u[1]):
+  | |         01f8: 05 00                                           [..]
+  | | 10) LightSource = 0
+  | |     - Tag 0x9208 (2 bytes, int16u[1]):
+  | |         0204: 00 00                                           [..]
+  | | 11) Flash = 1
+  | |     - Tag 0x9209 (2 bytes, int16u[1]):
+  | |         0210: 01 00                                           [..]
+  | | 12) FocalLength = 8.2 (82/10)
+  | |     - Tag 0x920a (8 bytes, rational64u[1]):
+  | |         02b4: 52 00 00 00 0a 00 00 00                         [R.......]
+  | | 13) MakerNoteNikon3 (SubDirectory) -->
+  | |     - Tag 0x927c (496 bytes, undef[496]):
+  | |         033a: 11 00 00 01 07 00 49 28 00 00 00 10 00 00 01 00 [......I(........]
+  | |         034a: 07 00 04 00 00 00 00 01 00 00 02 00 03 00 02 00 [................]
+  | |         035a: 00 00 00 00 00 00 03 00 02 00 06 00 00 00 0c 04 [................]
+  | |         036a: 00 00 04 00 02 00 07 00 00 00 12 04 00 00 05 00 [................]
+  | |         037a: 02 00 0d 00 00 00 1a 04 00 00 06 00 02 00 07 00 [................]
+  | |         [snip 416 bytes]
+  | | + [MakerNotes directory with 17 entries]
+  | | | 0)  Nikon_0x0100 = ................................. .....!%0)!#-$..*9*-13666 ([snip]
+  | | |     - Tag 0x0100 (10313 bytes, undef[10313]):
+  | | |         1000: ff d8 ff db 00 c5 00 08 06 06 07 06 05 08 07 07 [................]
+  | | |         1010: 07 09 09 08 0a 0c 15 0e 0c 0b 0b 0c 19 12 13 0f [................]
+  | | |         1020: 15 1e 1b 20 1f 1e 1b 1d 1d 21 25 30 29 21 23 2d [... .....!%0)!#-]
+  | | |         1030: 24 1d 1d 2a 39 2a 2d 31 33 36 36 36 20 28 3b 3f [$..*9*-13666 (;?]
+  | | |         1040: 3a 34 3e 30 35 36 33 01 09 09 09 0c 0b 0c 18 0e [:4>0563.........]
+  | | |         [snip 10233 bytes]
+  | | | 1)  MakerNoteVersion = .
+  | | |     - Tag 0x0001 (4 bytes, undef[4]):
+  | | |         0350: 00 01 00 00                                     [....]
+  | | | 2)  ISO = 0 0
+  | | |     - Tag 0x0002 (4 bytes, int16u[2]):
+  | | |         035c: 00 00 00 00                                     [....]
+  | | | 3)  ColorMode = COLOR
+  | | |     - Tag 0x0003 (6 bytes, string[6]):
+  | | |         040c: 43 4f 4c 4f 52 00                               [COLOR.]
+  | | | 4)  Quality = RGB   
+  | | |     - Tag 0x0004 (7 bytes, string[7]):
+  | | |         0412: 52 47 42 20 20 20 00                            [RGB   .]
+  | | | 5)  WhiteBalance = AUTO        
+  | | |     - Tag 0x0005 (13 bytes, string[13]):
+  | | |         041a: 41 55 54 4f 20 20 20 20 20 20 20 20 00          [AUTO        .]
+  | | | 6)  Sharpness = AUTO  
+  | | |     - Tag 0x0006 (7 bytes, string[7]):
+  | | |         0428: 41 55 54 4f 20 20 00                            [AUTO  .]
+  | | | 7)  FocusMode = AF-C  
+  | | |     - Tag 0x0007 (7 bytes, string[7]):
+  | | |         0430: 41 46 2d 43 20 20 00                            [AF-C  .]
+  | | | 8)  FlashSetting = NORMAL 
+  | | |     - Tag 0x0008 (8 bytes, string[8]):
+  | | |         0438: 4e 4f 52 4d 41 4c 20 00                         [NORMAL .]
+  | | | 9)  Nikon_0x000a = 8.832 (8832/1000)
+  | | |     - Tag 0x000a (8 bytes, rational64u[1]):
+  | | |         0440: 80 22 00 00 e8 03 00 00                         [."......]
+  | | | 10) ISOSelection = AUTO  
+  | | |     - Tag 0x000f (7 bytes, string[7]):
+  | | |         0448: 41 55 54 4f 20 20 00                            [AUTO  .]
+  | | | 11) ImageAdjustment = AUTO         
+  | | |     - Tag 0x0080 (14 bytes, string[14]):
+  | | |         0450: 41 55 54 4f 20 20 20 20 20 20 20 20 20 00       [AUTO         .]
+  | | | 12) AuxiliaryLens = OFF         
+  | | |     - Tag 0x0082 (13 bytes, string[13]):
+  | | |         045e: 4f 46 46 20 20 20 20 20 20 20 20 20 00          [OFF         .]
+  | | | 13) ManualFocusDistance = undef (0/0)
+  | | |     - Tag 0x0085 (8 bytes, rational64u[1]):
+  | | |         046c: 00 00 00 00 00 00 00 00                         [........]
+  | | | 14) DigitalZoom = 1 (100/100)
+  | | |     - Tag 0x0086 (8 bytes, rational64u[1]):
+  | | |         0474: 64 00 00 00 64 00 00 00                         [d...d...]
+  | | | 15) AFInfo (SubDirectory) -->
+  | | |     - Tag 0x0088 (4 bytes, undef[4]):
+  | | |         03f8: 00 04 00 00                                     [....]
+  | | | + [BinaryData directory, 4 bytes]
+  | | | | AFAreaMode = 0
+  | | | | - Tag 0x0000 (1 bytes, int8u[1]):
+  | | | |     03f8: 00                                              [.]
+  | | | | AFPoint = 4
+  | | | | - Tag 0x0001 (1 bytes, int8u[1]):
+  | | | |     03f9: 04                                              [.]
+  | | | | AFPointsInFocus = 0
+  | | | | - Tag 0x0002 (2 bytes, int16u[1]):
+  | | | |     03fa: 00 00                                           [..]
+  | | | 16) DataDump = .a...N ..N ........r.s........F...C.H.....].Y.......a.B@...'....[snip]
+  | | |     - Tag 0x0010 (174 bytes, undef[174]):
+  | | |         047c: 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 [................]
+  | | |         048c: 61 a8 0b 80 00 00 00 00 4e 20 00 00 07 83 00 00 [a.......N ......]
+  | | |         049c: 4e 20 00 00 07 83 00 00 00 00 00 00 1f 06 0b f1 [N ..............]
+  | | |         04ac: 00 1b 00 00 00 00 02 72 02 73 02 c3 02 c6 d0 02 [.......r.s......]
+  | | |         04bc: 0b a7 00 46 00 00 00 00 00 01 00 00 00 00 00 00 [...F............]
+  | | |         [snip 94 bytes]
+  | | 14) UserComment =                                                                [snip]
+  | |     - Tag 0x9286 (125 bytes, undef[125]):
+  | |         02bc: 00 00 00 00 00 00 00 00 20 20 20 20 20 20 20 20 [........        ]
+  | |         02cc: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 [                ]
+  | |         02dc: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 [                ]
+  | |         02ec: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 [                ]
+  | |         02fc: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 [                ]
+  | |         [snip 45 bytes]
+  | | 15) FlashpixVersion = 0100
+  | |     - Tag 0xa000 (4 bytes, undef[4]):
+  | |         0240: 30 31 30 30                                     [0100]
+  | | 16) ColorSpace = 1
+  | |     - Tag 0xa001 (2 bytes, int16u[1]):
+  | |         024c: 01 00                                           [..]
+  | | 17) FileSource = 3
+  | |     - Tag 0xa300 (1 bytes, undef[1]):
+  | |         0258: 03                                              [.]
+  | | 18) SceneType = 1
+  | |     - Tag 0xa301 (1 bytes, undef[1]):
+  | |         0264: 01                                              [.]
+  + [IFD1 directory with 12 entries]
+  | 0)  ImageWidth = 160
+  |     - Tag 0x0100 (4 bytes, int32u[1]):
+  |         0b34: a0 00 00 00                                     [....]
+  | 1)  ImageHeight = 120
+  |     - Tag 0x0101 (4 bytes, int32u[1]):
+  |         0b40: 78 00 00 00                                     [x...]
+  | 2)  BitsPerSample = 8 8 8
+  |     - Tag 0x0102 (6 bytes, int16u[3]):
+  |         0bc0: 08 00 08 00 08 00                               [......]
+  | 3)  Compression = 1
+  |     - Tag 0x0103 (2 bytes, int16u[1]):
+  |         0b58: 01 00                                           [..]
+  | 4)  PhotometricInterpretation = 2
+  |     - Tag 0x0106 (2 bytes, int16u[1]):
+  |         0b64: 02 00                                           [..]
+  | 5)  StripOffsets = 55369
+  |     - Tag 0x0111 (4 bytes, int32u[1]):
+  |         0b70: 49 d8 00 00                                     [I...]
+  | 6)  SamplesPerPixel = 3
+  |     - Tag 0x0115 (2 bytes, int16u[1]):
+  |         0b7c: 03 00                                           [..]
+  | 7)  RowsPerStrip = 120
+  |     - Tag 0x0116 (4 bytes, int32u[1]):
+  |         0b88: 78 00 00 00                                     [x...]
+  | 8)  StripByteCounts = 57600
+  |     - Tag 0x0117 (4 bytes, int32u[1]):
+  |         0b94: 00 e1 00 00                                     [....]
+  | 9)  XResolution = 300 (300/1)
+  |     - Tag 0x011a (8 bytes, rational64u[1]):
+  |         0bc6: 2c 01 00 00 01 00 00 00                         [,.......]
+  | 10) YResolution = 300 (300/1)
+  |     - Tag 0x011b (8 bytes, rational64u[1]):
+  |         0bce: 2c 01 00 00 01 00 00 00                         [,.......]
+  | 11) ResolutionUnit = 2
+  |     - Tag 0x0128 (2 bytes, int16u[1]):
+  |         0bb8: 02 00                                           [..]
+Maker Note Nikon 3              : (Binary data 10810 bytes, use -b option to extract)

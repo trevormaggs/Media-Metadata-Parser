@@ -1,0 +1,112 @@
+package tif.tagspecs;
+
+import java.util.HashMap;
+import java.util.Map;
+import tif.DirectoryIdentifier;
+import tif.RationalNumber;
+import tif.TagHint;
+
+/**
+ * Tag definitions for the Nikon "Type 1" MakerNote, the layout with an 8-byte {@code Nikon\0\1\0}
+ * header found in the older Coolpix models (E700 to E950).
+ *
+ * <p>
+ * This table is separate from {@link TagIFD_Nikon} because the same tag ID means something different
+ * in each layout. For example, 0x0003 is Quality here and Color Mode in the modern layout. The
+ * entries were verified against ExifTool output for a Coolpix 950 image. Tags that ExifTool does not
+ * name for that file, such as 0x0002, 0x0009 and 0x0F00, are left undefined and resolve as
+ * {@link TagIFD_Unknown}.
+ * </p>
+ *
+ * @author Trevor Maggs
+ * @version 1.0
+ */
+public enum TagIFD_NikonType1 implements Taggable
+{
+    QUALITY(0x0003, "Quality"),
+    COLOR_MODE(0x0004, "ColorMode"),
+    IMAGE_ADJUSTMENT(0x0005, "ImageAdjustment"),
+    CCD_SENSITIVITY(0x0006, "CCDSensitivity"),
+    WHITE_BALANCE(0x0007, "WhiteBalance"),
+    FOCUS(0x0008, "Focus"),
+    DIGITAL_ZOOM(0x000a, "DigitalZoom"),
+    CONVERTER(0x000b, "Converter");
+
+    private static final Map<Integer, TagIFD_NikonType1> TAG_MAP = new HashMap<>();
+
+    static
+    {
+        for (TagIFD_NikonType1 tag : values())
+        {
+            TAG_MAP.put(tag.numID, tag);
+        }
+    }
+
+    private final int numID;
+    private final String desc;
+
+    private TagIFD_NikonType1(int id, String desc)
+    {
+        this.numID = id;
+        this.desc = desc;
+    }
+
+    @Override
+    public int getNumberID()
+    {
+        return numID;
+    }
+
+    @Override
+    public TagHint getHint()
+    {
+        return TagHint.HINT_DEFAULT;
+    }
+
+    @Override
+    public DirectoryIdentifier getDirectoryType()
+    {
+        return DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES;
+    }
+
+    @Override
+    public String getDescription()
+    {
+        return desc;
+    }
+
+    /**
+     * Returns the Type 1 tag associated with the specified ID.
+     *
+     * @param tagID
+     *        the numeric tag identifier
+     * @return the matching tag, or a {@link TagIFD_Unknown} if the ID is not defined. Never
+     *         {@code null}
+     */
+    public static Taggable getTag(int tagID)
+    {
+        TagIFD_NikonType1 tag = TAG_MAP.get(tagID);
+
+        return (tag != null ? tag : new TagIFD_Unknown(tagID, DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES));
+    }
+
+    /**
+     * Translates the raw value into display text. Only {@code DigitalZoom} has its own formatting.
+     * The default rational formatting shows {@code 1.0} for a zoom of 100/100, where ExifTool shows
+     * {@code 1}.
+     *
+     * @param val
+     *        the raw extracted value, which may be {@code null}
+     * @return the formatted value, or an empty string if there is no value
+     */
+    @Override
+    public String translate(Object val)
+    {
+        if (this == DIGITAL_ZOOM && val instanceof RationalNumber)
+        {
+            return ((RationalNumber) val).toSignificantString(10);
+        }
+
+        return Taggable.super.translate(val);
+    }
+}

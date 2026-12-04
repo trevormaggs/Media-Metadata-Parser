@@ -1,6 +1,7 @@
 package tif;
 
 import java.io.IOException;
+import java.nio.ByteOrder;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -290,7 +291,7 @@ public class TifParser extends AbstractImageParser<TifMetadata>
 
                 if (makerNote != null)
                 {
-                    DirectoryIFD makerNoteDir = decodeMakerNote(cameraMake, makerNote);
+                    DirectoryIFD makerNoteDir = decodeMakerNote(cameraMake, makerNote, tif.getByteOrder());
 
                     if (makerNoteDir != null)
                     {
@@ -342,11 +343,11 @@ public class TifParser extends AbstractImageParser<TifMetadata>
      *         note
      *         cannot be decoded
      */
-    private static DirectoryIFD decodeMakerNote(String cameraMake, EntryIFD makerNote)
+    private static DirectoryIFD decodeMakerNote(String cameraMake, EntryIFD makerNote, ByteOrder order)
     {
         try
         {
-            return CameraMakerNote.handle(cameraMake, makerNote);
+            return CameraMakerNote.handle(cameraMake, makerNote, order);
         }
 
         catch (Exception exc)

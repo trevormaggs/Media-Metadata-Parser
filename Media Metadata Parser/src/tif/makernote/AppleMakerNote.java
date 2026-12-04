@@ -63,6 +63,11 @@ public class AppleMakerNote extends CameraMakerNote
     private static final int APPLE_LONG8_TYPE = 16;
     private static final byte[] APPLE_IOS_IDENTIFIER = "Apple iOS\0".getBytes(StandardCharsets.UTF_8);
 
+    public AppleMakerNote(ByteOrder order)
+    {
+        super(order);
+    }
+
     @Override
     public String getGroupName()
     {

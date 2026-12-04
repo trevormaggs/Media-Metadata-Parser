@@ -1,10 +1,16 @@
 package tif.makernote;
 
+import java.nio.ByteOrder;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 
 public class CanonMakerNote extends CameraMakerNote
 {
+    public CanonMakerNote(ByteOrder order)
+    {
+        super(order);
+    }
+
     @Override
     public String getGroupName()
     {
