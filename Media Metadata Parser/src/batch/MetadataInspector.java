@@ -341,7 +341,7 @@ public final class MetadataInspector
 
             if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
             {
-                vendorGroup = CameraMakerNote.getCameraMake(dir);
+                vendorGroup = CameraMakerNote.getVendorGroup(CameraMakerNote.getCameraMake(dir));
             }
 
             String groupName = (type == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && !vendorGroup.isEmpty() ? vendorGroup : type.getDescription());
