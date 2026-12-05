@@ -63,9 +63,9 @@ public class AppleMakerNote extends CameraMakerNote
     private static final int APPLE_LONG8_TYPE = 16;
     private static final byte[] APPLE_IOS_IDENTIFIER = "Apple iOS\0".getBytes(StandardCharsets.UTF_8);
 
-    public AppleMakerNote(ByteOrder order)
+    public AppleMakerNote(String make)
     {
-        super(order);
+        super(make);
     }
 
     @Override
@@ -75,7 +75,7 @@ public class AppleMakerNote extends CameraMakerNote
     }
 
     @Override
-    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    public DirectoryIFD handleMakerNote(EntryIFD entry, ByteOrder parentOrder)
     {
         if (entry != null)
         {
@@ -89,8 +89,7 @@ public class AppleMakerNote extends CameraMakerNote
                 {
                     /*
                      * Jump to the beginning of EntryCount, skipping the header (10 bytes signature
-                     * + 2
-                     * bytes version/padding + 2 bytes byte order).
+                     * + 2 bytes version/padding + 2 bytes byte order).
                      */
                     reader.seek(PREAMBLE_LENGTH);
 

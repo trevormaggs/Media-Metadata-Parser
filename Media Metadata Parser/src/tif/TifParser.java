@@ -1,7 +1,6 @@
 package tif;
 
 import java.io.IOException;
-import java.nio.ByteOrder;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -270,9 +269,10 @@ public class TifParser extends AbstractImageParser<TifMetadata>
      */
     private static void populateMetadata(TifMetadata tif, IFDHandler handler)
     {
-        String cameraMake = "";
-        tif.setByteOrder(handler.getTifByteOrder());
+        CameraMakerNote makerNote = null;
         List<DirectoryIFD> directories = handler.getDirectories();
+
+        tif.setByteOrder(handler.getTifByteOrder());
 
         for (DirectoryIFD dir : directories)
         {
@@ -282,20 +282,28 @@ public class TifParser extends AbstractImageParser<TifMetadata>
 
             if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
             {
-                cameraMake = CameraMakerNote.getCameraMake(dir);
+                makerNote = CameraMakerNote.create(dir);
             }
 
-            else if (type == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && !cameraMake.isEmpty())
+            else if (makerNote != null && type == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY)
             {
-                EntryIFD makerNote = dir.getTagEntry(TagIFD_Exif.EXIF_MAKER_NOTE);
+                EntryIFD entry = dir.getTagEntry(TagIFD_Exif.EXIF_MAKER_NOTE);
 
-                if (makerNote != null)
+                if (entry != null)
                 {
-                    DirectoryIFD makerNoteDir = decodeMakerNote(cameraMake, makerNote, tif.getByteOrder());
-
-                    if (makerNoteDir != null)
+                    try
                     {
-                        tif.addDirectory(makerNoteDir);
+                        DirectoryIFD makerNoteDir = makerNote.handleMakerNote(entry, tif.getByteOrder());
+
+                        if (makerNoteDir != null)
+                        {
+                            tif.addDirectory(makerNoteDir);
+                        }
+                    }
+
+                    catch (Exception exc)// TODO: Check for correct exception type
+                    {
+                        LOGGER.error("Unable to decode MakerNote for make [" + makerNote.getCameraMake() + "]", exc);
                     }
                 }
             }
@@ -328,33 +336,5 @@ public class TifParser extends AbstractImageParser<TifMetadata>
         {
             tif.setImageFormat(DigitalSignature.DNG);
         }
-    }
-
-    /**
-     * Decodes a vendor-specific MakerNote, guarding against failures in the vendor decoder so that
-     * one
-     * malformed note cannot prevent the rest of the metadata from loading.
-     *
-     * @param cameraMake
-     *        the Make tag value from IFD0
-     * @param makerNote
-     *        the EXIF MakerNote entry holding the raw data
-     * @return the decoded MakerNote directory, or {@code null} if the make is unsupported or the
-     *         note
-     *         cannot be decoded
-     */
-    private static DirectoryIFD decodeMakerNote(String cameraMake, EntryIFD makerNote, ByteOrder order)
-    {
-        try
-        {
-            return CameraMakerNote.handle(cameraMake, makerNote, order);
-        }
-
-        catch (Exception exc)
-        {
-            LOGGER.error("Unable to decode MakerNote for make [" + cameraMake + "]", exc);
-        }
-
-        return null;
     }
 }

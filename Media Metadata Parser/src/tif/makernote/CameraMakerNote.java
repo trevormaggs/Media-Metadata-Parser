@@ -5,106 +5,89 @@ import java.util.Locale;
 import java.util.Objects;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
+import tif.DirectoryIdentifier;
+import tif.TagValueTranslator;
+import tif.tagspecs.TagIFD_Baseline;
 
 public abstract class CameraMakerNote
 {
     private final String cameraMake;
-    protected final ByteOrder parentOrder;
 
-    CameraMakerNote(String cameraMake, ByteOrder parentOrder)
+    CameraMakerNote(String cameraMake)
     {
         this.cameraMake = cameraMake;
-        this.parentOrder = parentOrder;
     }
 
     /**
-     * Creates the decoder for the camera that wrote the given primary image directory.
+     * Creates the decoder for the camera that wrote the given primary image directory. The Make
+     * match ignores case and surrounding whitespace and compares only the start, so
+     * {@code NIKON CORPORATION} is recognised.
      *
      * @param ifd0
      *        the primary image directory (IFD0), which holds the Make tag
-     * @param order
-     *        the byte order of the enclosing TIFF structure
-     * @return the decoder, or {@code null} if the make is absent or unsupported
-     */
-    public static CameraMakerNote create(DirectoryIFD ifd0, ByteOrder order)
-    {
-        return create(extractMake(ifd0), order);
-    }
-
-    /**
-     * Creates the decoder for the given camera make. The match ignores case and surrounding
-     * whitespace and compares only the start, so {@code NIKON CORPORATION} is recognised.
+     * @return the decoder, or {@code null} if the directory is not IFD0 or the make is absent or
+     *         unsupported
      *
-     * @return the decoder, or {@code null} if the make is unsupported
+     * @throws NullPointerException
+     *         if {@code ifd0} is {@code null}
      */
-    public static CameraMakerNote create(String cameraMake, ByteOrder order)
+    public static CameraMakerNote create(DirectoryIFD ifd0)
     {
-        Objects.requireNonNull(cameraMake, "cameraMake cannot be null");
-        Objects.requireNonNull(order, "order cannot be null");
+        Objects.requireNonNull(ifd0, "ifd0 cannot be null");
 
-        String make = cameraMake.trim();
-        String key = make.toUpperCase(Locale.ROOT);
-
-        if (key.startsWith("APPLE"))
+        if (ifd0.getDirectoryType() == DirectoryIdentifier.IFD_DIRECTORY_IFD0 && ifd0.hasTag(TagIFD_Baseline.IFD_MAKE))
         {
-            // return new AppleMakerNote(make, order);
-        }
+            String make = TagValueTranslator.toStringValue(ifd0.getTagEntry(TagIFD_Baseline.IFD_MAKE)).trim();
+            String key = make.toUpperCase(Locale.ROOT);
 
-        if (key.startsWith("CANON"))
-        {
-            // return new CanonMakerNote(make, order);
-        }
+            if (key.startsWith("APPLE"))
+            {
+                return new AppleMakerNote(make);
+            }
 
-        if (key.startsWith("NIKON"))
-        {
-            return new NikonMakerNote(make, order);
+            if (key.startsWith("CANON"))
+            {
+                return new CanonMakerNote(make);
+            }
+
+            if (key.startsWith("NIKON"))
+            {
+                return new NikonMakerNote(make);
+            }
         }
 
         return null;
     }
 
     /**
-     * The old getCameraMake(DirectoryIFD), renamed so it does not clash with the instance method.
+     * @return the Make tag value this decoder was created for
      */
-    public static String extractMake(DirectoryIFD ifd0)
-    {
-        /* body unchanged */
-    }
-
-    /** @return the Make tag value this decoder was created for */
     public String getCameraMake()
     {
         return cameraMake;
     }
 
     /**
-     * @return the group label for tags decoded by this manufacturer's decoder, for example Apple
+     * @return the group label for tags decoded by this manufacturer's decoder, for example
+     *         {@code Apple}
      */
     public abstract String getGroupName();
 
     /**
-     * Decodes the MakerNote and labels the result with this manufacturer's group name.
+     * Decodes the MakerNote binary block into a structured IFD directory.
      *
-     * @return the decoded directory, or {@code null} if it cannot be decoded
+     * <p>
+     * Implementations must treat the data as untrusted. A header that does not match, a truncated
+     * payload, or an out-of-range offset must result in {@code null} (or the entry being skipped),
+     * and never an exception.
+     * </p>
+     *
+     * @param entry
+     *        the TIFF IFD entry containing the raw MakerNote data
+     * @param parentOrder
+     *        the byte order of the enclosing TIFF structure. Layouts that have no byte order of
+     *        their own inherit it
+     * @return the decoded MakerNote directory, or {@code null} if it cannot be decoded
      */
-    public final DirectoryIFD handleMakerNote(EntryIFD entry)
-    {
-        Objects.requireNonNull(entry, "entry cannot be null");
-
-        DirectoryIFD dir = decode(entry);
-
-        if (dir != null)
-        {
-            dir.setGroupName(getGroupName());
-        }
-
-        return dir;
-    }
-
-    /**
-     * Decodes the MakerNote binary block. Implementations must treat the data as untrusted:
-     * a bad header, a truncated payload or an out-of-range offset yields {@code null} or a skipped
-     * entry, and never an exception.
-     */
-    protected abstract DirectoryIFD decode(EntryIFD entry);
+    public abstract DirectoryIFD handleMakerNote(EntryIFD entry, ByteOrder parentOrder);
 }

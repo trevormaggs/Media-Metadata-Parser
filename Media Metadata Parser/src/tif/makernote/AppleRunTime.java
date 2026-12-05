@@ -206,11 +206,11 @@ public final class AppleRunTime
         long t = Math.round((double) value / timescale);
         Map<String, String> map = new LinkedHashMap<>();
 
-        map.put("RunTimeFlags", describeFlags());
-        map.put("RunTimeValue", String.valueOf(value));
-        map.put("RunTimeScale", String.valueOf(timescale));
-        map.put("RunTimeEpoch", String.valueOf(epoch));
-        map.put("RunTime", String.format(Locale.ROOT, "%d:%02d:%02d", t / 3600, (t % 3600) / 60, t % 60));
+        map.put("Run Time Flags", describeFlags());
+        map.put("Run Time Value", String.valueOf(value));
+        map.put("Run Time Scale", String.valueOf(timescale));
+        map.put("Run Time Epoch", String.valueOf(epoch));
+        map.put("Run Time", String.format(Locale.ROOT, "%d:%02d:%02d", t / 3600, (t % 3600) / 60, t % 60));
 
         return map;
     }

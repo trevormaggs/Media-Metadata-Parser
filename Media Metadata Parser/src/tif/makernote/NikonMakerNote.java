@@ -22,9 +22,9 @@ public class NikonMakerNote extends CameraMakerNote
     private static final int TYPE1_IFD_START = 8;
     private static final byte[] NIKON_IDENTIFIER = "Nikon\0".getBytes(StandardCharsets.UTF_8);
 
-    public NikonMakerNote(String cameraMake, ByteOrder parentOrder)
+    public NikonMakerNote(String make)
     {
-        super(cameraMake, parentOrder);
+        super(make);
     }
     
     @Override
@@ -34,7 +34,7 @@ public class NikonMakerNote extends CameraMakerNote
     }
 
     @Override
-    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    public DirectoryIFD handleMakerNote(EntryIFD entry, ByteOrder parentOrder)
     {
         if (entry != null)
         {
@@ -254,10 +254,5 @@ public class NikonMakerNote extends CameraMakerNote
         return null;
     }
 
-    @Override
-    protected DirectoryIFD decode(EntryIFD entry)
-    {
-        // TODO Auto-generated method stub
-        return null;
-    }
+
 }

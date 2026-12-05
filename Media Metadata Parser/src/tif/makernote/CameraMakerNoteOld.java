@@ -124,17 +124,17 @@ public abstract class CameraMakerNoteOld
 
         if (make.startsWith("APPLE"))
         {
-            return new AppleMakerNote(order);
+            // return new AppleMakerNote(order);
         }
 
         if (make.startsWith("CANON"))
         {
-            return new CanonMakerNote(order);
+            // return new CanonMakerNote(order);
         }
 
         if (make.startsWith("NIKON"))
         {
-            return new NikonMakerNote(order);
+            // return new NikonMakerNote(order);
         }
 
         return null;

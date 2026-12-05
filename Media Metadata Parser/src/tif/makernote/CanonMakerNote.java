@@ -6,9 +6,9 @@ import tif.DirectoryIFD.EntryIFD;
 
 public class CanonMakerNote extends CameraMakerNote
 {
-    public CanonMakerNote(ByteOrder order)
+    public CanonMakerNote(String make)
     {
-        super(order);
+        super(make);
     }
 
     @Override
@@ -18,7 +18,7 @@ public class CanonMakerNote extends CameraMakerNote
     }
 
     @Override
-    public DirectoryIFD handleMakerNote(EntryIFD entry)
+    public DirectoryIFD handleMakerNote(EntryIFD entry, ByteOrder parentOrder)
     {
         // TODO Auto-generated method stub
         return null;

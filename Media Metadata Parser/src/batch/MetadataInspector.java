@@ -333,7 +333,7 @@ public final class MetadataInspector
      */
     private void processDirectoriesIFD(TifMetadataProvider tif, MediaRecord record)
     {
-        String vendorGroup = "";
+        CameraMakerNote makerNote = null;
 
         for (DirectoryIFD dir : tif)
         {
@@ -341,10 +341,10 @@ public final class MetadataInspector
 
             if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
             {
-                vendorGroup = CameraMakerNote.getVendorGroup(CameraMakerNote.getCameraMake(dir), tif.getByteOrder());
+                makerNote = CameraMakerNote.create(dir);
             }
 
-            String groupName = (type == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && !vendorGroup.isEmpty() ? vendorGroup : type.getDescription());
+            String groupName = (type == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && makerNote != null ? makerNote.getGroupName() : type.getDescription());
 
             for (EntryIFD entry : dir)
             {
@@ -358,6 +358,7 @@ public final class MetadataInspector
 
                         if (value != null && !value.isEmpty())
                         {
+                            value = String.format("%s (0x%04x)", value, tag.getNumberID());
                             emitMetadataEvent(new MetadataInspectionEvent(record, groupName, item.getKey(), value));
                         }
                     }
