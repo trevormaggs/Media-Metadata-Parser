@@ -1,32 +1,66 @@
 package tif.tagspecs;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import common.ByteValueConverter;
+import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.RationalNumber;
 import tif.TagHint;
 import tif.TagValueTranslator;
-import tif.DirectoryIFD.EntryIFD;
-import tif.makernote.AppleRunTime;
-import tif.makernote.NikonSubBlockParser;
 
 /**
+ * Tag definitions for the Nikon MakerNote in its modern layout, commonly called Type 3 or Format 3,
+ * which is used by the D70 and later bodies and by the mirrorless range.
+ *
+ * <p>
+ * The note starts with a 10-byte header, followed by a complete TIFF header of its own. Its IFD and
+ * every value offset are measured from that embedded header (byte 10 of the note), and not from the
+ * start of the note or from the enclosing file. The embedded header also carries its own byte
+ * order, which can differ from the byte order of the enclosing file.
+ * </p>
+ *
  * <pre>
- * +-------------------------------------------------------------------------+
- * | Nikon Header ("Nikon\0" + 4 padding/version bytes)  [Total: 10 bytes]   |
- * +-------------------------------------------------------------------------+
- * | Nested TIFF Header (Byte Order Mark 'II' or 'MM' + Tag Mark + IFD Offset)|
- * +-------------------------------------------------------------------------+
- * | First Image File Directory (IFD) - Count + 12-byte Tag Entries          |
- * +-------------------------------------------------------------------------+
- * | Sub-IFDs / Data Blocks (ShotInfo, LensData, VRInfo, AFInfo, etc.)       |
- * +-------------------------------------------------------------------------+
+ * +----------+-----------------------------------------------------------+
+ * | Offset   | Content                                                   |
+ * +----------+-----------------------------------------------------------+
+ * | 0 - 5    | Identifier: "Nikon\0"                                     |
+ * | 6 - 7    | Version, the first byte being 0x02 (for example 0x0210)   |
+ * | 8 - 9    | Padding                                                   |
+ * +----------+-----------------------------------------------------------+
+ * | 10 - 11  | Embedded TIFF header: byte order, 'II' or 'MM'            |
+ * | 12 - 13  | Magic number 42, in that byte order                       |
+ * | 14 - 17  | Offset of the first IFD from byte 10 (normally 8)         |
+ * +----------+-----------------------------------------------------------+
+ * | 18 -     | IFD: 2-byte entry count, then 12-byte entries             |
+ * |          | Data blocks: strings, rationals, and binary blocks such   |
+ * |          | as VRInfo, AFInfo, ShotInfo and LensData                  |
+ * +----------+-----------------------------------------------------------+
  * </pre>
+ *
+ * <p>
+ * Older Coolpix bodies use a different layout and a different set of tag definitions, which are in
+ * {@link TagIFD_NikonType1}. The same tag ID can mean different things in the two tables, for
+ * example 0x0003 is Color Mode here and Quality in the older layout, so the tables must not be
+ * mixed.
+ * </p>
+ *
+ * <p>
+ * The display names follow the descriptive labels ExifTool prints without the short-name option.
+ * Several tags hold a block of binary data that packs many values together. The block for
+ * {@code VRInfo} is unpacked into separate display lines by {@link #expand}, and the other blocks
+ * are currently shown as binary data. Tag IDs that are not defined here resolve as
+ * {@link TagIFD_Unknown}.
+ * </p>
+ *
+ * @author Trevor Maggs
+ * @version 1.0
  */
 public enum TagIFD_Nikon implements Taggable
 {
@@ -78,7 +112,6 @@ public enum TagIFD_Nikon implements Taggable
     SENSOR_PIXEL_SIZE(0x009A, "Sensor Pixel Size"),
     RETOUCH_HISTORY(0x009E, "Retouch History"),
     IMAGE_DATA_SIZE(0x00A2, "Image Data Size", TagHint.HINT_INTEGER),
-    UNKNOWN_00A3(0x00A3, "Nikon_0x00a3"),
     SHUTTER_COUNT(0x00A7, "Shutter Count", TagHint.HINT_INTEGER),
     FLASH_INFO(0x00A8, "Flash Info", TagHint.HINT_BYTE_STREAM),
     IMAGE_OPTIMIZATION(0x00A9, "Image Optimization", TagHint.HINT_STRING),
@@ -162,16 +195,32 @@ public enum TagIFD_Nikon implements Taggable
             case COLOR_SPACE:
                 return translateColourSpace(val);
 
-            case VR_INFO:
-                return translateVRInfo(val);
-
             case CROP_HI_SPEED:
                 return translateCropHiSpeed(val);
+
+            case LENS_TYPE:
+                return translateLensTypeNew(val);
 
             default:
                 // return Utils.capitalize(Taggable.super.translate(val).toLowerCase());
                 return Taggable.super.translate(val);
         }
+    }
+
+    @Override
+    public Map<String, String> expand(EntryIFD entry)
+    {
+        if (this == VR_INFO)
+        {
+            Map<String, String> map = translateVRInfo(entry.getByteArray());
+
+            if (!map.isEmpty())
+            {
+                return map;
+            }
+        }
+
+        return Taggable.super.expand(entry);
     }
 
     /**
@@ -255,14 +304,14 @@ public enum TagIFD_Nikon implements Taggable
     }
 
     /**
-     * Translates camera type codes into labels: 0 is Back Wide Angle, 1 is Back Normal and 6 is
-     * Front.
+     * Translates the colour space code: 1 is sRGB, 2 is Adobe RGB and 4 is BT.2100. Any other value
+     * is shown as is.
      *
-     * @param rawData
-     *        the raw camera type value
-     * @return the camera label, or the number as text if it is not one of the known codes
+     * @param val
+     *        the raw colour space value, which may be {@code null}
+     * @return the colour space label, or an empty string if there is no value
      */
-    private String translateColourSpace(Object val)
+    private static String translateColourSpace(Object val)
     {
         switch (Taggable.convertToInt(val))
         {
@@ -276,7 +325,7 @@ public enum TagIFD_Nikon implements Taggable
                 return "BT.2100";
 
             default:
-                return String.valueOf(val);
+                return (val == null ? "" : String.valueOf(val));
         }
     }
 
@@ -299,10 +348,9 @@ public enum TagIFD_Nikon implements Taggable
 
             if (arr.length != 7)
             {
-                return "Unknown (" + (arr.length > 0 ? arr[0] : val) + ")";
+                return "Unknown (" + (arr.length > 0 ? String.valueOf(arr[0]) : "") + ")";
             }
 
-            // Map code in arr[0] to its text equivalent matching ExifTool
             switch (arr[0])
             {
                 case 0:
@@ -371,139 +419,283 @@ public enum TagIFD_Nikon implements Taggable
 
                 default:
                     mode = "Unknown (" + arr[0] + ")";
-                break;
             }
 
-            return String.format("%s (%dx%d cropped to %dx%d at pixel %d,%d)", mode, arr[1], arr[2], arr[3], arr[4], arr[5], arr[6]);
+            return String.format(Locale.ROOT, "%s (%dx%d cropped to %dx%d at pixel %d,%d)", mode, arr[1], arr[2], arr[3], arr[4], arr[5], arr[6]);
         }
 
         return String.valueOf(val);
     }
 
-    
-    @Override
-    public Map<String, String> expand(EntryIFD entry)
+    /**
+     * Unpacks the VRInfo block into separate display lines: the version, vibration reduction, VR
+     * mode and, when the block is long enough, the VR type. The labels follow the conversions for
+     * this block in ExifTool's Nikon.pm.
+     *
+     * <p>
+     * ExifTool chooses between two VR mode tables by camera model (Z-series bodies use one, the
+     * rest the other). This method does not know the model, so it approximates that choice from the
+     * block version: version 01xx uses the DSLR labels and any other version uses the Z-series
+     * labels.
+     * </p>
+     *
+     * @param val
+     *        the raw VRInfo bytes
+     * @return an insertion-ordered map of display name to value, or an empty map if the value is
+     *         not a byte array or is too short to read (fewer than 7 bytes)
+     */
+    private static Map<String, String> translateVRInfo(Object val)
     {
-        if (this == VR_INFO)
-        {
-            AppleRunTime runTime = AppleRunTime.parse(entry.getByteArray());
+        final String[] vibRedArr = {"n/a", "On", "Off"};
+        final String[] vrModeArr01 = {"Normal", "On (1)", "Active", "Sport"};
+        Map<String, String> map = new LinkedHashMap<>();
 
-            if (runTime != null)
-            {
-                return runTime.toMap();
-            }
-        }
-
-        return Taggable.super.expand(entry);
-    }
-    
-    public static String translateVRInfo(Object val)
-    {
         if (val instanceof byte[])
         {
             byte[] data = (byte[]) val;
-            
-            String version = new String(data, 0, 4, StandardCharsets.UTF_8);
 
-            System.out.printf("LOOK: %s\n", version);
-            
+            if (data.length >= 7)
+            {
+                String version = new String(data, 0, 4, StandardCharsets.US_ASCII);
+                int vibReduction = data[4] & 0xFF;
+                int vrMode = data[6] & 0xFF;
+                String modeText;
+                String vrText = (vibReduction >= vibRedArr.length ? "Unknown (" + vibReduction + ")" : vibRedArr[vibReduction]);
+
+                if (version.startsWith("01"))
+                {
+                    modeText = (vrMode >= vrModeArr01.length ? "Unknown (" + vrMode + ")" : vrModeArr01[vrMode]);
+                }
+
+                else
+                {
+                    switch (vrMode)
+                    {
+                        case 0:
+                            modeText = "Off";
+                        break;
+
+                        case 1:
+                            modeText = "Normal";
+                        break;
+
+                        case 3:
+                            modeText = "Sport";
+                        break;
+
+                        default:
+                            modeText = "Unknown (" + vrMode + ")";
+                    }
+                }
+
+                map.put("VR Info Version", version);
+                map.put("Vibration Reduction", vrText);
+                map.put("VR Mode", modeText);
+
+                if (data.length >= 9)
+                {
+                    int vrType = data[8] & 0xFF;
+
+                    switch (vrType)
+                    {
+                        case 2:
+                            map.put("VR Type", "In-body");
+                        break;
+
+                        case 3:
+                            map.put("VR Type", "In-body + Lens");
+                        break;
+
+                        default:
+                            map.put("VR Type", "Unknown (" + vrType + ")");
+                    }
+                }
+            }
         }
 
-        return "";
+        return map;
+    }
+
+    public static String translateLensType(Object val)
+    {
+        if (!(val instanceof Number))
+        {
+            return val != null ? val.toString() : "";
+        }
+
+        int bits = ((Number) val).intValue();
+
+        // If val is 0 or unassigned, ExifTool defaults to 'AF'
+        if (bits == 0)
+        {
+            return "AF";
+        }
+
+        String binary = String.format("%8s", Integer.toBinaryString(bits)).replace(' ', '0');
+        System.out.println(binary);
+
+        // Step 1: Decode bit flags (similar to Image::ExifTool::DecodeBits)
+        StringBuilder sb = new StringBuilder();
+
+        if ((bits & 0x01) != 0) sb.append("MF ");
+        if ((bits & 0x02) != 0) sb.append("D ");
+        if ((bits & 0x04) != 0) sb.append("G ");
+        if ((bits & 0x08) != 0) sb.append("VR ");
+        if ((bits & 0x10) != 0) sb.append("1 ");
+        if ((bits & 0x20) != 0) sb.append("FT-1 ");
+        if ((bits & 0x40) != 0) sb.append("E ");
+        if ((bits & 0x80) != 0) sb.append("AF-P ");
+
+        // 00001110
+        // 0x00 0x00 0x00 0x00 0x08 0x04 0x02 0x00 = 14d
+
+        String result = sb.toString().trim();
+
+        // Step 2: Apply Perl post-processing regex replacements from Nikon.pm
+        // s/,//g (handled implicitly since we space-separate, but good to ensure no stray commas)
+        result = result.replace(",", "");
+
+        // s/\bD G\b/G/
+        result = result.replaceAll("\\bD\\s+G\\b", "G");
+
+        // s/ E\b// and s/^(G )?/E / (put "E" at the start instead of "G")
+        if (result.matches(".*\\bE\\b.*"))
+        {
+            result = result.replaceAll("\\bE\\b", "").trim();
+            result = "E " + result;
+            result = result.replaceAll("^G\\s+", ""); // remove leading G if replaced
+        }
+
+        // s/ 1// and $_ = "1 $_" (put "1" at start)
+        if (result.contains("1"))
+        {
+            result = result.replace("1", "").trim();
+            result = "1 " + result;
+        }
+
+        // s/FT-1 // and $_ .= ' FT-1' (put "FT-1" at end)
+        if (result.contains("FT-1"))
+        {
+            result = result.replace("FT-1", "").trim();
+            result = result + " FT-1";
+        }
+
+        // Final cleanup of extra whitespace
+        return result.replaceAll("\\s+", " ").trim();
+    }
+
+    private String translateLensTypeNew(Object val)
+    {
+        // If val is 0 or unassigned, ExifTool defaults to 'AF'
+        final String[] lenType = {"MF", "D", "G", "VR", "1", "FT-1", "E", "AF-P"};
+        StringBuilder sb = new StringBuilder();
+
+        if (val instanceof Number)
+        {
+            int bits = ((Number) val).intValue();
+            
+            if (bits == 0)
+            {
+                return "AF";
+            }
+
+            for (int i = 0; i < 32; i++)
+            {
+                if ((bits & (1L << i)) != 0)
+                {
+                    if (sb.length() > 0)
+                    {
+                        sb.append(" ");
+                    }
+
+                    sb.append(i < lenType.length ? lenType[i] : "[" + i + "]");
+                }
+            }
+
+            return (sb.length() == 0 ? "(none)" : sb.toString());
+        }
+
+        return (val != null ? val.toString() : "");
     }
     
-    public static Map<String, String> parseVRInfoTest(byte[] data)
+    private static final String[] LENS_TYPE_FLAGS = {"MF", "D", "G", "VR", "1", "FT-1", "E", "AF-P"};
+    private static final String[] LENS_TYPE_TABLE = buildLensTypeTable();
+
+    /**
+     * Builds the label for every possible LensType byte. Value 0 is {@code AF}. For any other value the
+     * set bits are listed in bit order, then arranged the way ExifTool does.
+     */
+    private static String[] buildLensTypeTable()
     {
-        Map<String, String> subTags = new LinkedHashMap<>();
-        
-        if (data == null || data.length < 7)
-        {
-            return subTags;
-        }
+        String[] table = new String[256];
+        table[0] = "AF";
 
-        // 0x0000: 4-byte ASCII version header (e.g., "0100", "0200")
-        String version = new String(data, 0, 4, StandardCharsets.US_ASCII);
-        subTags.put("0x0000 VR Info Version", version);
-
-        // 0x0004: VibrationReduction (int8u: 0 = n/a, 1 = On, 2 = Off)
-        int vrStatus = data[4] & 0xFF;
-        String statusText;
-        switch (vrStatus)
+        for (int bits = 1; bits < table.length; bits++)
         {
-            case 0:  statusText = "n/a"; break;
-            case 1:  statusText = "On"; break;
-            case 2:  statusText = "Off"; break;
-            default: statusText = "Unknown (" + vrStatus + ")"; break;
-        }
-        subTags.put("0x0004 Vibration Reduction", statusText);
+            List<String> flags = new ArrayList<>();
 
-        // 0x0006: VRMode (int8u, version-dependent)
-        int vrMode = data[6] & 0xFF;
-        String modeText;
-        if (version.startsWith("01"))
-        {
-            switch (vrMode)
+            for (int i = 0; i < LENS_TYPE_FLAGS.length; i++)
             {
-                case 0:  modeText = "Normal"; break;
-                case 1:  modeText = "On (1)"; break;
-                case 2:  modeText = "Active"; break;
-                default: modeText = "Unknown (" + vrMode + ")"; break;
+                if ((bits & (1 << i)) != 0)
+                {
+                    flags.add(LENS_TYPE_FLAGS[i]);
+                }
             }
-        }
-        else
-        {
-            switch (vrMode)
-            {
-                case 0:  modeText = "Off"; break;
-                case 1:  modeText = "Normal"; break;
-                case 3:  modeText = "Sport"; break;
-                default: modeText = "Unknown (" + vrMode + ")"; break;
-            }
-        }
-        subTags.put("0x0006 VR Mode", modeText);
 
-        // 0x0008: VRType (present on newer Z-series / IBIS bodies, length >= 9)
-        if (data.length >= 9)
-        {
-            int vrType = data[8] & 0xFF;
-            if (vrType == 2 || vrType == 3)
+            // A G lens is also a D lens, so D is not shown separately
+            if (flags.contains("G"))
             {
-                subTags.put("0x0008 VR Type", vrType == 2 ? "In-body" : "In-body + Lens");
+                flags.remove("D");
             }
+
+            // E replaces a leading G when other flags follow it, otherwise it goes in front
+            if (flags.remove("E"))
+            {
+                if (flags.size() > 1 && flags.get(0).equals("G"))
+                {
+                    flags.set(0, "E");
+                }
+
+                else
+                {
+                    flags.add(0, "E");
+                }
+            }
+
+            // 1 goes first, FT-1 goes last
+            if (flags.remove("1"))
+            {
+                flags.add(0, "1");
+            }
+
+            if (flags.remove("FT-1"))
+            {
+                flags.add("FT-1");
+            }
+
+            table[bits] = String.join(" ", flags);
         }
 
-        return subTags;
+        return table;
     }
 
-    public static Map<String, Object> parseVRInfo(byte[] data)
+    /**
+     * Translates the LensType bit flags into a label such as {@code G VR}. A value that is not a single
+     * byte is shown as is.
+     *
+     * @param val
+     *        the raw lens type byte, which may be {@code null}
+     * @return the lens type label, or an empty string if there is no value
+     */
+    private static String translateLensTypeTest(Object val)
     {
-        Map<String, Object> tags = new LinkedHashMap<>();
-        if (data == null || data.length < 8)
+        int bits = Taggable.convertToInt(val);
+
+        if (bits < 0 || bits >= LENS_TYPE_TABLE.length)
         {
-            return tags;
+            return (val == null ? "" : String.valueOf(val));
         }
 
-        // 1. Version string at offset 0x0000 (4 bytes, e.g., "0100")
-        String version = new String(data, 0, 4, StandardCharsets.US_ASCII).trim();
-        tags.put("0x0000 VR Info Version", version);
-
-        // 2. Vibration Reduction status at offset 0x0004 (UInt16)
-        int vrStatus = readUInt16(data, 4);
-        tags.put("0x0004 Vibration Reduction", vrStatus == 1 ? "On" : "Off");
-
-        // 3. VR Mode at offset 0x0006 (UInt16)
-        if (data.length >= 8)
-        {
-            int vrMode = readUInt16(data, 6);
-            tags.put("0x0006 VR Mode", vrMode == 1 ? "Active" : "Normal");
-        }
-
-        return tags;
-    }
-
-    private static int readUInt16(byte[] b, int offset)
-    {
-        // Assuming little-endian / Motorola TIFF byte ordering based on parser context
-        return ((b[offset + 1] & 0xFF) << 8) | (b[offset] & 0xFF);
+        return LENS_TYPE_TABLE[bits];
     }
 }
