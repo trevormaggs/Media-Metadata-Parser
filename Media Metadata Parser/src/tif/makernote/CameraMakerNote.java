@@ -37,7 +37,7 @@ public abstract class CameraMakerNote
 
         if (ifd0.getDirectoryType() == DirectoryIdentifier.IFD_DIRECTORY_IFD0 && ifd0.hasTag(TagIFD_Baseline.IFD_MAKE))
         {
-            String make = TagValueTranslator.toStringValue(ifd0.getTagEntry(TagIFD_Baseline.IFD_MAKE)).trim();
+            String make = TagValueTranslator.toStringValue(ifd0.getTagEntry(TagIFD_Baseline.IFD_MAKE));
             String key = make.toUpperCase(Locale.ROOT);
 
             if (key.startsWith("APPLE"))

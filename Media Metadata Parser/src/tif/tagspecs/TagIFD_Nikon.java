@@ -1,5 +1,6 @@
 package tif.tagspecs;
 
+import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,8 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import common.ByteValueConverter;
 import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.RationalNumber;
@@ -16,47 +16,25 @@ import tif.TagHint;
 import tif.TagValueTranslator;
 
 /**
- * Tag definitions for the Nikon MakerNote in its modern layout, commonly called Type 3 or Format 3,
- * which is used by the D70 and later bodies and by the mirrorless range.
+ * Tag definitions for the Nikon MakerNote, used by the Type 3 layout and by the headerless Type 2
+ * layout. The layouts, and how each one is decoded, are described in
+ * {@link tif.makernote.NikonMakerNote}.
  *
  * <p>
- * The note starts with a 10-byte header, followed by a complete TIFF header of its own. Its IFD and
- * every value offset are measured from that embedded header (byte 10 of the note), and not from the
- * start of the note or from the enclosing file. The embedded header also carries its own byte
- * order, which can differ from the byte order of the enclosing file.
- * </p>
- *
- * <pre>
- * +----------+-----------------------------------------------------------+
- * | Offset   | Content                                                   |
- * +----------+-----------------------------------------------------------+
- * | 0 - 5    | Identifier: "Nikon\0"                                     |
- * | 6 - 7    | Version, the first byte being 0x02 (for example 0x0210)   |
- * | 8 - 9    | Padding                                                   |
- * +----------+-----------------------------------------------------------+
- * | 10 - 11  | Embedded TIFF header: byte order, 'II' or 'MM'            |
- * | 12 - 13  | Magic number 42, in that byte order                       |
- * | 14 - 17  | Offset of the first IFD from byte 10 (normally 8)         |
- * +----------+-----------------------------------------------------------+
- * | 18 -     | IFD: 2-byte entry count, then 12-byte entries             |
- * |          | Data blocks: strings, rationals, and binary blocks such   |
- * |          | as VRInfo, AFInfo, ShotInfo and LensData                  |
- * +----------+-----------------------------------------------------------+
- * </pre>
- *
- * <p>
- * Older Coolpix bodies use a different layout and a different set of tag definitions, which are in
- * {@link TagIFD_NikonType1}. The same tag ID can mean different things in the two tables, for
- * example 0x0003 is Color Mode here and Quality in the older layout, so the tables must not be
- * mixed.
+ * The older Type 1 layout has its own table, {@link TagIFD_NikonType1}, because the same tag ID can
+ * mean something different there. For example, 0x0003 is Color Mode in this table and Quality in
+ * that one, so the two tables must not be mixed.
  * </p>
  *
  * <p>
- * The display names follow the descriptive labels ExifTool prints without the short-name option.
- * Several tags hold a block of binary data that packs many values together. The block for
- * {@code VRInfo} is unpacked into separate display lines by {@link #expand}, and the other blocks
- * are currently shown as binary data. Tag IDs that are not defined here resolve as
- * {@link TagIFD_Unknown}.
+ * The display names follow the descriptive labels that ExifTool prints without its short-name
+ * option. Tag IDs that are not defined here resolve as {@link TagIFD_Unknown}.
+ * </p>
+ *
+ * <p>
+ * Some tags hold a block of binary data that packs several values together. Such a block can be
+ * unpacked into separate display lines by {@link #expand}. At present only {@code VRInfo} is
+ * unpacked, and the other blocks are shown as binary data.
  * </p>
  *
  * @author Trevor Maggs
@@ -121,7 +99,6 @@ public enum TagIFD_Nikon implements Taggable
     HIGH_ISO_NOISE_REDUCTION(0x00B1, "High ISO Noise Reduction");
 
     private static final Map<Integer, TagIFD_Nikon> TAG_MAP = new HashMap<>();
-    private static final Pattern VERSION_PATTERN = Pattern.compile("(\\d{2})(\\d{2})");
 
     static
     {
@@ -177,50 +154,94 @@ public enum TagIFD_Nikon implements Taggable
         return (tag != null ? tag : new TagIFD_Unknown(tagID, DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES));
     }
 
+    /**
+     * Translates the supplied raw unpacked value into a formatted string, closely matching
+     * ExifTool's output for the tags that have a defined conversion. A tag without one is formatted
+     * by the default translator, using this tag's {@link TagHint}.
+     *
+     * @param val
+     *        the raw extracted object data for the tag, which may be {@code null}
+     * @return the formatted string representation of the value, or an empty string if there is no
+     *         value
+     */
     @Override
     public String translate(Object val)
     {
-        switch (this)
+        if (val != null)
         {
-            case MAKER_NOTE_VERSION:
-                return translateMakerNoteVersion(val);
-
-            case ISO:
-            case ISO_SETTING:
-                return translateISO(val);
-
-            case WB_RB_LEVELS:
-                return translateRational(val);
-
-            case COLOR_SPACE:
-                return translateColourSpace(val);
-
-            case CROP_HI_SPEED:
-                return translateCropHiSpeed(val);
-
-            case LENS_TYPE:
-                return translateLensTypeNew(val);
-
-            default:
-                // return Utils.capitalize(Taggable.super.translate(val).toLowerCase());
-                return Taggable.super.translate(val);
-        }
-    }
-
-    @Override
-    public Map<String, String> expand(EntryIFD entry)
-    {
-        if (this == VR_INFO)
-        {
-            Map<String, String> map = translateVRInfo(entry.getByteArray());
-
-            if (!map.isEmpty())
+            switch (this)
             {
-                return map;
+                case MAKER_NOTE_VERSION:
+                    return translateMakerNoteVersion(val);
+
+                case ISO:
+                case ISO_SETTING:
+                    return translateISO(val);
+
+                case WB_RB_LEVELS:
+                    return Taggable.translateRational(val);
+
+                case CROP_HI_SPEED:
+                    return translateCropHiSpeed(val);
+
+                case COLOR_SPACE:
+                    return translateColourSpace(val);
+
+                case LENS_TYPE:
+                    return translateLensType(val);
+
+                case LENS:
+                    return translateLens(val);
+
+                case FLASH_MODE:
+                    return translateFlashMode(val);
+
+                case SHOOTING_MODE:
+                    return translateShootingMode(val);
+
+                case PROGRAM_SHIFT:
+                case EXPOSURE_DIFFERENCE:
+                    return translateExposureDelta(val);
+
+                case AUTO_BRACKET_RELEASE:
+                    return translateAutoBracketRelease(val);
+
+                case LENS_F_STOPS:
+                    return translateLensFStops(val);
+
+                default:
+                    return Taggable.super.translate(val);
             }
         }
 
-        return Taggable.super.expand(entry);
+        return "";
+    }
+
+    /**
+     * Since some tags yield multiple items, it is not possible for sub-translate method to handle a
+     * single line, therefore, this method overrides it by expanding the specified tag into the
+     * lines to display, using a map.
+     *
+     * @param entry
+     *        the entry holding this tag's data
+     * @return an insertion-ordered map of display name to formatted value
+     */
+    @Override
+    public Map<String, String> expand(EntryIFD entry)
+    {
+        Map<String, String> map = null;
+
+        if (this == VR_INFO)
+        {
+            map = translateVRInfo(entry.getByteArray());
+        }
+
+        else if (this == AF_INFO)
+        {
+            map = translateAFInfo(entry.getByteArray());
+        }
+
+        return (map == null || map.isEmpty() ? Taggable.super.expand(entry) : map);
     }
 
     /**
@@ -233,15 +254,15 @@ public enum TagIFD_Nikon implements Taggable
      */
     private static String translateMakerNoteVersion(Object val)
     {
-        if (val != null)
-        {
-            String text = (val instanceof byte[] ? new String((byte[]) val, StandardCharsets.US_ASCII) : val.toString()).trim();
-            Matcher m = VERSION_PATTERN.matcher(text);
+        String regex = "^\\s*0?(\\d)(\\d{2})";
+        String text = (val instanceof byte[] ? new String((byte[]) val, StandardCharsets.US_ASCII) : val.toString()).trim();
 
-            return (m.matches() ? Integer.parseInt(m.group(1)) + "." + m.group(2) : text);
+        if (text.matches(regex))
+        {
+            return text.replaceAll(regex, "$1.$2");
         }
 
-        return "";
+        return text;
     }
 
     /**
@@ -267,66 +288,6 @@ public enum TagIFD_Nikon implements Taggable
         }
 
         return TagValueTranslator.toStringValue(val, TagHint.HINT_DEFAULT);
-    }
-
-    private static String translateRational(Object val)
-    {
-        String result;
-
-        if (val instanceof RationalNumber)
-        {
-            result = ((RationalNumber) val).toSignificantString(10);
-        }
-
-        else if (val instanceof RationalNumber[])
-        {
-            StringBuilder sb = new StringBuilder();
-
-            for (RationalNumber r : (RationalNumber[]) val)
-            {
-                if (sb.length() > 0)
-                {
-                    sb.append(' ');
-                }
-
-                sb.append(r == null ? "0" : r.toSignificantString(10));
-            }
-
-            result = sb.toString();
-        }
-
-        else
-        {
-            result = "";
-        }
-
-        return result;
-    }
-
-    /**
-     * Translates the colour space code: 1 is sRGB, 2 is Adobe RGB and 4 is BT.2100. Any other value
-     * is shown as is.
-     *
-     * @param val
-     *        the raw colour space value, which may be {@code null}
-     * @return the colour space label, or an empty string if there is no value
-     */
-    private static String translateColourSpace(Object val)
-    {
-        switch (Taggable.convertToInt(val))
-        {
-            case 1:
-                return "sRGB";
-
-            case 2:
-                return "Adobe RGB";
-
-            case 4:
-                return "BT.2100";
-
-            default:
-                return (val == null ? "" : String.valueOf(val));
-        }
     }
 
     /**
@@ -428,6 +389,32 @@ public enum TagIFD_Nikon implements Taggable
     }
 
     /**
+     * Translates the colour space code: 1 is sRGB, 2 is Adobe RGB and 4 is BT.2100. Any other value
+     * is shown as is.
+     *
+     * @param val
+     *        the raw colour space value, which may be {@code null}
+     * @return the colour space label, or an empty string if there is no value
+     */
+    private static String translateColourSpace(Object val)
+    {
+        switch (Taggable.convertToInt(val))
+        {
+            case 1:
+                return "sRGB";
+
+            case 2:
+                return "Adobe RGB";
+
+            case 4:
+                return "BT.2100";
+
+            default:
+                return (val == null ? "" : String.valueOf(val));
+        }
+    }
+
+    /**
      * Unpacks the VRInfo block into separate display lines: the version, vibration reduction, VR
      * mode and, when the block is long enough, the VR type. The labels follow the conversions for
      * this block in ExifTool's Nikon.pm.
@@ -516,129 +503,82 @@ public enum TagIFD_Nikon implements Taggable
         return map;
     }
 
-    public static String translateLensType(Object val)
-    {
-        if (!(val instanceof Number))
-        {
-            return val != null ? val.toString() : "";
-        }
-
-        int bits = ((Number) val).intValue();
-
-        // If val is 0 or unassigned, ExifTool defaults to 'AF'
-        if (bits == 0)
-        {
-            return "AF";
-        }
-
-        String binary = String.format("%8s", Integer.toBinaryString(bits)).replace(' ', '0');
-        System.out.println(binary);
-
-        // Step 1: Decode bit flags (similar to Image::ExifTool::DecodeBits)
-        StringBuilder sb = new StringBuilder();
-
-        if ((bits & 0x01) != 0) sb.append("MF ");
-        if ((bits & 0x02) != 0) sb.append("D ");
-        if ((bits & 0x04) != 0) sb.append("G ");
-        if ((bits & 0x08) != 0) sb.append("VR ");
-        if ((bits & 0x10) != 0) sb.append("1 ");
-        if ((bits & 0x20) != 0) sb.append("FT-1 ");
-        if ((bits & 0x40) != 0) sb.append("E ");
-        if ((bits & 0x80) != 0) sb.append("AF-P ");
-
-        // 00001110
-        // 0x00 0x00 0x00 0x00 0x08 0x04 0x02 0x00 = 14d
-
-        String result = sb.toString().trim();
-
-        // Step 2: Apply Perl post-processing regex replacements from Nikon.pm
-        // s/,//g (handled implicitly since we space-separate, but good to ensure no stray commas)
-        result = result.replace(",", "");
-
-        // s/\bD G\b/G/
-        result = result.replaceAll("\\bD\\s+G\\b", "G");
-
-        // s/ E\b// and s/^(G )?/E / (put "E" at the start instead of "G")
-        if (result.matches(".*\\bE\\b.*"))
-        {
-            result = result.replaceAll("\\bE\\b", "").trim();
-            result = "E " + result;
-            result = result.replaceAll("^G\\s+", ""); // remove leading G if replaced
-        }
-
-        // s/ 1// and $_ = "1 $_" (put "1" at start)
-        if (result.contains("1"))
-        {
-            result = result.replace("1", "").trim();
-            result = "1 " + result;
-        }
-
-        // s/FT-1 // and $_ .= ' FT-1' (put "FT-1" at end)
-        if (result.contains("FT-1"))
-        {
-            result = result.replace("FT-1", "").trim();
-            result = result + " FT-1";
-        }
-
-        // Final cleanup of extra whitespace
-        return result.replaceAll("\\s+", " ").trim();
-    }
-
-    private String translateLensTypeNew(Object val)
-    {
-        // If val is 0 or unassigned, ExifTool defaults to 'AF'
-        final String[] lenType = {"MF", "D", "G", "VR", "1", "FT-1", "E", "AF-P"};
-        StringBuilder sb = new StringBuilder();
-
-        if (val instanceof Number)
-        {
-            int bits = ((Number) val).intValue();
-            
-            if (bits == 0)
-            {
-                return "AF";
-            }
-
-            for (int i = 0; i < 32; i++)
-            {
-                if ((bits & (1L << i)) != 0)
-                {
-                    if (sb.length() > 0)
-                    {
-                        sb.append(" ");
-                    }
-
-                    sb.append(i < lenType.length ? lenType[i] : "[" + i + "]");
-                }
-            }
-
-            return (sb.length() == 0 ? "(none)" : sb.toString());
-        }
-
-        return (val != null ? val.toString() : "");
-    }
-    
-    private static final String[] LENS_TYPE_FLAGS = {"MF", "D", "G", "VR", "1", "FT-1", "E", "AF-P"};
-    private static final String[] LENS_TYPE_TABLE = buildLensTypeTable();
-
     /**
-     * Builds the label for every possible LensType byte. Value 0 is {@code AF}. For any other value the
-     * set bits are listed in bit order, then arranged the way ExifTool does.
+     * Translates the LensType bit flags into a label such as {@code G VR}, following the conversion
+     * in ExifTool's Nikon.pm.
+     *
+     * <p>
+     * <strong>LensType bit layout</strong>
+     * </p>
+     *
+     * <pre>
+     * +----------+----------------+--------------------------------------+
+     * | Bit      | Flag           | Description                          |
+     * +----------+----------------+--------------------------------------+
+     * | 0        | MF             | Manual focus                         |
+     * | 1        | D              | Distance information                 |
+     * | 2        | G              | G lens (also implies D)              |
+     * | 3        | VR             | Vibration Reduction                  |
+     * | 4        | 1              | Nikon 1 lens                         |
+     * | 5        | FT-1           | FT-1 mount adapter                   |
+     * | 6        | E              | Electronic aperture                  |
+     * | 7        | AF-P           | AF-P lens                            |
+     * +----------+----------------+--------------------------------------+
+     * </pre>
+     *
+     * <p>
+     * <strong>Conversion rules</strong>
+     * </p>
+     *
+     * <pre>
+     * +----------------------+-------------------------------------------+
+     * | Condition            | Result                                    |
+     * +----------------------+-------------------------------------------+
+     * | Value is 0           | AF                                        |
+     * | D and G are present  | D is removed. G remains|
+     * | E is present         | E replaces a leading G when other flags   |
+     * |                      | follow it, otherwise E is placed first    |
+     * | 1 is present         | 1 is moved to the beginning               |
+     * | FT-1 is present      | FT-1 is moved to the end                  |
+     * +----------------------+-------------------------------------------+
+     * </pre>
+     *
+     * <p>
+     * Bits are initially listed in ascending bit order. The conversion rules are then applied to
+     * produce the final label. Values outside the range 0 to 255 are returned unchanged.
+     * </p>
+     *
+     * @param val
+     *        the raw lens type byte, which may be {@code null}
+     * @return the lens type label, or an empty string if there is no value
      */
-    private static String[] buildLensTypeTable()
-    {
-        String[] table = new String[256];
-        table[0] = "AF";
 
-        for (int bits = 1; bits < table.length; bits++)
+    private static String translateLensType(Object val)
+    {
+        String result = "";
+        int bits = Taggable.convertToInt(val);
+        final String[] lenType = {"MF", "D", "G", "VR", "1", "FT-1", "E", "AF-P"};
+
+        if (bits < 0 || bits > 0xFF)
+        {
+            result = (val == null ? "" : String.valueOf(val));
+        }
+
+        else if (bits == 0)
+        {
+            // If val is 0 or unassigned, ExifTool defaults to 'AF'
+            result = "AF";
+        }
+
+        else
         {
             List<String> flags = new ArrayList<>();
 
-            for (int i = 0; i < LENS_TYPE_FLAGS.length; i++)
+            for (int i = 0; i < lenType.length; i++)
             {
                 if ((bits & (1 << i)) != 0)
                 {
-                    flags.add(LENS_TYPE_FLAGS[i]);
+                    flags.add(lenType[i]);
                 }
             }
 
@@ -673,29 +613,234 @@ public enum TagIFD_Nikon implements Taggable
                 flags.add("FT-1");
             }
 
-            table[bits] = String.join(" ", flags);
+            result = String.join(" ", flags);
         }
 
-        return table;
+        return result;
+    }
+
+    private static String translateLens(Object val)
+    {
+        if (val instanceof RationalNumber[])
+        {
+            RationalNumber[] values = (RationalNumber[]) val;
+
+            if (values.length == 4)
+            {
+                double minFocal = values[0].doubleValue();
+                double maxFocal = values[1].doubleValue();
+                double minAperture = values[2].doubleValue();
+                double maxAperture = values[3].doubleValue();
+
+                return String.format(Locale.ROOT, "%.0f-%.0fmm f/%.1f-%.1f", minFocal, maxFocal, minAperture, maxAperture);
+            }
+        }
+
+        return Taggable.translateRational(val);
     }
 
     /**
-     * Translates the LensType bit flags into a label such as {@code G VR}. A value that is not a single
-     * byte is shown as is.
+     * Translates the Nikon flash mode code into a descriptive label. Recognised values include Did
+     * Not Fire, Fired (Manual, External, Commander or TTL Mode), Not Ready and LED Light. Any other
+     * value is shown as is.
      *
      * @param val
-     *        the raw lens type byte, which may be {@code null}
-     * @return the lens type label, or an empty string if there is no value
+     *        the raw flash mode value, which may be {@code null}
+     * @return the flash mode label, or an empty string if there is no value
      */
-    private static String translateLensTypeTest(Object val)
+    private static String translateFlashMode(Object val)
     {
-        int bits = Taggable.convertToInt(val);
-
-        if (bits < 0 || bits >= LENS_TYPE_TABLE.length)
+        switch (Taggable.convertToInt(val))
         {
-            return (val == null ? "" : String.valueOf(val));
+            case 0:
+                return "Did Not Fire";
+
+            case 1:
+                return "Fired, Manual";
+
+            case 3:
+                return "Not Ready";
+
+            case 7:
+                return "Fired, External";
+
+            case 8:
+                return "Fired, Commander Mode";
+
+            case 9:
+                return "Fired, TTL Mode";
+
+            case 18:
+                return "LED Light";
+
+            default:
+                return (val == null ? "" : String.valueOf(val));
+        }
+    }
+
+    private static Map<String, String> translateAFInfo(Object val)
+    {
+        final String[] afAreaMode = {
+                "Single Area", "Dynamic Area", "Dynamic Area (closest subject)",
+                "Group Dynamic", "Single Area (wide)", "Dynamic Area (wide)"
+        };
+
+        final String[] afPoint = {
+                "Center", "Top", "Bottom", "Mid-left", "Mid-right",
+                "Upper-left", "Upper-right", "Lower-left", "Lower-right", "Far Left", "Far Right"
+        };
+
+        final String[] afPointsInFocusNames = {
+                "Center", "Top", "Bottom", "Mid-left", "Mid-right",
+                "Upper-left", "Upper-right", "Lower-left", "Lower-right", "Far Left", "Far Right"
+        };
+
+        Map<String, String> map = new LinkedHashMap<>();
+
+        if (val instanceof byte[])
+        {
+            byte[] data = (byte[]) val;
+
+            if (data.length >= 4)
+            {
+                int areaModeIdx = data[0] & 0xFF;
+                int afPointIdx = data[1] & 0xFF;
+                int bitmask = ByteValueConverter.toUnsignedShort(data, 2, ByteOrder.BIG_ENDIAN);
+
+                if (areaModeIdx < afAreaMode.length)
+                {
+                    map.put("AF Area Mode", afAreaMode[areaModeIdx]);
+                }
+
+                if (afPointIdx < afPoint.length)
+                {
+                    map.put("AF Point", afPoint[afPointIdx]);
+                }
+
+                if (bitmask == 0)
+                {
+                    map.put("AF Points In Focus", "None");
+                }
+
+                else
+                {
+                    boolean first = true;
+                    StringBuilder sb = new StringBuilder(32);
+
+                    for (int i = 0; i < afPointsInFocusNames.length; i++)
+                    {
+                        if ((bitmask & (1 << i)) != 0)
+                        {
+                            if (!first)
+                            {
+                                sb.append(", ");
+                            }
+
+                            first = false;
+                            sb.append(afPointsInFocusNames[i]);
+                        }
+                    }
+
+                    map.put("AF Points In Focus", sb.length() == 0 ? "Unknown (" + bitmask + ")" : sb.toString());
+                }
+            }
         }
 
-        return LENS_TYPE_TABLE[bits];
+        return map;
+    }
+
+    private static String translateShootingMode(Object val)
+    {
+        int value = Taggable.convertToInt(val);
+        final String[] shootingMode = {"Continuous", "Delay", "PC Control", "Self-timer", "Exposure Bracketing", "Auto ISO", "White-Balance Bracketing", "IR Control", "D-Lighting Bracketing", null, null, "Pre-capture"};
+
+        if (value == 0)
+        {
+            return "Single-Frame";
+        }
+
+        if (value > 0)
+        {
+            StringBuilder result = new StringBuilder();
+
+            for (int i = 0; i < shootingMode.length; i++)
+            {
+                if ((value & (1 << i)) != 0 && shootingMode[i] != null)
+                {
+                    if (result.length() > 0)
+                    {
+                        result.append(", ");
+                    }
+
+                    result.append(shootingMode[i]);
+                }
+            }
+
+            return result.length() > 0 ? result.toString() : "Single-Frame";
+        }
+
+        return "";
+    }
+
+    /**
+     * Translates ProgramShift (0x000D) and ExposureDifference (0x000E) from a 4-byte undef block.
+     * ExifTool formula: signedByte[0] * signedByte[1] / signedByte[2] (displayed in EV).
+     */
+    private String translateExposureDelta(Object val)
+    {
+        if (val instanceof byte[])
+        {
+            byte[] data = (byte[]) val;
+
+            if (data.length >= 3 && data[2] != 0)
+            {
+                double ev = ((double) data[0] * (double) data[1]) / (data[2] & 0xFF);
+                return String.format(Locale.ROOT, "%.1f", ev);
+            }
+        }
+
+        return Taggable.super.translate(val);
+    }
+
+    /**
+     * Translates LensFStops (0x008B) from a 4-byte undef block.
+     * ExifTool formula: unsignedByte[0] * unsignedByte[1] / unsignedByte[2] (e.g., 0x40 * 1 / 12 =
+     * 5.33).
+     */
+    private String translateLensFStops(Object val)
+    {
+        if (val instanceof byte[])
+        {
+            byte[] data = (byte[]) val;
+
+            if (data.length >= 3 && data[2] != 0)
+            {
+                double stops = ((double) (data[0] & 0xFF) * (double) (data[1] & 0xFF)) / (data[2] & 0xFF);
+                return String.format(Locale.ROOT, "%.2f", stops);
+            }
+        }
+
+        return Taggable.super.translate(val);
+    }
+
+    /**
+     * Translates AutoBracketRelease (0x008A): 0 = None, 1 = Auto Release, 2 = Manual Release.
+     */
+    private static String translateAutoBracketRelease(Object val)
+    {
+        switch (Taggable.convertToInt(val))
+        {
+            case 0:
+                return "None";
+
+            case 1:
+                return "Auto Release";
+
+            case 2:
+                return "Manual Release";
+
+            default:
+                return (val == null ? "" : String.valueOf(val));
+        }
     }
 }

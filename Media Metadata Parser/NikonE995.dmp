@@ -1,0 +1,342 @@
+  ExifToolVersion = 13.29
+  FileName = NikonE995.jpg
+  Directory = .
+  FileSize = 35138
+  ZoneIdentifier = Exists
+  FileModifyDate = 1796625175.20603
+  FileAccessDate = 1796626387.72853
+  FileCreateDate = 1796626313.5572
+  FilePermissions = 33206
+  FileType = JPEG
+  FileTypeExtension = JPG
+  MIMEType = image/jpeg
+JPEG APP1 (34883 bytes):
+      0006: 45 78 69 66 00 00 49 49 2a 00 08 00 00 00 0b 00 [Exif..II*.......]
+      0016: 0e 01 02 00 0b 00 00 00 92 00 00 00 0f 01 02 00 [................]
+      0026: 06 00 00 00 b2 00 00 00 10 01 02 00 05 00 00 00 [................]
+      0036: ca 00 00 00 12 01 03 00 01 00 00 00 01 00 00 00 [................]
+      0046: 1a 01 05 00 01 00 00 00 d8 00 00 00 1b 01 05 00 [................]
+      0056: 01 00 00 00 e0 00 00 00 28 01 03 00 01 00 00 00 [........(.......]
+      0066: 02 00 00 00 31 01 02 00 09 00 00 00 e8 00 00 00 [....1...........]
+      [snip 34771 bytes]
+  ExifByteOrder = II
+  + [IFD0 directory with 11 entries]
+  | 0)  ImageDescription =           
+  |     - Tag 0x010e (11 bytes, string[11]):
+  |         009e: 20 20 20 20 20 20 20 20 20 20 00                [          .]
+  | 1)  Make = NIKON
+  |     - Tag 0x010f (6 bytes, string[6]):
+  |         00be: 4e 49 4b 4f 4e 00                               [NIKON.]
+  | 2)  Model = E995
+  |     - Tag 0x0110 (5 bytes, string[5]):
+  |         00d6: 45 39 39 35 00                                  [E995.]
+  | 3)  Orientation = 1
+  |     - Tag 0x0112 (2 bytes, int16u[1]):
+  |         0042: 01 00                                           [..]
+  | 4)  XResolution = 300 (300/1)
+  |     - Tag 0x011a (8 bytes, rational64u[1]):
+  |         00e4: 2c 01 00 00 01 00 00 00                         [,.......]
+  | 5)  YResolution = 300 (300/1)
+  |     - Tag 0x011b (8 bytes, rational64u[1]):
+  |         00ec: 2c 01 00 00 01 00 00 00                         [,.......]
+  | 6)  ResolutionUnit = 2
+  |     - Tag 0x0128 (2 bytes, int16u[1]):
+  |         0066: 02 00                                           [..]
+  | 7)  Software = E995v1.7
+  |     - Tag 0x0131 (9 bytes, string[9]):
+  |         00f4: 45 39 39 35 76 31 2e 37 00                      [E995v1.7.]
+  | 8)  ModifyDate = 2007:07:22 13:37:27
+  |     - Tag 0x0132 (20 bytes, string[20]):
+  |         0114: 32 30 30 37 3a 30 37 3a 32 32 20 31 33 3a 33 37 [2007:07:22 13:37]
+  |         0124: 3a 32 37 00                                     [:27.]
+  | 9)  YCbCrPositioning = 2
+  |     - Tag 0x0213 (2 bytes, int16u[1]):
+  |         008a: 02 00                                           [..]
+  | 10) ExifOffset (SubDirectory) -->
+  |     - Tag 0x8769 (4 bytes, int32u[1]):
+  |         0096: 1c 01 00 00                                     [....]
+  | + [ExifIFD directory with 24 entries]
+  | | 0)  ExposureTime = 0.004268032437 (10/2343)
+  | |     - Tag 0x829a (8 bytes, rational64u[1]):
+  | |         024e: 0a 00 00 00 27 09 00 00                         [....'...]
+  | | 1)  FNumber = 5 (50/10)
+  | |     - Tag 0x829d (8 bytes, rational64u[1]):
+  | |         0256: 32 00 00 00 0a 00 00 00                         [2.......]
+  | | 2)  ExposureProgram = 2
+  | |     - Tag 0x8822 (2 bytes, int16u[1]):
+  | |         014a: 02 00                                           [..]
+  | | 3)  ISO = 100
+  | |     - Tag 0x8827 (2 bytes, int16u[1]):
+  | |         0156: 64 00                                           [d.]
+  | | 4)  ExifVersion = 0210
+  | |     - Tag 0x9000 (4 bytes, undef[4]):
+  | |         0162: 30 32 31 30                                     [0210]
+  | | 5)  DateTimeOriginal = 2007:07:22 13:37:27
+  | |     - Tag 0x9003 (20 bytes, string[20]):
+  | |         025e: 32 30 30 37 3a 30 37 3a 32 32 20 31 33 3a 33 37 [2007:07:22 13:37]
+  | |         026e: 3a 32 37 00                                     [:27.]
+  | | 6)  CreateDate = 2007:07:22 13:37:27
+  | |     - Tag 0x9004 (20 bytes, string[20]):
+  | |         0272: 32 30 30 37 3a 30 37 3a 32 32 20 31 33 3a 33 37 [2007:07:22 13:37]
+  | |         0282: 3a 32 37 00                                     [:27.]
+  | | 7)  ComponentsConfiguration = 1 2 3 0
+  | |     - Tag 0x9101 (4 bytes, undef[4] read as int8u[4]):
+  | |         0186: 01 02 03 00                                     [....]
+  | | 8)  CompressedBitsPerPixel = 2 (2/1)
+  | |     - Tag 0x9102 (8 bytes, rational64u[1]):
+  | |         0286: 02 00 00 00 01 00 00 00                         [........]
+  | | 9)  ExposureCompensation = 0 (0/10)
+  | |     - Tag 0x9204 (8 bytes, rational64s[1]):
+  | |         028e: 00 00 00 00 0a 00 00 00                         [........]
+  | | 10) MaxApertureValue = 2.8 (28/10)
+  | |     - Tag 0x9205 (8 bytes, rational64u[1]):
+  | |         0296: 1c 00 00 00 0a 00 00 00                         [........]
+  | | 11) MeteringMode = 5
+  | |     - Tag 0x9207 (2 bytes, int16u[1]):
+  | |         01b6: 05 00                                           [..]
+  | | 12) LightSource = 1
+  | |     - Tag 0x9208 (2 bytes, int16u[1]):
+  | |         01c2: 01 00                                           [..]
+  | | 13) Flash = 0
+  | |     - Tag 0x9209 (2 bytes, int16u[1]):
+  | |         01ce: 00 00                                           [..]
+  | | 14) FocalLength = 16.2 (162/10)
+  | |     - Tag 0x920a (8 bytes, rational64u[1]):
+  | |         029e: a2 00 00 00 0a 00 00 00                         [........]
+  | | 15) MakerNoteNikon3 (SubDirectory) -->
+  | |     - Tag 0x927c (954 bytes, undef[954]):
+  | |         03a0: 15 00 01 00 07 00 04 00 00 00 00 01 00 00 02 00 [................]
+  | |         03b0: 03 00 02 00 00 00 00 00 00 00 03 00 02 00 06 00 [................]
+  | |         03c0: 00 00 96 04 00 00 04 00 02 00 07 00 00 00 9c 04 [................]
+  | |         03d0: 00 00 05 00 02 00 0d 00 00 00 a4 04 00 00 06 00 [................]
+  | |         03e0: 02 00 07 00 00 00 b2 04 00 00 07 00 02 00 07 00 [................]
+  | |         [snip 874 bytes]
+  | | + [MakerNotes directory with 21 entries]
+  | | | 0)  MakerNoteVersion = .
+  | | |     - Tag 0x0001 (4 bytes, undef[4]):
+  | | |         03aa: 00 01 00 00                                     [....]
+  | | | 1)  ISO = 0 0
+  | | |     - Tag 0x0002 (4 bytes, int16u[2]):
+  | | |         03b6: 00 00 00 00                                     [....]
+  | | | 2)  ColorMode = COLOR
+  | | |     - Tag 0x0003 (6 bytes, string[6]):
+  | | |         04a2: 43 4f 4c 4f 52 00                               [COLOR.]
+  | | | 3)  Quality = NORMAL
+  | | |     - Tag 0x0004 (7 bytes, string[7]):
+  | | |         04a8: 4e 4f 52 4d 41 4c 00                            [NORMAL.]
+  | | | 4)  WhiteBalance = SUNNY       
+  | | |     - Tag 0x0005 (13 bytes, string[13]):
+  | | |         04b0: 53 55 4e 4e 59 20 20 20 20 20 20 20 00          [SUNNY       .]
+  | | | 5)  Sharpness = AUTO  
+  | | |     - Tag 0x0006 (7 bytes, string[7]):
+  | | |         04be: 41 55 54 4f 20 20 00                            [AUTO  .]
+  | | | 6)  FocusMode = AF-S  
+  | | |     - Tag 0x0007 (7 bytes, string[7]):
+  | | |         04c6: 41 46 2d 53 20 20 00                            [AF-S  .]
+  | | | 7)  FlashSetting =        
+  | | |     - Tag 0x0008 (8 bytes, string[8]):
+  | | |         04ce: 20 20 20 20 20 20 20 00                         [       .]
+  | | | 8)  Nikon_0x000a = 8.832 (8832/1000)
+  | | |     - Tag 0x000a (8 bytes, rational64u[1]):
+  | | |         04d6: 80 22 00 00 e8 03 00 00                         [."......]
+  | | | 9)  ISOSelection = AUTO  
+  | | |     - Tag 0x000f (7 bytes, string[7]):
+  | | |         04de: 41 55 54 4f 20 20 00                            [AUTO  .]
+  | | | 10) ImageAdjustment = AUTO         
+  | | |     - Tag 0x0080 (14 bytes, string[14]):
+  | | |         04e6: 41 55 54 4f 20 20 20 20 20 20 20 20 20 00       [AUTO         .]
+  | | | 11) AuxiliaryLens = OFF         
+  | | |     - Tag 0x0082 (13 bytes, string[13]):
+  | | |         04f4: 4f 46 46 20 20 20 20 20 20 20 20 20 00          [OFF         .]
+  | | | 12) ManualFocusDistance = inf (1/0)
+  | | |     - Tag 0x0085 (8 bytes, rational64u[1]):
+  | | |         0502: 01 00 00 00 00 00 00 00                         [........]
+  | | | 13) DigitalZoom = 1 (100/100)
+  | | |     - Tag 0x0086 (8 bytes, rational64u[1]):
+  | | |         050a: 64 00 00 00 64 00 00 00                         [d...d...]
+  | | | 14) AFInfo (SubDirectory) -->
+  | | |     - Tag 0x0088 (4 bytes, undef[4]):
+  | | |         0452: 00 01 00 00                                     [....]
+  | | | + [BinaryData directory, 4 bytes]
+  | | | | AFAreaMode = 0
+  | | | | - Tag 0x0000 (1 bytes, int8u[1]):
+  | | | |     0452: 00                                              [.]
+  | | | | AFPoint = 1
+  | | | | - Tag 0x0001 (1 bytes, int8u[1]):
+  | | | |     0453: 01                                              [.]
+  | | | | AFPointsInFocus = 0
+  | | | | - Tag 0x0002 (2 bytes, int16u[1]):
+  | | | |     0454: 00 00                                           [..]
+  | | | 15) SceneMode =                
+  | | |     - Tag 0x008f (16 bytes, string[16]):
+  | | |         0512: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 00 [               .]
+  | | | 16) SaturationAdj = 0
+  | | |     - Tag 0x0094 (2 bytes, int16s[1]):
+  | | |         046a: 00 00                                           [..]
+  | | | 17) NoiseReduction = OFF 
+  | | |     - Tag 0x0095 (5 bytes, string[5]):
+  | | |         0522: 4f 46 46 20 00                                  [OFF .]
+  | | | 18) DataDump = ...;(..$..V/t/t....&...D/5...'.<......""""3333..0....D..4C!.a.1.[snip]
+  | | |     - Tag 0x0010 (254 bytes, undef[254]):
+  | | |         0528: 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 [................]
+  | | |         0538: 03 d7 3b 28 00 00 00 00 04 86 00 00 24 bc 00 00 [..;(........$...]
+  | | |         0548: 08 56 00 00 2f 74 00 00 2f 74 00 00 15 05 0d d4 [.V../t../t......]
+  | | |         0558: 00 26 00 00 00 00 00 00 00 00 00 00 00 00 ff ff [.&..............]
+  | | |         0568: 06 44 00 00 00 00 2f 35 15 06 00 00 00 00 00 00 [.D..../5........]
+  | | |         [snip 174 bytes]
+  | | | 19) PreviewIFD (SubDirectory) -->
+  | | |     - Tag 0x0011 (4 bytes, int32u[1]):
+  | | |         048e: e4 06 00 00                                     [....]
+  | | | + [PreviewIFD directory with 7 entries]
+  | | | | 0)  Compression = 6
+  | | | |     - Tag 0x0103 (2 bytes, int16u[1]):
+  | | | |         06fa: 06 00                                           [..]
+  | | | | 1)  XResolution = 300 (300/1)
+  | | | |     - Tag 0x011a (8 bytes, rational64u[1]):
+  | | | |         074a: 2c 01 00 00 01 00 00 00                         [,.......]
+  | | | | 2)  YResolution = 300 (300/1)
+  | | | |     - Tag 0x011b (8 bytes, rational64u[1]):
+  | | | |         0752: 2c 01 00 00 01 00 00 00                         [,.......]
+  | | | | 3)  ResolutionUnit = 2
+  | | | |     - Tag 0x0128 (2 bytes, int16u[1]):
+  | | | |         071e: 02 00                                           [..]
+  | | | | 4)  PreviewImageStart = 14397
+  | | | |     - Tag 0x0201 (4 bytes, int32u[1]):
+  | | | |         072a: 3d 38 00 00                                     [=8..]
+  | | | | 5)  PreviewImageLength = 18005
+  | | | |     - Tag 0x0202 (4 bytes, int32u[1]):
+  | | | |         0736: 55 46 00 00                                     [UF..]
+  | | | | 6)  YCbCrPositioning = 2
+  | | | |     - Tag 0x0213 (2 bytes, int16u[1]):
+  | | | |         0742: 02 00                                           [..]
+  | | | 20) PrintIM (SubDirectory) -->
+  | | |     - Tag 0x0e00 (94 bytes, undef[94]):
+  | | |         0626: 50 72 69 6e 74 49 4d 00 30 31 30 30 00 00 0d 00 [PrintIM.0100....]
+  | | |         0636: 01 00 16 00 16 00 02 00 01 00 00 00 03 00 5e 00 [..............^.]
+  | | |         0646: 00 00 07 00 00 00 00 00 08 00 00 00 00 00 09 00 [................]
+  | | |         0656: 00 00 00 00 0a 00 0c 00 00 00 0b 00 a6 00 00 00 [................]
+  | | |         0666: 0c 00 00 00 00 00 0d 00 00 00 00 00 0e 00 be 00 [................]
+  | | |         0676: 00 00 00 01 05 00 00 00 01 01 05 00 00 00       [..............]
+  | | | + [PrintIM directory with 13 entries]
+  | | | | PrintIMVersion = 0100
+  | | | | - Tag 'PrintIMVersion' (4 bytes):
+  | | | |     0622: 30 31 30 30                                     [0100]
+  | | | | 0)  PrintIM_0x0001 = 1441814
+  | | | |     - Tag 0x0001 (4 bytes):
+  | | | |         062c: 16 00 16 00                                     [....]
+  | | | | 1)  PrintIM_0x0002 = 1
+  | | | |     - Tag 0x0002 (4 bytes):
+  | | | |         0632: 01 00 00 00                                     [....]
+  | | | | 2)  PrintIM_0x0003 = 94
+  | | | |     - Tag 0x0003 (4 bytes):
+  | | | |         0638: 5e 00 00 00                                     [^...]
+  | | | | 3)  PrintIM_0x0007 = 0
+  | | | |     - Tag 0x0007 (4 bytes):
+  | | | |         063e: 00 00 00 00                                     [....]
+  | | | | 4)  PrintIM_0x0008 = 0
+  | | | |     - Tag 0x0008 (4 bytes):
+  | | | |         0644: 00 00 00 00                                     [....]
+  | | | | 5)  PrintIM_0x0009 = 0
+  | | | |     - Tag 0x0009 (4 bytes):
+  | | | |         064a: 00 00 00 00                                     [....]
+  | | | | 6)  PrintIM_0x000a = 12
+  | | | |     - Tag 0x000a (4 bytes):
+  | | | |         0650: 0c 00 00 00                                     [....]
+  | | | | 7)  PrintIM_0x000b = 166
+  | | | |     - Tag 0x000b (4 bytes):
+  | | | |         0656: a6 00 00 00                                     [....]
+  | | | | 8)  PrintIM_0x000c = 0
+  | | | |     - Tag 0x000c (4 bytes):
+  | | | |         065c: 00 00 00 00                                     [....]
+  | | | | 9)  PrintIM_0x000d = 0
+  | | | |     - Tag 0x000d (4 bytes):
+  | | | |         0662: 00 00 00 00                                     [....]
+  | | | | 10) PrintIM_0x000e = 190
+  | | | |     - Tag 0x000e (4 bytes):
+  | | | |         0668: be 00 00 00                                     [....]
+  | | | | 11) PrintIM_0x0100 = 5
+  | | | |     - Tag 0x0100 (4 bytes):
+  | | | |         066e: 05 00 00 00                                     [....]
+  | | | | 12) PrintIM_0x0101 = 5
+  | | | |     - Tag 0x0101 (4 bytes):
+  | | | |         0674: 05 00 00 00                                     [....]
+  | | 16) UserComment =                                                                [snip]
+  | |     - Tag 0x9286 (125 bytes, undef[125]):
+  | |         02a6: 00 00 00 00 00 00 00 00 20 20 20 20 20 20 20 20 [........        ]
+  | |         02b6: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 [                ]
+  | |         02c6: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 [                ]
+  | |         02d6: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 [                ]
+  | |         02e6: 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 20 [                ]
+  | |         [snip 45 bytes]
+  | | 17) FlashpixVersion = 0100
+  | |     - Tag 0xa000 (4 bytes, undef[4]):
+  | |         01fe: 30 31 30 30                                     [0100]
+  | | 18) ColorSpace = 1
+  | |     - Tag 0xa001 (2 bytes, int16u[1]):
+  | |         020a: 01 00                                           [..]
+  | | 19) ExifImageWidth = 2048
+  | |     - Tag 0xa002 (4 bytes, int32u[1]):
+  | |         0216: 00 08 00 00                                     [....]
+  | | 20) ExifImageHeight = 1536
+  | |     - Tag 0xa003 (4 bytes, int32u[1]):
+  | |         0222: 00 06 00 00                                     [....]
+  | | 21) InteropOffset (SubDirectory) -->
+  | |     - Tag 0xa005 (4 bytes, int32u[1]):
+  | |         022e: 76 03 00 00                                     [v...]
+  | | + [InteropIFD directory with 2 entries]
+  | | | 0)  InteropIndex = R98
+  | | |     - Tag 0x0001 (4 bytes, string[4]):
+  | | |         038c: 52 39 38 00                                     [R98.]
+  | | | 1)  InteropVersion = 0100
+  | | |     - Tag 0x0002 (4 bytes, undef[4]):
+  | | |         0398: 30 31 30 30                                     [0100]
+  | | 22) FileSource = 3
+  | |     - Tag 0xa300 (1 bytes, undef[1]):
+  | |         023a: 03                                              [.]
+  | | 23) SceneType = 1
+  | |     - Tag 0xa301 (1 bytes, undef[1]):
+  | |         0246: 01                                              [.]
+  + [IFD1 directory with 6 entries]
+  | 0)  Compression = 6
+  |     - Tag 0x0103 (2 bytes, int16u[1]):
+  |         032e: 06 00                                           [..]
+  | 1)  XResolution = 300 (300/1)
+  |     - Tag 0x011a (8 bytes, rational64u[1]):
+  |         0372: 2c 01 00 00 01 00 00 00                         [,.......]
+  | 2)  YResolution = 300 (300/1)
+  |     - Tag 0x011b (8 bytes, rational64u[1]):
+  |         037a: 2c 01 00 00 01 00 00 00                         [,.......]
+  | 3)  ResolutionUnit = 2
+  |     - Tag 0x0128 (2 bytes, int16u[1]):
+  |         0352: 02 00                                           [..]
+  | 4)  ThumbnailOffset = 4084
+  |     - Tag 0x0201 (4 bytes, int32u[1]):
+  |         035e: f4 0f 00 00                                     [....]
+  | 5)  ThumbnailLength = 4067
+  |     - Tag 0x0202 (4 bytes, int32u[1]):
+  |         036a: e3 0f 00 00                                     [....]
+JPEG DQT (130 bytes):
+      884d: 00 14 10 10 19 12 19 27 17 17 27 32 26 1f 26 32 [.......'..'2&.&2]
+      885d: 2e 26 26 26 26 2e 3e 35 35 35 35 35 3e 44 41 41 [.&&&&.>55555>DAA]
+      886d: 41 41 41 41 44 44 44 44 44 44 44 44 44 44 44 44 [AAAADDDDDDDDDDDD]
+      887d: 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 [DDDDDDDDDDDDDDDD]
+      888d: 44 01 15 19 19 20 1c 20 26 18 18 26 36 26 20 26 [D.... . &..&6& &]
+      889d: 36 44 36 2b 2b 36 44 44 44 42 35 42 44 44 44 44 [6D6++6DDDB5BDDDD]
+      88ad: 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 44 [DDDDDDDDDDDDDDDD]
+      [snip 18 bytes]
+JPEG SOF0 (15 bytes):
+      88d3: 08 00 08 00 08 03 01 22 00 02 11 01 03 11 01    [.......".......]
+  ImageWidth = 8
+  ImageHeight = 8
+  EncodingProcess = 0
+  BitsPerSample = 8
+  ColorComponents = 3
+  YCbCrSubSampling = 2 2
+JPEG DHT (73 bytes):
+      88e6: 00 01 01 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+      88f6: 00 00 06 01 01 00 00 00 00 00 00 00 00 00 00 00 [................]
+      8906: 00 00 00 00 00 10 01 00 00 00 00 00 00 00 00 00 [................]
+      8916: 00 00 00 00 00 00 00 11 01 00 00 00 00 00 00 00 [................]
+      8926: 00 00 00 00 00 00 00 00 00                      [.........]
+JPEG SOS
+JPEG EOI

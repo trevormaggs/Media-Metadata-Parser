@@ -194,6 +194,7 @@ public final class MetadataInspector
 
         catch (Exception exc)
         {
+            //exc.printStackTrace();            
             LOGGER.error("Unable to execute metadata inspection due to an error: " + exc.getMessage());
             return new BatchMetrics(0, 0, 0L);
         }

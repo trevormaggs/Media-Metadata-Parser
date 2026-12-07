@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
+import tif.RationalNumber;
 import tif.TagHint;
 import tif.TagValueTranslator;
 
@@ -121,6 +122,49 @@ public interface Taggable
         }
 
         return -1;
+    }
+
+    /**
+     * Formats rational values with at most 10 significant digits and no trailing zeros, which is
+     * how ExifTool displays them (for example {@code 1.568873048}, or {@code 0} for zero).
+     *
+     * @param val
+     *        a single {@link RationalNumber} or an array of them
+     * @return the formatted value, with array elements separated by spaces, or the original value
+     *         if it is not rational
+     */
+    static String translateRational(Object val)
+    {
+        String result;
+
+        if (val instanceof RationalNumber)
+        {
+            result = ((RationalNumber) val).toSignificantString(10);
+        }
+
+        else if (val instanceof RationalNumber[])
+        {
+            StringBuilder sb = new StringBuilder();
+
+            for (RationalNumber r : (RationalNumber[]) val)
+            {
+                if (sb.length() > 0)
+                {
+                    sb.append(' ');
+                }
+
+                sb.append(r == null ? "0" : r.toSignificantString(10));
+            }
+
+            result = sb.toString();
+        }
+
+        else
+        {
+            result = "";
+        }
+
+        return result;
     }
 
     static String translateVersion(Object val)

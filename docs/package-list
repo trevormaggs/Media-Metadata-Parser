@@ -1,1 +1,14 @@
+batch
+common
+common.binary
+gui
+heif
+heif.boxes
+jpg
+png
+shell
+tif
+tif.makernote
 tif.tagspecs
+webp
+xmp

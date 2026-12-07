@@ -185,7 +185,7 @@ public enum TagIFD_Apple implements Taggable
             case SIGNAL_TO_NOISE_RATIO:
             case HDR_GAIN:
             case LUMINANCE_NOISE_AMPLITUDE:
-                rawData = translateRational(rawData);
+                rawData = Taggable.translateRational(rawData);
             break;
 
             case FOCUS_DISTANCE_RANGE:
@@ -443,41 +443,5 @@ public enum TagIFD_Apple implements Taggable
         }
 
         return value;
-    }
-
-    /**
-     * Formats rational values with at most 10 significant digits and no trailing zeros, which is
-     * how ExifTool displays them (for example {@code 1.568873048}, or {@code 0} for zero).
-     *
-     * @param rawData
-     *        a single {@link RationalNumber} or an array of them
-     * @return the formatted value, with array elements separated by spaces, or the original value
-     *         if it is not rational
-     */
-    private static Object translateRational(Object rawData)
-    {
-        if (rawData instanceof RationalNumber)
-        {
-            return ((RationalNumber) rawData).toSignificantString(10);
-        }
-
-        if (rawData instanceof RationalNumber[])
-        {
-            StringBuilder sb = new StringBuilder();
-
-            for (RationalNumber r : (RationalNumber[]) rawData)
-            {
-                if (sb.length() > 0)
-                {
-                    sb.append(' ');
-                }
-
-                sb.append(r == null ? "0" : r.toSignificantString(10));
-            }
-
-            return sb.toString();
-        }
-
-        return rawData;
     }
 }

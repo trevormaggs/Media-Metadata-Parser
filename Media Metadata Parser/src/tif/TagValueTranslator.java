@@ -752,7 +752,7 @@ public final class TagValueTranslator
             {
                 int byteLength = (data instanceof byte[] ? ((byte[]) data).length : data instanceof int[] ? ((int[]) data).length * 4 : 0);
 
-                if (byteLength > 0)
+                if (byteLength >= 0)
                 {
                     result = String.format(Locale.ROOT, "Binary Data: %d bytes", byteLength);
                 }
