@@ -51,6 +51,7 @@ public enum TagIFD_Nikon implements Taggable
     FOCUS_MODE(0x0007, "Focus Mode", TagHint.HINT_STRING),
     FLASH_SETTING(0x0008, "Flash Setting", TagHint.HINT_STRING),
     FLASH_TYPE(0x0009, "Flash Type", TagHint.HINT_STRING),
+    DIGITAL_ZOOM(0x000A, "Digital Zoom"), // Used for Type 2
     WHITE_BALANCE_FINE_TUNE(0x000B, "White Balance Fine Tune"),
     WB_RB_LEVELS(0x000C, "WB RB Levels"),
     PROGRAM_SHIFT(0x000D, "Program Shift"),
@@ -69,9 +70,10 @@ public enum TagIFD_Nikon implements Taggable
     MECHANICAL_SHUTTER_COUNT(0x0037, "Mechanical Shutter Count", TagHint.HINT_INTEGER),
     IMAGE_ADJUSTMENT(0x0080, "Image Adjustment"),
     TONE_COMP(0x0081, "Tone Comp", TagHint.HINT_STRING),
+    AUXILIARY_LENS(0x0082, "Auxiliary Lens", TagHint.HINT_STRING),
     LENS_TYPE(0x0083, "Lens Type"),
     LENS(0x0084, "Lens"),
-    FOCUS_DISTANCE(0x0085, "Focus Distance"),
+    FOCUS_DISTANCE(0x0085, "Focus Distance", TagHint.HINT_RATIONAL),
     FLASH_MODE(0x0087, "Flash Mode"),
     AF_INFO(0x0088, "AF Info", TagHint.HINT_BYTE_STREAM),
     SHOOTING_MODE(0x0089, "Shooting Mode"),
@@ -192,6 +194,19 @@ public enum TagIFD_Nikon implements Taggable
 
                 case LENS:
                     return translateLens(val);
+
+                case FOCUS_DISTANCE:
+                    if (val instanceof RationalNumber)
+                    {
+                        RationalNumber r = (RationalNumber) val;
+
+                        if (r.divisor == 0L)
+                        {
+                            return (r.numerator != 0L) ? "inf" : "";
+                        }
+                    }
+
+                break;
 
                 case FLASH_MODE:
                     return translateFlashMode(val);

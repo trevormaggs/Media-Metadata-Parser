@@ -32,6 +32,7 @@ import progressbar.ProgressListener;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 import tif.makernote.CameraMakerNote;
+import tif.makernote.NikonMakerNote;
 import tif.DirectoryIdentifier;
 import tif.TifMetadata;
 import tif.TifMetadataProvider;
@@ -194,7 +195,7 @@ public final class MetadataInspector
 
         catch (Exception exc)
         {
-            //exc.printStackTrace();            
+            exc.printStackTrace();
             LOGGER.error("Unable to execute metadata inspection due to an error: " + exc.getMessage());
             return new BatchMetrics(0, 0, 0L);
         }
@@ -351,11 +352,13 @@ public final class MetadataInspector
             {
                 Taggable tag = entry.getTag();
 
-                if (tag != null && (type != DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY || tag != TagIFD_Exif.EXIF_MAKER_NOTE))
+                if (tag != null && !(type == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && tag == TagIFD_Exif.EXIF_MAKER_NOTE))
                 {
                     for (Map.Entry<String, String> item : tag.expand(entry).entrySet())
                     {
                         String value = item.getValue();
+
+                        //if (makerNote.getClass() == NikonMakerNote.class) System.out.printf("LOOK: %s\n", dir.getDirectoryType());
 
                         if (value != null && !value.isEmpty())
                         {

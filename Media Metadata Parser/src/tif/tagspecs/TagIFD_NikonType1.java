@@ -8,29 +8,30 @@ import tif.TagHint;
 
 /**
  * Tag definitions for the Nikon "Type 1" MakerNote, the layout with an 8-byte {@code Nikon\0\1\0}
- * header found in the older Coolpix models (E700 to E950).
+ * header found in older Coolpix models (E700 to E950).
  *
  * <p>
- * This table is separate from {@link TagIFD_Nikon} because the same tag ID means something different
- * in each layout. For example, 0x0003 is Quality here and Color Mode in the modern layout. The
- * entries were verified against ExifTool output for a Coolpix 950 image. Tags that ExifTool does not
- * name for that file, such as 0x0002, 0x0009 and 0x0F00, are left undefined and resolve as
- * {@link TagIFD_Unknown}.
+ * This table is separate from {@link TagIFD_Nikon} because the same tag ID can carry a different
+ * meaning across layouts. For example, {@code 0x0003} is Quality here and Color Mode in the modern
+ * layout. Entries were verified against ExifTool output for a Coolpix 950 image.
  * </p>
  *
  * @author Trevor Maggs
- * @version 1.0
+ * @version 1.1
  */
 public enum TagIFD_NikonType1 implements Taggable
 {
+    NIKON_TYPE2_0X0002(0x0002, "Nikon Type 2 0x0002"),
     QUALITY(0x0003, "Quality"),
-    COLOR_MODE(0x0004, "ColorMode"),
-    IMAGE_ADJUSTMENT(0x0005, "ImageAdjustment"),
-    CCD_SENSITIVITY(0x0006, "CCDSensitivity"),
-    WHITE_BALANCE(0x0007, "WhiteBalance"),
+    COLOR_MODE(0x0004, "Color Mode"),
+    IMAGE_ADJUSTMENT(0x0005, "Image Adjustment"),
+    CCD_SENSITIVITY(0x0006, "CCD Sensitivity"),
+    WHITE_BALANCE(0x0007, "White Balance"),
     FOCUS(0x0008, "Focus"),
-    DIGITAL_ZOOM(0x000a, "DigitalZoom"),
-    CONVERTER(0x000b, "Converter");
+    NIKON_TYPE2_0X0009(0x0009, "Nikon Type 2 0x0009", TagHint.HINT_STRING),
+    DIGITAL_ZOOM(0x000a, "Digital Zoom"),
+    CONVERTER(0x000b, "Converter"),
+    NIKON_TYPE2_0X0F00(0x0f00, "Nikon Type 2 0x0f00");
 
     private static final Map<Integer, TagIFD_NikonType1> TAG_MAP = new HashMap<>();
 
@@ -43,12 +44,19 @@ public enum TagIFD_NikonType1 implements Taggable
     }
 
     private final int numID;
+    private final TagHint hint;
     private final String desc;
 
     private TagIFD_NikonType1(int id, String desc)
     {
+        this(id, desc, TagHint.HINT_DEFAULT);
+    }
+
+    private TagIFD_NikonType1(int id, String desc, TagHint clue)
+    {
         this.numID = id;
         this.desc = desc;
+        this.hint = clue;
     }
 
     @Override
@@ -60,7 +68,7 @@ public enum TagIFD_NikonType1 implements Taggable
     @Override
     public TagHint getHint()
     {
-        return TagHint.HINT_DEFAULT;
+        return hint;
     }
 
     @Override
