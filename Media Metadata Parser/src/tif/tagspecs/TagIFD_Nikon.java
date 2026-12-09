@@ -51,12 +51,13 @@ public enum TagIFD_Nikon implements Taggable
     FOCUS_MODE(0x0007, "Focus Mode", TagHint.HINT_STRING),
     FLASH_SETTING(0x0008, "Flash Setting", TagHint.HINT_STRING),
     FLASH_TYPE(0x0009, "Flash Type", TagHint.HINT_STRING),
-    DIGITAL_ZOOM(0x000A, "Digital Zoom"), // Used for Type 2
+    DIGITAL_ZOOM_OLD(0x000A, "Nikon 0x000A"), // Used for Type 2
     WHITE_BALANCE_FINE_TUNE(0x000B, "White Balance Fine Tune"),
     WB_RB_LEVELS(0x000C, "WB RB Levels"),
     PROGRAM_SHIFT(0x000D, "Program Shift"),
     EXPOSURE_DIFFERENCE(0x000E, "Exposure Difference"),
     ISO_SELECTION(0x000F, "ISO Selection"),
+    DATA_DUMP(0x0010, "Data Dump", TagHint.HINT_BYTE_STREAM),
     FLASH_EXPOSURE_COMP(0x0012, "Flash Exposure Compensation"),
     ISO_SETTING(0x0013, "ISO Setting"),
     IMAGE_BOUNDARY(0x0016, "Image Boundary"),
@@ -73,7 +74,8 @@ public enum TagIFD_Nikon implements Taggable
     AUXILIARY_LENS(0x0082, "Auxiliary Lens", TagHint.HINT_STRING),
     LENS_TYPE(0x0083, "Lens Type"),
     LENS(0x0084, "Lens"),
-    FOCUS_DISTANCE(0x0085, "Focus Distance", TagHint.HINT_RATIONAL),
+    FOCUS_DISTANCE(0x0085, "Manual Focus Distance", TagHint.HINT_RATIONAL),
+    DIGITAL_ZOOM(0x0086, "Digital Zoom"),
     FLASH_MODE(0x0087, "Flash Mode"),
     AF_INFO(0x0088, "AF Info", TagHint.HINT_BYTE_STREAM),
     SHOOTING_MODE(0x0089, "Shooting Mode"),
@@ -81,10 +83,12 @@ public enum TagIFD_Nikon implements Taggable
     LENS_F_STOPS(0x008B, "Lens F Stops", TagHint.HINT_RATIONAL),
     CONTRAST_CURVE(0x008C, "Contrast Curve"),
     COLOR_HUE(0x008D, "Color Hue", TagHint.HINT_STRING),
+    SCENE_MODE(0x008F, "Scene Mode", TagHint.HINT_STRING),
     LIGHT_SOURCE(0x0090, "Light Source", TagHint.HINT_STRING),
     SHOT_INFO(0x0091, "Shot Info", TagHint.HINT_BYTE_STREAM),
     HUE_ADJUSTMENT(0x0092, "Hue Adjustment"),
     NEF_COMPRESSION(0x0093, "NEF Compression"),
+    SATURATION_ADJ(0x0094, "Saturation Adj"),
     NOISE_REDUCTION(0x0095, "Noise Reduction", TagHint.HINT_STRING),
     COLOR_BALANCE(0x0097, "Color Balance", TagHint.HINT_BYTE_STREAM),
     LENS_DATA(0x0098, "Lens Data", TagHint.HINT_BYTE_STREAM),
@@ -196,17 +200,7 @@ public enum TagIFD_Nikon implements Taggable
                     return translateLens(val);
 
                 case FOCUS_DISTANCE:
-                    if (val instanceof RationalNumber)
-                    {
-                        RationalNumber r = (RationalNumber) val;
-
-                        if (r.divisor == 0L)
-                        {
-                            return (r.numerator != 0L) ? "inf" : "";
-                        }
-                    }
-
-                break;
+                    return translateFocusDistance(val);
 
                 case FLASH_MODE:
                     return translateFlashMode(val);
@@ -260,24 +254,49 @@ public enum TagIFD_Nikon implements Taggable
     }
 
     /**
-     * Formats the four-digit MakerNote version stored as text, for example {@code 0210} as
-     * {@code 2.10}. A value that is not four digits is shown as is.
+     * Formats the MakerNote version, for example {@code 0210} as {@code 2.10}. Cameras store the
+     * four digits in one of two ways, as ASCII characters ({@code 48 50 49 48}) or as the numbers
+     * themselves ({@code 0 2 1 0}), and both give the same result. A value that is not made of
+     * digits is shown as is.
      *
      * @param val
-     *        the raw version bytes or text
+     *        the raw version bytes
      * @return the formatted version, or an empty string if there is no value
      */
     private static String translateMakerNoteVersion(Object val)
     {
-        String regex = "^\\s*0?(\\d)(\\d{2})";
-        String text = (val instanceof byte[] ? new String((byte[]) val, StandardCharsets.US_ASCII) : val.toString()).trim();
-
-        if (text.matches(regex))
+        if (val instanceof byte[])
         {
-            return text.replaceAll(regex, "$1.$2");
+            byte[] data = (byte[]) val;
+            StringBuilder digits = new StringBuilder();
+
+            for (byte b : data)
+            {
+                if (b >= 0 && b <= 9)
+                {
+                    // Numbers 0 to 9
+                    digits.append((char) ('0' + b));
+                }
+
+                else if (b >= '0' && b <= '9')
+                {
+                    // ASCII digits
+                    digits.append((char) b);
+                }
+
+                else
+                {
+                    return new String(data, StandardCharsets.US_ASCII).trim();
+                }
+            }
+
+            String text = digits.toString();
+            String regex = "0?(\\d)(\\d{2})";
+
+            return (text.matches(regex) ? text.replaceAll(regex, "$1.$2") : text);
         }
 
-        return text;
+        return (val == null ? "" : val.toString().trim());
     }
 
     /**
@@ -652,6 +671,33 @@ public enum TagIFD_Nikon implements Taggable
         }
 
         return Taggable.translateRational(val);
+    }
+
+    private static String translateFocusDistance(Object val)
+    {
+        String result = "";
+
+        if (val instanceof RationalNumber)
+        {
+            RationalNumber r = (RationalNumber) val;
+
+            if (r.divisor == 0L)
+            {
+                result = (r.numerator == 0L ? "undef" : (r.numerator < 0L ? "-inf" : "inf"));
+            }
+
+            else
+            {
+                result = String.format(Locale.ROOT, "%.2f m", r.doubleValue());
+            }
+        }
+
+        else if (val instanceof String)
+        {
+            result = ((String) val).trim();
+        }
+
+        return (result.isEmpty() ? " " : result);
     }
 
     /**

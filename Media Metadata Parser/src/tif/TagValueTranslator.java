@@ -843,7 +843,7 @@ public final class TagValueTranslator
 
                 else if (r.divisor == 0)
                 {
-                    //sb.append("Unknown");
+                    // sb.append("Unknown");
                     sb.append(r.numerator == 0 ? "undef" : "inf");
                 }
 
@@ -866,7 +866,7 @@ public final class TagValueTranslator
 
                     else
                     {
-                        sb.append(r.toSimpleString(true));
+                        sb.append(r.toSimpleString(!r.hasIntegerValue()));
                     }
                 }
 

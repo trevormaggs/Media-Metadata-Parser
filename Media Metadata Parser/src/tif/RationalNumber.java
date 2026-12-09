@@ -24,6 +24,7 @@ import java.util.Objects;
  */
 public class RationalNumber extends Number
 {
+    private static final long serialVersionUID = 1569444551701111629L;
     private static final DecimalFormatSymbols SIMPLE_DECIMAL_FORMAT = new DecimalFormatSymbols(Locale.ROOT);
     public final long numerator;
     public final long divisor;
@@ -58,18 +59,13 @@ public class RationalNumber extends Number
      */
     private RationalNumber(long num, long div, DataType type, boolean normalise)
     {
-        if (div == 0 && num != 0)
-        {
-            throw new ArithmeticException("Denominator cannot be zero for non-zero numerator");
-        }
-
         if (div < 0)
         {
             num = -num;
             div = -div;
         }
 
-        if (normalise && num != 0)
+        if (normalise && num != 0 && div != 0)
         {
             long common = gcd(Math.abs(num), div);
 
@@ -207,28 +203,6 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Generates a structural string representation of the fraction alongside a 4-digit decimal
-     * fallback.
-     * 
-     * @return a formatted string showing the fractional components or an error message if invalid
-     */
-    @Override
-    public String toString()
-    {
-        if (divisor == 0)
-        {
-            return String.format(Locale.ROOT, "Invalid rational number detected (%d/%d)", numerator, divisor);
-        }
-
-        if (divisor == 1)
-        {
-            return String.valueOf(numerator);
-        }
-
-        return String.format(Locale.ROOT, "%.4f", doubleValue());
-    }
-
-    /**
      * Compares this rational number to the specified object.
      * 
      * <p>
@@ -277,15 +251,25 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Checks if the rational number represents a whole number (an integer value).
-     *
-     * @return {@code true} if the fraction reduces cleanly to a whole number with no remainder,
-     *         {@code false} if the value contains a decimal remainder or has an undefined
-     *         denominator
+     * Generates a structural string representation of the fraction alongside a 4-digit decimal
+     * fallback.
+     * 
+     * @return a formatted string showing the fractional components or an error message if invalid
      */
-    public boolean hasIntegerValue()
+    @Override
+    public String toString()
     {
-        return divisor != 0 && (divisor == 1 || numerator % divisor == 0);
+        if (divisor == 0)
+        {
+            return (numerator == 0 ? "undef" : "inf");
+        }
+
+        if (divisor == 1)
+        {
+            return String.valueOf(numerator);
+        }
+
+        return String.format(Locale.ROOT, "%.4f", doubleValue());
     }
 
     /**
@@ -310,6 +294,11 @@ public class RationalNumber extends Number
      */
     public String toSimpleString(boolean decimalAllowed)
     {
+        if (divisor == 0)
+        {
+            return (numerator == 0 ? "undef" : "inf");
+        }
+
         if (hasIntegerValue())
         {
             return decimalAllowed ? String.format(Locale.ROOT, "%.1f", doubleValue()) : Long.toString(longValue());
@@ -321,6 +310,18 @@ public class RationalNumber extends Number
         }
 
         return toString();
+    }
+
+    /**
+     * Checks if the rational number represents a whole number (an integer value).
+     *
+     * @return {@code true} if the fraction reduces cleanly to a whole number with no remainder,
+     *         {@code false} if the value contains a decimal remainder or has an undefined
+     *         denominator
+     */
+    public boolean hasIntegerValue()
+    {
+        return divisor != 0 && (divisor == 1 || numerator % divisor == 0);
     }
 
     /**

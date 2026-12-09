@@ -85,6 +85,10 @@ public class DirectoryIFD implements Directory<EntryIFD>
             this.valueOffset = offset;
             this.value = (bytes != null ? Arrays.copyOf(bytes, bytes.length) : null);
             this.parsedData = fieldType.parse(value, count, order);
+            
+            System.out.printf("tag: %s\t%s\n", tagEnum, parsedData);
+            
+            
         }
 
         /**

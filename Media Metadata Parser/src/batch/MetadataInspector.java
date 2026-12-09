@@ -358,8 +358,6 @@ public final class MetadataInspector
                     {
                         String value = item.getValue();
 
-                        //if (makerNote.getClass() == NikonMakerNote.class) System.out.printf("LOOK: %s\n", dir.getDirectoryType());
-
                         if (value != null && !value.isEmpty())
                         {
                             value = String.format("%s (0x%04x)", value, tag.getNumberID());

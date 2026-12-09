@@ -29,9 +29,9 @@ public enum TagIFD_NikonType1 implements Taggable
     WHITE_BALANCE(0x0007, "White Balance"),
     FOCUS(0x0008, "Focus"),
     NIKON_TYPE2_0X0009(0x0009, "Nikon Type 2 0x0009", TagHint.HINT_STRING),
-    DIGITAL_ZOOM(0x000a, "Digital Zoom"),
-    CONVERTER(0x000b, "Converter"),
-    NIKON_TYPE2_0X0F00(0x0f00, "Nikon Type 2 0x0f00");
+    DIGITAL_ZOOM(0x000A, "Digital Zoom"),
+    CONVERTER(0x000B, "Converter"),
+    NIKON_TYPE2_0X0F00(0x0F00, "Nikon Type 2 0x0f00");
 
     private static final Map<Integer, TagIFD_NikonType1> TAG_MAP = new HashMap<>();
 
