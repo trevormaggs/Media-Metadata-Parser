@@ -8,16 +8,14 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * This class represents a rational number, typically used in the TIFF/EXIF image format. TIFF
- * rational numbers are defined as pairs of 32-bit integers, encompassing numerator and denominator.
- * 
- * <p>
- * This class stores the numerator and denominator as 64-bit values to safely handle 32-bit unsigned
- * inputs from TIFF/EXIF specifications. All instances are automatically normalised (reduced to the
- * lowest terms with a positive divisor) upon creation to ensure mathematical equality and
- * consistent hash codes.
- * </p>
- * 
+ * Represents a rational number, typically used in the TIFF/EXIF image format. TIFF rational values
+ * are defined as pairs of 32-bit integers denoting a numerator and denominator.
+ *
+ * This class stores both components as 64-bit values to accommodate the full range of unsigned
+ * 32-bit TIFF/EXIF values. Instances are automatically normalised to their lowest terms upon
+ * creation, with the divisor kept positive where possible. This provides a consistent
+ * representation for equality and hash code comparisons.
+ *
  * @author Trevor Maggs
  * @version 1.2
  * @since 27 November 2025
@@ -37,25 +35,20 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Internal constructor used to create normalised rational numbers.
+     * Internal constructor used to create rational numbers.
      *
-     * <p>
-     * The divisor is always stored as a positive value. If necessary, the sign is moved to the
-     * numerator. When {@code normalise} is {@code true}, the fraction is reduced to its lowest
-     * terms using the greatest common divisor (GCD).
-     * </p>
+     * The divisor is kept positive where possible by moving its sign to the numerator. When
+     * {@code normalise} is {@code true}, the fraction is reduced to its lowest terms using the
+     * greatest common divisor (GCD).
      *
      * @param num
      *        the numerator
      * @param div
      *        the divisor
      * @param type
-     *        the original signed/unsigned interpretation
+     *        the signed/unsigned interpretation of the resulting instance
      * @param normalise
-     *        whether the fraction should be reduced via GCD
-     *
-     * @throws ArithmeticException
-     *         if {@code div} is zero and {@code num} is non-zero
+     *        whether the fraction should be reduced using GCD
      */
     private RationalNumber(long num, long div, DataType type, boolean normalise)
     {
@@ -82,17 +75,19 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Constructs an instance to handle both signed and unsigned 32-bit integers. The input values
-     * are masked to 64-bit values if {@code DataType.UNSIGNED} is specified. The resulting rational
-     * number is automatically normalised.
+     * Constructs a rational number from signed or unsigned 32-bit integer components.
+     *
+     * When {@code DataType.UNSIGNED} is specified, both input values are interpreted as unsigned
+     * 32-bit integers and converted to their corresponding 64-bit representations. The resulting
+     * fraction is automatically normalised.
      *
      * @param num
-     *        a numerator in either 32-bit signed or unsigned format
+     *        the numerator in signed or unsigned 32-bit format
      * @param div
-     *        a divisor in either 32-bit signed or unsigned format
+     *        the divisor in signed or unsigned 32-bit format
      * @param type
-     *        specifies whether the values should be interpreted as {@code DataType.UNSIGNED} or
-     *        {@code DataType.SIGNED}
+     *        specifies whether the components are interpreted as {@code DataType.SIGNED} or
+     *        {@code DataType.UNSIGNED}
      */
     public RationalNumber(int num, int div, DataType type)
     {
@@ -114,16 +109,16 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Normalises a fraction by moving signs to the numerator and reducing the terms to their lowest
-     * form using the greatest common divisor (GCD).
+     * Creates a new rational number by moving the sign to the numerator and reducing the fraction
+     * to its lowest terms using the greatest common divisor (GCD).
      *
      * @param numerator
-     *        the top number of the fraction
+     *        the numerator of the fraction
      * @param divisor
-     *        the bottom number of the fraction
+     *        the divisor of the fraction
      * @param type
-     *        a flag indicating the signed/unsigned type for the resulting instance
-     * @return an instance of the {@code RationalNumber} class representing the normalised fraction
+     *        the signed/unsigned interpretation of the resulting instance
+     * @return a new {@code RationalNumber} representing the normalised fraction
      */
     public RationalNumber normalise(long numerator, long divisor, DataType type)
     {
@@ -131,10 +126,11 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Returns a new instance with the value negated (multiplied by -1). The resulting instance is
-     * always treated as {@code DataType.SIGNED}, and the fraction is normalised.
+     * Returns a new instance with the value negated (multiplied by -1). The resulting instance
+     * always uses {@code DataType.SIGNED}, regardless of the original instance's signed/unsigned
+     * interpretation. The fraction is automatically normalised.
      *
-     * @return a valid instance with a negated value
+     * @return a new instance representing the negated value
      */
     public RationalNumber negate()
     {
@@ -174,11 +170,11 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Returns the single-precision floating-point representation of the rational number. It obtains
-     * a double-precision value during computation to maintain as much precision from the original
-     * numerator and denominator as possible before casting to {@code float}.
+     * Returns the single-precision floating-point representation of this rational number. The value
+     * is calculated using double-precision arithmetic before being cast to {@code float}. Precision
+     * may be lost due to the limited precision of floating-point representation.
      *
-     * @return the floating-point value after computation
+     * @return the floating-point representation of this rational number
      */
     @Override
     public float floatValue()
@@ -204,16 +200,15 @@ public class RationalNumber extends Number
 
     /**
      * Compares this rational number to the specified object.
-     * 
-     * <p>
-     * Two {@code RationalNumber} instances are considered equal if their normalised numerator,
-     * normalised divisor, and {@code unsignedType} flag are completely identical.
-     * </p>
-     * 
+     *
+     * Two {@code RationalNumber} instances are considered equal when their normalised numerator,
+     * divisor and signed/unsigned interpretation are identical. Mathematically equivalent fractions
+     * with different signed/unsigned interpretations are therefore not considered equal.
+     *
      * @param obj
      *        the object to compare against
-     * @return {@code true} if the specified object is mathematically equal to this rational number
-     *         and shares the same data type interpretation; {@code false} otherwise
+     * @return {@code true} if the specified object represents the same normalised fraction with the
+     *         same signed/unsigned interpretation; {@code false} otherwise
      */
     @Override
     public boolean equals(Object obj)
@@ -251,10 +246,11 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Generates a structural string representation of the fraction alongside a 4-digit decimal
-     * fallback.
-     * 
-     * @return a formatted string showing the fractional components or an error message if invalid
+     * Returns a string representation of this rational number. Whole numbers are represented as
+     * integers, while fractional values are formatted to four decimal places. Undefined and
+     * infinite values are represented as {@code "undef"} and {@code "inf"}, respectively.
+     *
+     * @return the formatted representation of this rational number
      */
     @Override
     public String toString()
@@ -273,24 +269,25 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Returns a clean, human-readable string representation of the rational number, favouring a
-     * simple integer or clean decimal string over a fractional notation where appropriate.
-     * 
+     * Returns a clean, human-readable string representation of this rational number, favouring
+     * integers or short decimal representations where appropriate.
+     *
      * <p>
-     * Formatting rules applied:
+     * Formatting rules:
      * </p>
      * 
      * <ul>
      * <li>When decimal output is enabled, whole numbers are formatted with one trailing decimal
      * (e.g., "8.0").</li>
-     * <li>Complex decimals are trimmed to a maximum of 4 decimal places without trailing zeros
+     * <li>Fractional values are formatted to a maximum of 4 decimal places without trailing zeros
      * (e.g., "1.6", "1.2891").</li>
-     * <li>Falls back to standard fractional format if decimals are disallowed.</li>
+     * <li>When decimal output is disabled, fractional values use the standard representation
+     * returned by {@link #toString()}.</li>
      * </ul>
-     * 
+     *
      * @param decimalAllowed
-     *        if true, allows a short decimal representation instead of a fraction string
-     * @return the simple string representation
+     *        whether a decimal representation is preferred over the standard representation
+     * @return the simplified string representation
      */
     public String toSimpleString(boolean decimalAllowed)
     {
@@ -313,11 +310,10 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Checks if the rational number represents a whole number (an integer value).
+     * Determines whether this rational number represents a whole number.
      *
-     * @return {@code true} if the fraction reduces cleanly to a whole number with no remainder,
-     *         {@code false} if the value contains a decimal remainder or has an undefined
-     *         denominator
+     * @return {@code true} if the divisor is non-zero and the fraction has no remainder, otherwise
+     *         {@code false}
      */
     public boolean hasIntegerValue()
     {
@@ -325,15 +321,14 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Returns the value with at most the specified number of significant digits, without trailing
-     * zeros. Unlike {@link #toSimpleString(boolean)}, whole numbers have no decimal point and zero
-     * is represented as {@code 0}. For example, with 10 significant digits, {@code 1.5688730480}
-     * becomes {@code 1.568873048}.
+     * Returns a decimal representation of this rational number rounded to the specified maximum
+     * number of significant digits, with trailing zeros removed. Unlike
+     * {@link #toSimpleString(boolean)}, whole numbers have no decimal point and zero is represented
+     * as {@code 0}. For example, with 10 significant digits, {@code 1.5688730480} becomes
+     * {@code 1.568873048}.
      *
-     * <p>
-     * Very small values are represented in plain notation (for example, {@code 0.00001234}) rather
-     * than scientific notation.
-     * </p>
+     * * Very small values are displayed using standard decimal notation rather than scientific
+     * notation (for example, {@code 0.00001234} instead of {@code 1.234E-5}).
      *
      * @param digits
      *        the maximum number of significant digits, which must be at least 1
@@ -342,6 +337,7 @@ public class RationalNumber extends Number
      * @throws IllegalArgumentException
      *         if {@code digits} is less than 1
      */
+
     public String toSignificantString(int digits)
     {
         if (digits < 1)
@@ -365,14 +361,14 @@ public class RationalNumber extends Number
     }
 
     /**
-     * Computes the greatest common divisor in a recursive fashion, based on the Euclidean
+     * Computes the greatest common divisor (GCD) of two values using the recursive Euclidean
      * algorithm.
      *
      * @param a
      *        the first value
      * @param b
      *        the second value
-     * @return the greatest common divisor of a and b
+     * @return the greatest common divisor of the two values
      */
     private static long gcd(long a, long b)
     {

@@ -3,9 +3,11 @@ package tif;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import common.ByteValueConverter;
 import tif.DirectoryIFD.EntryIFD;
 import util.SmartDateParser;
@@ -777,10 +779,10 @@ public final class TagValueTranslator
 
         else if (hint == TagHint.HINT_DATE)
         {
+            ZonedDateTime zdt = null;
             String dt = ((String) data).trim();
-            ZonedDateTime zdt = toZonedDateTime(data);
 
-            // zdt.format(DateTimeFormatter.ofPattern("dd MMM yyyy @ HH:mm:ss z"))
+            zdt = toZonedDateTime(data);
             result = (zdt != null ? SmartDateParser.convertToLocalisedDateTime(dt, Locale.getDefault()) : dt);
         }
 
@@ -932,22 +934,19 @@ public final class TagValueTranslator
      * @return a parsed {@link ZonedDateTime} object
      *
      * @throws IllegalArgumentException
-     *         if the entry does not contain a valid date hint, the format is invalid, the entry is
-     *         null or not convertible to a valid date representation
+     *         if the entry does not contain a valid date hint, the format is invalid or not
+     *         convertible to a valid date representation
      */
     public static ZonedDateTime getZonedDateTime(EntryIFD entry)
     {
-        if (entry != null)
-        {
-            if (entry.getTag() == null || entry.getTag().getHint() != TagHint.HINT_DATE)
-            {
-                throw new IllegalArgumentException("Mismatched date format or missing HINT_DATE in entry [" + entry.getTag() + "]");
-            }
+        Objects.requireNonNull(entry, "entry cannot be null");
 
-            return toZonedDateTime(entry.getData());
+        if (entry.getTag() == null || entry.getTag().getHint() != TagHint.HINT_DATE)
+        {
+            throw new IllegalArgumentException("Mismatched date format or missing HINT_DATE in entry [" + entry.getTag() + "]");
         }
 
-        throw new IllegalArgumentException("Cannot convert to ZonedDateTime value from a null EntryIFD");
+        return toZonedDateTime(entry.getData());
     }
 
     /**
@@ -962,13 +961,24 @@ public final class TagValueTranslator
     {
         if (data instanceof String)
         {
-            return SmartDateParser.convertToZonedDateTime((String) data);
+            try
+            {
+                return SmartDateParser.convertToZonedDateTime((String) data);
+            }
+
+            catch (DateTimeParseException exc)
+            {
+                System.out.printf("LOOK3: %s\n", exc.getMessage());
+                // row exc;
+            }
         }
 
         return null;
     }
 
     /**
+     * 
+     * 
      * Decodes text from an Exif tag, such as UserComment, that begins with an 8-byte character
      * encoding header.
      *

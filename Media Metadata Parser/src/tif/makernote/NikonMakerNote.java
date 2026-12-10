@@ -149,19 +149,16 @@ public class NikonMakerNote extends CameraMakerNote
         {
             if (isType1(raw) && raw.length >= TYPE1_MIN_LENGTH)
             {
-                System.out.printf("LOOK: %s\n", "Type 1");
                 ifd = readIfd(raw, parentOrder, TYPE1_BASE_START, -entry.getOffset(), TagIFD_NikonType1.class);
             }
 
             else if (isType2(raw, parentOrder))
             {
-                System.out.printf("LOOK: %s\n", "Type 2");
                 ifd = readIfd(raw, parentOrder, 0L, -entry.getOffset(), TagIFD_Nikon.class);
             }
 
             else if (isType3(raw))
             {
-                System.out.printf("LOOK: %s\n", "Type 3");
                 ifd = decodeType3(raw, TYPE3_BASE_START, TagIFD_Nikon.class);
             }
         }

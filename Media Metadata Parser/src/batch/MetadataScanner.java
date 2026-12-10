@@ -67,7 +67,7 @@ final class MetadataScanner implements Iterable<MediaRecord>
                 int cmp;
                 FileTime d1 = o1.getNaturalDate();
                 FileTime d2 = o2.getNaturalDate();
-
+                
                 cmp = (config.isDescending() ? d2.compareTo(d1) : d1.compareTo(d2));
 
                 /* Use the path as a tie-breaker when timestamps are equal. */

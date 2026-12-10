@@ -205,7 +205,7 @@ public final class MediaRecord
         if (hasMetadataContainer)
         {
             ZonedDateTime metaDate = metadata.extractZonedDateTime();
-            
+
             if (metaDate != null)
             {
                 return FileTime.from(metaDate.toInstant());
