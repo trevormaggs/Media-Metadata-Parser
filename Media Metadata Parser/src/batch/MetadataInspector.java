@@ -32,7 +32,6 @@ import progressbar.ProgressListener;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
 import tif.makernote.CameraMakerNote;
-import tif.makernote.NikonMakerNote;
 import tif.DirectoryIdentifier;
 import tif.TifMetadata;
 import tif.TifMetadataProvider;

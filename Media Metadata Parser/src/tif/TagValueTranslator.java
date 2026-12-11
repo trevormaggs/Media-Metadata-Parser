@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import common.ByteValueConverter;
+import logger.LogFactory;
 import tif.DirectoryIFD.EntryIFD;
 import util.SmartDateParser;
 
@@ -27,6 +28,7 @@ import util.SmartDateParser;
  */
 public final class TagValueTranslator
 {
+    private static final LogFactory LOGGER = LogFactory.getLogger(TagValueTranslator.class);
     private static final int ENCODING_HEADER_LENGTH = 8;
     private static final Map<String, Charset> ENCODING_MAP;
 
@@ -782,8 +784,17 @@ public final class TagValueTranslator
             ZonedDateTime zdt = null;
             String dt = ((String) data).trim();
 
-            zdt = toZonedDateTime(data);
-            result = (zdt != null ? SmartDateParser.convertToLocalisedDateTime(dt, Locale.getDefault()) : dt);
+            try
+            {
+                zdt = toZonedDateTime(data);
+                result = (zdt != null ? SmartDateParser.convertToLocalisedDateTime(dt, Locale.getDefault()) : dt);
+            }
+
+            catch (DateTimeParseException exc)
+            {
+                result = dt;
+                LOGGER.warn(exc.getMessage());
+            }
         }
 
         else if (hint == TagHint.HINT_MASK)
@@ -946,7 +957,18 @@ public final class TagValueTranslator
             throw new IllegalArgumentException("Mismatched date format or missing HINT_DATE in entry [" + entry.getTag() + "]");
         }
 
-        return toZonedDateTime(entry.getData());
+        try
+        {
+            return toZonedDateTime(entry.getData());
+        }
+
+        catch (DateTimeParseException exc)
+        {
+            LOGGER.warn(exc.getMessage());
+            LOGGER.warn(String.format("Tag [%s] contains an illegal date entry [%s]", entry.getTag(), entry.getData()));
+        }
+
+        return null;
     }
 
     /**
@@ -968,8 +990,7 @@ public final class TagValueTranslator
 
             catch (DateTimeParseException exc)
             {
-                System.out.printf("LOOK3: %s\n", exc.getMessage());
-                // row exc;
+                throw exc;
             }
         }
 
