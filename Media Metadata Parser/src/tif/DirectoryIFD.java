@@ -2,6 +2,7 @@ package tif;
 
 import java.nio.ByteOrder;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Iterator;
@@ -10,8 +11,10 @@ import java.util.Map;
 import java.util.Objects;
 import common.Directory;
 import common.Utils;
+import logger.LogFactory;
 import tif.DirectoryIFD.EntryIFD;
 import tif.tagspecs.Taggable;
+import util.SmartDateParser;
 
 /**
  * A collection-based representation of a TIFF Image File Directory (IFD).
@@ -35,6 +38,7 @@ import tif.tagspecs.Taggable;
  */
 public class DirectoryIFD implements Directory<EntryIFD>
 {
+    private static final LogFactory LOGGER = LogFactory.getLogger(DirectoryIFD.class);
     private final Map<Integer, EntryIFD> entryMap = new LinkedHashMap<>();
     private DirectoryIdentifier directoryType;
 
@@ -549,17 +553,34 @@ public class DirectoryIFD implements Directory<EntryIFD>
      */
     public ZonedDateTime getZonedDateTime(Taggable tag)
     {
+        Objects.requireNonNull(tag, "tag cannot be null");
         EntryIFD entry = getTagEntry(tag);
 
-        if (entry == null)
+        if (entry == null || entry.getTag().getHint() != TagHint.HINT_DATE)
         {
-            throw new IllegalArgumentException(String.format("Tag [%s (0x%04X)] not found in directory [%s]",
+            throw new IllegalArgumentException(String.format("Tag [%s (0x%04X)] found unknown in directory [%s] or not a valid HINT_DATE entry",
                     tag,
                     tag.getNumberID(),
                     getDirectoryType().getDescription()));
         }
 
-        return TagValueTranslator.getZonedDateTime(entry);
+        if (entry.getData() instanceof String)
+        {
+            String dt = (String) entry.getData();
+
+            try
+            {
+                return SmartDateParser.convertToZonedDateTime(dt);
+            }
+
+            catch (DateTimeParseException exc)
+            {
+                //LOGGER.warn(exc.getMessage());
+                LOGGER.warn(String.format("Tag [%s] contains an illegal date entry [%s]", tag, dt));
+            }
+        }
+
+        return null;
     }
 
     /**

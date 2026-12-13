@@ -1,12 +1,16 @@
 package tif.tagspecs;
 
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.RationalNumber;
 import tif.TagHint;
 import tif.TagValueTranslator;
+import util.SmartDateParser;
 
 public interface Taggable
 {
@@ -49,6 +53,32 @@ public interface Taggable
      *         {@code null}
      */
     default String translate(Object val)
+    {
+        if (val != null)
+        {
+            String dt = String.valueOf(val).trim();
+
+            if (val instanceof String && !dt.isEmpty() && getHint() == TagHint.HINT_DATE)
+            {
+                try
+                {
+                    ZonedDateTime zdt = SmartDateParser.convertToZonedDateTime((String) val);
+                    return (zdt != null ? SmartDateParser.convertToLocalisedDateTime(dt, Locale.getDefault()) : dt);
+                }
+
+                catch (DateTimeParseException exc)
+                {
+                    return dt;
+                }
+            }
+
+            return TagValueTranslator.toStringValue(val, getHint());
+        }
+
+        return " ";
+    }
+
+    default String translateOld(Object val)
     {
         return (val == null ? "" : TagValueTranslator.toStringValue(val, getHint()));
     }

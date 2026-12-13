@@ -327,7 +327,7 @@ public class RationalNumber extends Number
      * as {@code 0}. For example, with 10 significant digits, {@code 1.5688730480} becomes
      * {@code 1.568873048}.
      *
-     * * Very small values are displayed using standard decimal notation rather than scientific
+     * Very small values are displayed using standard decimal notation rather than scientific
      * notation (for example, {@code 0.00001234} instead of {@code 1.234E-5}).
      *
      * @param digits
@@ -337,7 +337,6 @@ public class RationalNumber extends Number
      * @throws IllegalArgumentException
      *         if {@code digits} is less than 1
      */
-
     public String toSignificantString(int digits)
     {
         if (digits < 1)

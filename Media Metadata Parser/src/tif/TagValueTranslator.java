@@ -2,16 +2,11 @@ package tif;
 
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import common.ByteValueConverter;
-import logger.LogFactory;
 import tif.DirectoryIFD.EntryIFD;
-import util.SmartDateParser;
 
 /**
  * Utility methods for converting parsed TIFF metadata values into strongly-typed Java
@@ -28,7 +23,6 @@ import util.SmartDateParser;
  */
 public final class TagValueTranslator
 {
-    private static final LogFactory LOGGER = LogFactory.getLogger(TagValueTranslator.class);
     private static final int ENCODING_HEADER_LENGTH = 8;
     private static final Map<String, Charset> ENCODING_MAP;
 
@@ -779,24 +773,6 @@ public final class TagValueTranslator
             }
         }
 
-        else if (hint == TagHint.HINT_DATE)
-        {
-            ZonedDateTime zdt = null;
-            String dt = ((String) data).trim();
-
-            try
-            {
-                zdt = toZonedDateTime(data);
-                result = (zdt != null ? SmartDateParser.convertToLocalisedDateTime(dt, Locale.getDefault()) : dt);
-            }
-
-            catch (DateTimeParseException exc)
-            {
-                result = dt;
-                LOGGER.warn(exc.getMessage());
-            }
-        }
-
         else if (hint == TagHint.HINT_MASK)
         {
             result = "[Masked items]";
@@ -937,69 +913,6 @@ public final class TagValueTranslator
     }
 
     /**
-     * Parses the entry data into a {@link ZonedDateTime} object. This method supports ISO-8601 and
-     * various regional patterns via the {@link SmartDateParser}.
-     *
-     * @param entry
-     *        the entry to parse
-     * @return a parsed {@link ZonedDateTime} object
-     *
-     * @throws IllegalArgumentException
-     *         if the entry does not contain a valid date hint, the format is invalid or not
-     *         convertible to a valid date representation
-     */
-    public static ZonedDateTime getZonedDateTime(EntryIFD entry)
-    {
-        Objects.requireNonNull(entry, "entry cannot be null");
-
-        if (entry.getTag() == null || entry.getTag().getHint() != TagHint.HINT_DATE)
-        {
-            throw new IllegalArgumentException("Mismatched date format or missing HINT_DATE in entry [" + entry.getTag() + "]");
-        }
-
-        try
-        {
-            return toZonedDateTime(entry.getData());
-        }
-
-        catch (DateTimeParseException exc)
-        {
-            LOGGER.warn(exc.getMessage());
-            LOGGER.warn(String.format("Tag [%s] contains an illegal date entry [%s]", entry.getTag(), entry.getData()));
-        }
-
-        return null;
-    }
-
-    /**
-     * Converts a value to a {@link ZonedDateTime}.
-     *
-     * @param data
-     *        the value to convert
-     * @return the parsed {@link ZonedDateTime}, or {@code null} if the data is not a string or
-     *         cannot be parsed as a date/time
-     */
-    public static ZonedDateTime toZonedDateTime(Object data)
-    {
-        if (data instanceof String)
-        {
-            try
-            {
-                return SmartDateParser.convertToZonedDateTime((String) data);
-            }
-
-            catch (DateTimeParseException exc)
-            {
-                throw exc;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * 
-     * 
      * Decodes text from an Exif tag, such as UserComment, that begins with an 8-byte character
      * encoding header.
      *
