@@ -142,24 +142,46 @@ public class NikonMakerNote extends CameraMakerNote
         Objects.requireNonNull(entry, "entry cannot be null");
         Objects.requireNonNull(parentOrder, "parentOrder cannot be null");
 
-        DirectoryIFD ifd = null;
         byte[] raw = entry.getByteArray();
+        DirectoryIFD ifd = null;
 
         if (raw != null && raw.length > 0)
         {
-            if (isType1(raw) && raw.length >= TYPE1_MIN_LENGTH)
+            Taggable typeTag;
+            String makerNoteType;
+            ByteOrder actualOrder = parentOrder;
+
+            if (isType1(raw))
             {
                 ifd = readIfd(raw, parentOrder, TYPE1_BASE_START, -entry.getOffset(), TagIFD_NikonType1.class);
+                typeTag = TagIFD_NikonType1.NIKON_TYPE;
+                makerNoteType = "Type 1";
             }
 
             else if (isType2(raw, parentOrder))
             {
                 ifd = readIfd(raw, parentOrder, 0L, -entry.getOffset(), TagIFD_Nikon.class);
+                typeTag = TagIFD_Nikon.NIKON_TYPE;
+                makerNoteType = "Type 2";
             }
 
             else if (isType3(raw))
             {
-                ifd = decodeType3(raw, TYPE3_BASE_START, TagIFD_Nikon.class);
+                actualOrder = findByteOrderType3(raw, TYPE3_BASE_START);
+                ifd = decodeType3(raw, TYPE3_BASE_START, actualOrder, TagIFD_Nikon.class);
+                typeTag = TagIFD_Nikon.NIKON_TYPE;
+                makerNoteType = "Type 3";
+            }
+
+            else
+            {
+                return null;
+            }
+
+            if (ifd != null)
+            {
+                byte[] valueBytes = (makerNoteType + "\0").getBytes(StandardCharsets.UTF_8);
+                ifd.add(new EntryIFD(typeTag, TifFieldType.TYPE_ASCII, valueBytes.length, -1L, valueBytes, actualOrder));
             }
         }
 
@@ -212,7 +234,7 @@ public class NikonMakerNote extends CameraMakerNote
     private static boolean isType2(byte[] raw, ByteOrder order)
     {
         /* Minimum length is 2 bytes for entry count + 12 bytes for at least one IFD entry */
-        if (!hasIdentifier(raw) && raw != null && raw.length >= (2 + ENTRY_SIZE))
+        if (!hasIdentifier(raw) && raw.length >= (ENTRY_SIZE + 2))
         {
             int count = ByteValueConverter.toUnsignedShort(raw, 0, order);
 
@@ -222,50 +244,105 @@ public class NikonMakerNote extends CameraMakerNote
         return false;
     }
 
+    /**
+     * Indicates whether the MakerNote follows the Type 3 structure, starting with a
+     * {@code "Nikon\0"} identifier, version {@code 0x02} in byte 6, and enough bytes for the
+     * embedded TIFF header and initial IFD entry count.
+     *
+     * @param raw
+     *        the MakerNote byte array
+     * @return {@code true} if {@code raw} matches Type 3 header requirements, otherwise
+     *         {@code false}
+     */
     private static boolean isType3(byte[] raw)
     {
         return (hasIdentifier(raw) && raw.length >= TYPE3_MIN_LENGTH && raw[6] == 0x02);
     }
 
-    private static DirectoryIFD decodeType3(byte[] raw, int tiffBase, Class<? extends Taggable> tagClass)
+    /**
+     * Resolves the byte order from the embedded TIFF header at {@code base} for a Type 3 MakerNote.
+     *
+     * @param raw
+     *        the MakerNote byte array
+     * @param base
+     *        the starting byte offset of the embedded TIFF header
+     * @return {@link ByteOrder#LITTLE_ENDIAN} for {@code "II"}, {@link ByteOrder#BIG_ENDIAN} for
+     *         {@code "MM"}, or {@code null} if the marker is unrecognised
+     */
+    private static ByteOrder findByteOrderType3(byte[] raw, int base)
     {
-        ByteOrder order;
-
-        if (raw.length < tiffBase + TIFF_HEADER_SIZE + 2)
+        if (base >= 0 && raw.length >= base + 2)
         {
-            return null;
+            if (raw[base] == 'I' && raw[base + 1] == 'I')
+            {
+                return ByteOrder.LITTLE_ENDIAN;
+            }
+
+            if (raw[base] == 'M' && raw[base + 1] == 'M')
+            {
+                return ByteOrder.BIG_ENDIAN;
+            }
         }
 
-        if (raw[tiffBase] == 'I' && raw[tiffBase + 1] == 'I')
-        {
-            order = ByteOrder.LITTLE_ENDIAN;
-        }
-
-        else if (raw[tiffBase] == 'M' && raw[tiffBase + 1] == 'M')
-        {
-            order = ByteOrder.BIG_ENDIAN;
-        }
-
-        else
-        {
-            return null;
-        }
-
-        if (ByteValueConverter.toUnsignedShort(raw, tiffBase + 2, order) != 42)
-        {
-            return null;
-        }
-
-        long ifdOffset = ByteValueConverter.toUnsignedInteger(raw, tiffBase + 4, order);
-
-        if (ifdOffset < TIFF_HEADER_SIZE || tiffBase + ifdOffset + 2 > raw.length)
-        {
-            return null;
-        }
-
-        return readIfd(raw, order, tiffBase + ifdOffset, tiffBase, tagClass);
+        return null;
     }
 
+    /**
+     * Decodes a Type 3 Nikon MakerNote using its embedded TIFF header at {@code base}.
+     *
+     * @param raw
+     *        the MakerNote byte array
+     * @param base
+     *        the starting byte offset of the embedded TIFF header
+     * @param order
+     *        the byte order resolved from the embedded TIFF header
+     * @param tagClass
+     *        the tag specification class used to resolve tag IDs
+     * @return the populated {@link DirectoryIFD}, or {@code null} if the header or IFD is invalid
+     */
+    private static DirectoryIFD decodeType3(byte[] raw, int base, ByteOrder order, Class<? extends Taggable> tagClass)
+    {
+        // TYPE3_MIN_LENGTH is where the first IFD structure exists
+        if (order != null && raw.length >= TYPE3_MIN_LENGTH)
+        {
+            if (ByteValueConverter.toUnsignedShort(raw, base + 2, order) == 42)
+            {
+                long ifdOffset = ByteValueConverter.toUnsignedInteger(raw, base + 4, order);
+
+                if (ifdOffset >= TIFF_HEADER_SIZE && ifdOffset <= (long) raw.length - base - 2)
+                {
+                    return readIfd(raw, order, base + ifdOffset, base, tagClass);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Reads an IFD structure and its valid entries into a {@link DirectoryIFD}.
+     *
+     * <p>
+     * Out-of-line values larger than {@link IFDHandler#ENTRY_MAX_VALUE_LENGTH} are resolved using
+     * {@code base}: negative values add {@code valueOrOffset + base} (relative to the enclosing
+     * TIFF header mapped into {@code raw}), while non-negative values add
+     * {@code base + valueOrOffset} (relative to an embedded TIFF header). Entries with unknown
+     * tags, invalid field types, or out-of-range offsets are skipped.
+     * </p>
+     *
+     * @param raw
+     *        the MakerNote byte array
+     * @param order
+     *        the byte order used to read IFD fields and offsets
+     * @param ifdStart
+     *        the byte offset in {@code raw} where the IFD entry count begins
+     * @param base
+     *        the base offset used when resolving out-of-line value offsets
+     * @param tagClass
+     *        the tag specification class used to resolve tag IDs
+     * @return a populated {@link DirectoryIFD}, or {@code null} if the IFD header or entry count is
+     *         malformed or truncated
+     */
     private static DirectoryIFD readIfd(byte[] raw, ByteOrder order, long ifdStart, long base, Class<? extends Taggable> tagClass)
     {
         DirectoryIFD ifd = new DirectoryIFD(DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES);
@@ -323,7 +400,7 @@ public class NikonMakerNote extends CameraMakerNote
         catch (Exception exc)
         {
             // Likely malformed MakerNote detected
-            exc.printStackTrace();
+            // exc.printStackTrace();
         }
 
         return null;

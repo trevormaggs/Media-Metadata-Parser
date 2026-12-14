@@ -21,6 +21,7 @@ import tif.TagHint;
  */
 public enum TagIFD_NikonType1 implements Taggable
 {
+    NIKON_TYPE(-1, "Maker Note Type", TagHint.HINT_STRING),
     NIKON_TYPE2_0X0002(0x0002, "Nikon Type 2 0x0002"),
     QUALITY(0x0003, "Quality"),
     COLOR_MODE(0x0004, "Color Mode"),

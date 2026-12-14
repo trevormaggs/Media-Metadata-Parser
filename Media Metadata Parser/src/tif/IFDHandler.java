@@ -329,9 +329,9 @@ public class IFDHandler implements ImageHandler
             return false;
         }
 
-        reader.seek(startOffset);
-
         DirectoryIFD ifd = new DirectoryIFD(dirType);
+        
+        reader.seek(startOffset);
 
         /* Get 2-byte entry count */
         int entryCount = reader.readUnsignedShort();

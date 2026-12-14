@@ -737,176 +737,161 @@ public final class TagValueTranslator
     {
         String result = "";
 
-        if (data == null)
+        if (data != null)
         {
-            result = "";
-        }
-
-        else if (hint == TagHint.HINT_BYTE_STREAM)
-        {
-            result = "Binary Data Stream";
-
-            if (data != null)
+            if (hint == TagHint.HINT_BYTE_STREAM)
             {
+                result = "Binary Data Stream";
+
                 int byteLength = (data instanceof byte[] ? ((byte[]) data).length : data instanceof int[] ? ((int[]) data).length * 4 : 0);
 
                 if (byteLength >= 0)
                 {
                     result = String.format(Locale.ROOT, "Binary Data: %d bytes", byteLength);
                 }
-            }
-        }
 
-        else if (hint == TagHint.HINT_UCS2)
-        {
-            int[] val = toIntArray(data);
-
-            if (val == null || val.length == 0)
-            {
-                result = "";
             }
 
-            else
+            else if (hint == TagHint.HINT_UCS2)
             {
-                byte[] arr = ByteValueConverter.castToByteArray(val);
-                result = new String(arr, StandardCharsets.UTF_16LE).replace("\u0000", "").trim();
-            }
-        }
+                int[] val = toIntArray(data);
 
-        else if (hint == TagHint.HINT_MASK)
-        {
-            result = "[Masked items]";
-        }
-
-        else if (data instanceof byte[])
-        {
-            byte[] arr = (byte[]) data;
-
-            if (hint == TagHint.HINT_BYTE)
-            {
-                result = ByteValueConverter.toHex(arr);
-            }
-
-            else if (hint == TagHint.HINT_ENCODED_STRING)
-            {
-                result = decodeUserComment(arr);
-            }
-
-            else
-            {
-                result = new String(ByteValueConverter.readFirstNullTerminatedByteArray(arr), StandardCharsets.UTF_8).trim();
-            }
-        }
-
-        else if (data instanceof Short || data instanceof short[] || data instanceof Integer || data instanceof int[])
-        {
-            result = decodeIntArray(data);
-        }
-
-        else if (data instanceof Long || data instanceof long[])
-        {
-            long[] arr = toLongArray(data);
-            StringBuilder sb = new StringBuilder();
-
-            for (int i = 0; i < arr.length; i++)
-            {
-                sb.append(arr[i]).append(i < arr.length - 1 ? " " : "");
-            }
-
-            result = sb.toString();
-        }
-
-        else if (data instanceof RationalNumber || data instanceof RationalNumber[])
-        {
-            StringBuilder sb = new StringBuilder();
-            RationalNumber[] arr = toRationalArray(data);
-
-            for (int i = 0; i < arr.length; i++)
-            {
-                RationalNumber r = arr[i];
-
-                if (r == null)
+                if (val != null && val.length > 0)
                 {
-                    sb.append("0.0");
+                    byte[] arr = ByteValueConverter.castToByteArray(val);
+                    result = new String(arr, StandardCharsets.UTF_16LE).replace("\u0000", "");
+                }
+            }
+
+            else if (hint == TagHint.HINT_MASK)
+            {
+                result = "[Masked items]";
+            }
+
+            else if (data instanceof byte[])
+            {
+                byte[] arr = (byte[]) data;
+
+                if (hint == TagHint.HINT_BYTE)
+                {
+                    result = ByteValueConverter.toHex(arr);
                 }
 
-                else if (r.divisor == 0)
+                else if (hint == TagHint.HINT_ENCODED_STRING)
                 {
-                    // sb.append("Unknown");
-                    sb.append(r.numerator == 0 ? "undef" : "inf");
+                    result = decodeUserComment(arr);
                 }
 
                 else
                 {
-                    /*
-                     * Make numbers look like standard camera settings. Tiny decimal numbers, such
-                     * as 0.004, are flipped into fractions, such as 1/250, so they read like normal
-                     * shutter speeds. Likewise for a lens aperture of f1.6, just print normally as
-                     * decimals (1.6) without conversion.
-                     */
-                    double value = r.doubleValue();
-                    double reciprocal = (value > 0.0 ? 1.0 / value : 0.0);
-                    boolean flip = (value > 0.0 && value < 1.0 && Math.abs(reciprocal - Math.rint(reciprocal)) < 0.0001);
+                    result = new String(ByteValueConverter.readFirstNullTerminatedByteArray(arr), StandardCharsets.UTF_8);
+                }
+            }
 
-                    if (flip)
+            else if (data instanceof Short || data instanceof short[] || data instanceof Integer || data instanceof int[])
+            {
+                result = decodeIntArray(data);
+            }
+
+            else if (data instanceof Long || data instanceof long[])
+            {
+                long[] arr = toLongArray(data);
+                StringBuilder sb = new StringBuilder();
+
+                for (int i = 0; i < arr.length; i++)
+                {
+                    sb.append(arr[i]).append(i < arr.length - 1 ? " " : "");
+                }
+
+                result = sb.toString();
+            }
+
+            else if (data instanceof RationalNumber || data instanceof RationalNumber[])
+            {
+                StringBuilder sb = new StringBuilder();
+                RationalNumber[] arr = toRationalArray(data);
+
+                for (int i = 0; i < arr.length; i++)
+                {
+                    RationalNumber r = arr[i];
+
+                    if (r == null)
                     {
-                        sb.append("1/").append((long) Math.rint(reciprocal));
+                        sb.append("0.0");
+                    }
+
+                    else if (r.divisor == 0)
+                    {
+                        sb.append(r.numerator == 0 ? "undef" : "inf");
                     }
 
                     else
                     {
-                        sb.append(r.toSimpleString(!r.hasIntegerValue()));
+                        /*
+                         * Make numbers look like standard camera settings. Tiny decimal numbers,
+                         * such as 0.004, are flipped into fractions, such as 1/250, so they read
+                         * like normal shutter speeds. Likewise for a lens aperture of f1.6, just
+                         * print normally as decimals (1.6) without conversion.
+                         */
+                        double value = r.doubleValue();
+                        double reciprocal = (value > 0.0 ? 1.0 / value : 0.0);
+                        boolean flip = (value > 0.0 && value < 1.0 && Math.abs(reciprocal - Math.rint(reciprocal)) < 0.0001);
+
+                        if (flip)
+                        {
+                            sb.append("1/").append((long) Math.rint(reciprocal));
+                        }
+
+                        else
+                        {
+                            sb.append(r.toSimpleString(!r.hasIntegerValue()));
+                        }
+                    }
+
+                    if (i < arr.length - 1)
+                    {
+                        sb.append(" ");
                     }
                 }
 
-                if (i < arr.length - 1)
+                result = sb.toString();
+            }
+
+            else if (data instanceof Float || data instanceof float[])
+            {
+                float[] arr = toFloatArray(data);
+                StringBuilder sb = new StringBuilder();
+
+                for (int i = 0; i < arr.length; i++)
                 {
-                    sb.append(" ");
+                    sb.append(formatNumericValue(arr[i])).append(i < arr.length - 1 ? " " : "");
                 }
+
+                result = sb.toString();
             }
 
-            result = sb.toString();
-        }
-
-        else if (data instanceof Float || data instanceof float[])
-        {
-            float[] arr = toFloatArray(data);
-            StringBuilder sb = new StringBuilder();
-
-            for (int i = 0; i < arr.length; i++)
+            else if (data instanceof Double || data instanceof double[])
             {
-                sb.append(formatNumericValue(arr[i])).append(i < arr.length - 1 ? " " : "");
+                double[] arr = toDoubleArray(data);
+                StringBuilder sb = new StringBuilder();
+
+                for (int i = 0; i < arr.length; i++)
+                {
+                    sb.append(formatNumericValue(arr[i])).append(i < arr.length - 1 ? " " : "");
+                }
+
+                result = sb.toString();
             }
 
-            result = sb.toString();
-        }
-
-        else if (data instanceof Double || data instanceof double[])
-        {
-            double[] arr = toDoubleArray(data);
-            StringBuilder sb = new StringBuilder();
-
-            for (int i = 0; i < arr.length; i++)
+            else if (data instanceof String)
             {
-                sb.append(formatNumericValue(arr[i])).append(i < arr.length - 1 ? " " : "");
+                result = ((String) data);
             }
 
-            result = sb.toString();
-        }
-
-        else if (data instanceof String)
-        {
-            result = ((String) data).trim();
-
-            if (result.isEmpty())
+            else
             {
-                result = " ";
+                result = data.toString();
             }
-        }
-
-        else
-        {
-            result = data.toString().trim();
         }
 
         return result;

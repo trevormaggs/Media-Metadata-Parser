@@ -575,7 +575,7 @@ public class DirectoryIFD implements Directory<EntryIFD>
 
             catch (DateTimeParseException exc)
             {
-                //LOGGER.warn(exc.getMessage());
+                // LOGGER.warn(exc.getMessage());
                 LOGGER.warn(String.format("Tag [%s] contains an illegal date entry [%s]", tag, dt));
             }
         }

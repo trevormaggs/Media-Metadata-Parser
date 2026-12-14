@@ -276,9 +276,9 @@ public class TifParser extends AbstractImageParser<TifMetadata>
 
         for (DirectoryIFD dir : directories)
         {
-            tif.addDirectory(dir);
-
             DirectoryIdentifier type = dir.getDirectoryType();
+            
+            tif.addDirectory(dir);
 
             if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
             {

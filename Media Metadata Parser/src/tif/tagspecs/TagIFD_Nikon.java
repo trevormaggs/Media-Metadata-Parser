@@ -42,6 +42,7 @@ import tif.TagValueTranslator;
  */
 public enum TagIFD_Nikon implements Taggable
 {
+    NIKON_TYPE(-1, "Maker Note Type", TagHint.HINT_STRING),
     MAKER_NOTE_VERSION(0x0001, "Maker Note Version", TagHint.HINT_VERSION),
     ISO(0x0002, "ISO"),
     COLOR_MODE(0x0003, "Color Mode", TagHint.HINT_STRING),

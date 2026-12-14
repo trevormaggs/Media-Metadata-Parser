@@ -1,6 +1,5 @@
 package tif.tagspecs;
 
-import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -45,42 +44,39 @@ public interface Taggable
     }
 
     /**
-     * Converts a raw tag value into a display string.
+     * Converts a raw tag value into a display string. When the tag hint is {@code HINT_DATE} and
+     * the value is not blank, it is converted to a localised date/time string, or returned as the
+     * trimmed raw string if parsing fails or yields {@code null}.
      *
      * @param val
      *        the value to convert
-     * @return a formatted string representation of the value, or an empty string if the value is
-     *         {@code null}
+     * @return a formatted string representation of the value, the trimmed raw date string on parse
+     *         failure, or an empty string if the value is {@code null}
      */
     default String translate(Object val)
     {
         if (val != null)
         {
-            String dt = String.valueOf(val).trim();
+            String raw = String.valueOf(val).trim();
 
-            if (val instanceof String && !dt.isEmpty() && getHint() == TagHint.HINT_DATE)
+            if (val instanceof String && !raw.isEmpty() && getHint() == TagHint.HINT_DATE)
             {
                 try
                 {
-                    ZonedDateTime zdt = SmartDateParser.convertToZonedDateTime((String) val);
-                    return (zdt != null ? SmartDateParser.convertToLocalisedDateTime(dt, Locale.getDefault()) : dt);
+                    String dt = SmartDateParser.convertToLocalisedDateTime((String) val, Locale.getDefault());
+                    return (dt == null ? raw : dt);
                 }
 
                 catch (DateTimeParseException exc)
                 {
-                    return dt;
+                    return raw;
                 }
             }
 
             return TagValueTranslator.toStringValue(val, getHint());
         }
 
-        return " ";
-    }
-
-    default String translateOld(Object val)
-    {
-        return (val == null ? "" : TagValueTranslator.toStringValue(val, getHint()));
+        return "";
     }
 
     /**
@@ -94,7 +90,7 @@ public interface Taggable
      */
     default Map<String, String> expand(EntryIFD entry)
     {
-        Map<String, String> map = new LinkedHashMap<String, String>();
+        Map<String, String> map = new LinkedHashMap<>();
         map.put(getDescription(), translate(entry.getData()));
 
         return map;
@@ -215,13 +211,13 @@ public interface Taggable
     /**
      * Translates standard resolution units shared between baseline TIFF and EXIF focal plane
      * configurations.
-     * 
+     *
      * <p>
      * This utility is shared by {@code IFD_RESOLUTION_UNIT} (0x0128) in baseline directories, as
      * well as {@code EXIF_FOCAL_PLANE_RESOLUTION_UNIT} (0xA210) within EXIF metadata
      * sub-directories.
      * </p>
-     * 
+     *
      * @param val
      *        the raw unit tag value container
      * @return the human-readable unit string, or a default fallback if unmapped
@@ -253,14 +249,14 @@ public interface Taggable
     /**
      * Translates a standard light source or calibration illuminant code into a human-readable
      * string.
-     * 
+     *
      * <p>
      * This utility is also shared by {@code EXIF_LIGHT_SOURCE}, which indicates the specific
      * capture white balance setting, as well as the DNG {@code IFD_CALIBRATION_ILLUMINANT1} through
      * to {@code IFD_CALIBRATION_ILLUMINANT4} tags, which define the reference lighting environments
      * used for factory sensor color profiling.
      * </p>
-     * 
+     *
      * @param val
      *        the raw metadata value
      * @return the translated description, or the raw value if the code is unknown

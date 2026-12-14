@@ -222,13 +222,13 @@ public final class MetadataInspector
         AbstractFileNode node = FileInspector.inspect(fpath, true);
 
         emitMetadataEvent(new MetadataInspectionEvent(String.format("======== %s ========%n", fpath)));
-        emitMetadataEvent(new MetadataInspectionEvent(record, group, "FileName", node.getName()));
+        emitMetadataEvent(new MetadataInspectionEvent(record, group, "File Name", node.getName()));
         emitMetadataEvent(new MetadataInspectionEvent(record, group, "Directory", fpath.getParent() != null ? fpath.getParent().toString() : "."));
-        emitMetadataEvent(new MetadataInspectionEvent(record, group, "FileSize", (node.size() / 1024) + " KB"));
-        emitMetadataEvent(new MetadataInspectionEvent(record, group, "FileModifyDate", formatTimestamp(node.lastModifiedTime())));
-        emitMetadataEvent(new MetadataInspectionEvent(record, group, "FileAccessDate", formatTimestamp(node.lastAccessTime())));
-        emitMetadataEvent(new MetadataInspectionEvent(record, group, "FileCreateDate", formatTimestamp(node.creationTime())));
-        emitMetadataEvent(new MetadataInspectionEvent(record, group, "FilePermissions", node.getPermissionsString()));
+        emitMetadataEvent(new MetadataInspectionEvent(record, group, "File Size", (node.size() / 1024) + " KB"));
+        emitMetadataEvent(new MetadataInspectionEvent(record, group, "File Modify Date", formatTimestamp(node.lastModifiedTime())));
+        emitMetadataEvent(new MetadataInspectionEvent(record, group, "File Access Date", formatTimestamp(node.lastAccessTime())));
+        emitMetadataEvent(new MetadataInspectionEvent(record, group, "File Create Date", formatTimestamp(node.creationTime())));
+        emitMetadataEvent(new MetadataInspectionEvent(record, group, "File Permissions", node.getPermissionsString()));
     }
 
     /**
@@ -359,8 +359,7 @@ public final class MetadataInspector
 
                         if (value != null && !value.isEmpty())
                         {
-                            value = String.format("%s (0x%04x)", value, tag.getNumberID());
-                            emitMetadataEvent(new MetadataInspectionEvent(record, groupName, item.getKey(), value));
+                            emitMetadataEvent(new MetadataInspectionEvent(record, groupName, item.getKey(), value.trim()));
                         }
                     }
                 }
