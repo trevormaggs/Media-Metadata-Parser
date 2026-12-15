@@ -21,6 +21,8 @@ import tif.tagspecs.Taggable;
  * 2-byte entry count followed by 12-byte entries, using the enclosing TIFF header's byte order and
  * resolving out-of-line offsets relative to the start of that enclosing TIFF header.
  * </p>
+ * 
+ * See https://raw.pixls.us
  *
  * @author Trevor Maggs
  * @version 1.0

@@ -67,7 +67,7 @@ public final class Utils
         String fileName = fpath.getFileName().toString();
         int lastDot = fileName.lastIndexOf('.');
 
-        return (lastDot == -1) ? "" : fileName.substring(lastDot + 1).toLowerCase();
+        return (lastDot == -1 ? "" : fileName.substring(lastDot + 1).toLowerCase());
     }
 
     /**

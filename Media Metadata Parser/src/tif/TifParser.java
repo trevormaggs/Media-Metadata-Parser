@@ -3,7 +3,9 @@ package tif;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import com.adobe.internal.xmp.XMPException;
 import common.AbstractImageParser;
 import common.DigitalSignature;
@@ -46,8 +48,9 @@ public class TifParser extends AbstractImageParser<TifMetadata>
         super(fpath);
 
         String ext = Utils.getFileExtension(getImageFile());
+        String[] supportedExt = {"tif", "tiff", "dng", "cr2"};
 
-        if (!ext.equalsIgnoreCase("tif") && !ext.equalsIgnoreCase("tiff") && !ext.equalsIgnoreCase("dng"))
+        if (!Arrays.asList(supportedExt).contains(ext.toLowerCase(Locale.ROOT)))
         {
             LOGGER.warn(formatExtensionErrorMessage());
         }
@@ -277,7 +280,7 @@ public class TifParser extends AbstractImageParser<TifMetadata>
         for (DirectoryIFD dir : directories)
         {
             DirectoryIdentifier type = dir.getDirectoryType();
-            
+
             tif.addDirectory(dir);
 
             if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
