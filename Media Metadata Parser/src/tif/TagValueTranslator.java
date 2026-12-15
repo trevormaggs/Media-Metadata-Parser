@@ -743,13 +743,20 @@ public final class TagValueTranslator
             {
                 result = "Binary Data Stream";
 
-                int byteLength = (data instanceof byte[] ? ((byte[]) data).length : data instanceof int[] ? ((int[]) data).length * 4 : 0);
-
-                if (byteLength >= 0)
+                if (data instanceof byte[])
                 {
-                    result = String.format(Locale.ROOT, "Binary Data: %d bytes", byteLength);
+                    result = String.format(Locale.ROOT, "Binary Data: %d bytes", ((byte[]) data).length);
                 }
 
+                else if (data instanceof int[])
+                {
+                    result = String.format(Locale.ROOT, "Binary Data: %d bytes", ((int[]) data).length * 4);
+                }
+
+                else
+                {
+                    result = "Binary Data Stream";
+                }
             }
 
             else if (hint == TagHint.HINT_UCS2)
@@ -929,14 +936,13 @@ public final class TagValueTranslator
         {
             String headerKey = new String(data, 0, ENCODING_HEADER_LENGTH, StandardCharsets.US_ASCII);
             Charset charset = ENCODING_MAP.get(headerKey);
+            int payloadOffset = ENCODING_HEADER_LENGTH;
+            int payloadLength = data.length - ENCODING_HEADER_LENGTH;
 
             if (charset == null)
             {
                 charset = StandardCharsets.UTF_8;
             }
-
-            int payloadOffset = ENCODING_HEADER_LENGTH;
-            int payloadLength = data.length - ENCODING_HEADER_LENGTH;
 
             if (charset.equals(StandardCharsets.UTF_16LE) && payloadLength >= 2)
             {

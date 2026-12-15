@@ -142,15 +142,14 @@ public class NikonMakerNote extends CameraMakerNote
         Objects.requireNonNull(entry, "entry cannot be null");
         Objects.requireNonNull(parentOrder, "parentOrder cannot be null");
 
-        byte[] raw = entry.getByteArray();
+        Taggable typeTag;
+        String makerNoteType;
         DirectoryIFD ifd = null;
+        ByteOrder order = parentOrder;
+        byte[] raw = entry.getByteArray();
 
         if (raw != null && raw.length > 0)
         {
-            Taggable typeTag;
-            String makerNoteType;
-            ByteOrder actualOrder = parentOrder;
-
             if (isType1(raw))
             {
                 ifd = readIfd(raw, parentOrder, TYPE1_BASE_START, -entry.getOffset(), TagIFD_NikonType1.class);
@@ -167,8 +166,8 @@ public class NikonMakerNote extends CameraMakerNote
 
             else if (isType3(raw))
             {
-                actualOrder = findByteOrderType3(raw, TYPE3_BASE_START);
-                ifd = decodeType3(raw, TYPE3_BASE_START, actualOrder, TagIFD_Nikon.class);
+                order = findByteOrderType3(raw, TYPE3_BASE_START);
+                ifd = decodeType3(raw, TYPE3_BASE_START, order, TagIFD_Nikon.class);
                 typeTag = TagIFD_Nikon.NIKON_TYPE;
                 makerNoteType = "Type 3";
             }
@@ -178,10 +177,10 @@ public class NikonMakerNote extends CameraMakerNote
                 return null;
             }
 
-            if (ifd != null)
+            if (ifd != null && makerNoteType !=null)
             {
                 byte[] valueBytes = (makerNoteType + "\0").getBytes(StandardCharsets.UTF_8);
-                ifd.add(new EntryIFD(typeTag, TifFieldType.TYPE_ASCII, valueBytes.length, -1L, valueBytes, actualOrder));
+                ifd.add(new EntryIFD(typeTag, TifFieldType.TYPE_ASCII, valueBytes.length, -1L, valueBytes, order));
             }
         }
 
