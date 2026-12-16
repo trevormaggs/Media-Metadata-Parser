@@ -50,7 +50,7 @@ import tif.tagspecs.Taggable;
                      └── 0x0063 : Reference Image / Provenance Flag
  * </pre>
  *
- * For details of the supported Apple MakerNote tags, see {@link tif.makernote.AppleRunTime}.
+ * For details of the supported Apple MakerNote tags, see {@link tif.makernote.Apple.AppleRunTime}.
  * 
  * @author Trevor Maggs
  * @version 1.0

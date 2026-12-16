@@ -3,11 +3,11 @@ package tif.tagspecs;
 import java.util.Locale;
 import java.util.Map;
 import tif.DirectoryIFD.EntryIFD;
+import tif.makernote.Apple.AppleRunTime;
 import tif.DirectoryIdentifier;
 import tif.RationalNumber;
 import tif.TagHint;
 import tif.TagValueTranslator;
-import tif.makernote.AppleRunTime;
 
 /**
  * Tag definitions for the Apple MakerNote found in iPhone and iPad images.

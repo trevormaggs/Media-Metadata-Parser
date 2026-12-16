@@ -1,4 +1,4 @@
-package tif.makernote;
+package tif.makernote.Apple;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;

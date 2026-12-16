@@ -1,20 +1,32 @@
 package tif.tagspecs;
 
+import java.nio.ByteOrder;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
+import common.ByteValueConverter;
 import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
 import tif.TagHint;
 import tif.TagValueTranslator;
+import tif.makernote.Canon.CanonAfInfo;
+import tif.makernote.Canon.CanonCameraSettings;
+import tif.makernote.Canon.CanonFileInfo;
+import tif.makernote.Canon.CanonShotInfo;
 
 /**
- * Tag definitions for the Canon MakerNote ({@code EXIF_MAKER_NOTE}, tag {@code 0x927C}).
+ * Tag definitions for the Canon MakerNote ({@code EXIF_MAKER_NOTE} via tag {@code 0x927C}).
  *
  * <p>
  * Display names follow descriptive labels aligned with ExifTool ({@code Canon.pm}). Tag IDs not
  * listed here resolve as {@link TagIFD_Unknown}. Multi-value {@code SHORT} arrays such as
  * Camera Settings and Shot Info can be expanded into separate entries via {@link #expand}.
+ * </p>
+ *
+ * <p>
+ * Several decoding algorithms, APEX/EV conversions, sentinel rules, and value lookup tables in
+ * this class follow Phil Harvey's ExifTool Perl implementation ({@code Canon.pm}).
  * </p>
  *
  * @author Trevor Maggs
@@ -33,8 +45,8 @@ public enum TagIFD_Canon implements Taggable
     CAMERA_INFO(0x000D, "Camera Info", TagHint.HINT_BYTE_STREAM),
     CUSTOM_FUNCTIONS(0x000F, "Custom Functions", TagHint.HINT_BYTE_STREAM),
     MODEL_ID(0x0010, "Canon Model ID", TagHint.HINT_INTEGER),
-    AF_INFO(0x0026, "AF Info", TagHint.HINT_BYTE_STREAM),
-    FILE_INFO(0x0093, "File Info", TagHint.HINT_BYTE_STREAM),
+    AF_INFO(0x0026, "AF Info"),
+    FILE_INFO(0x0093, "File Info"),
     LENS_MODEL(0x0095, "Lens Model", TagHint.HINT_STRING),
     COLOR_DATA(0x4001, "Color Data", TagHint.HINT_BYTE_STREAM);
 
@@ -64,36 +76,63 @@ public enum TagIFD_Canon implements Taggable
         this.hint = hint;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getNumberID()
     {
         return numID;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public TagHint getHint()
     {
         return hint;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DirectoryIdentifier getDirectoryType()
     {
         return DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getDescription()
     {
         return desc;
     }
 
+    /**
+     * Resolves a numeric tag ID to a {@link TagIFD_Canon} constant, or wraps unknown IDs in a
+     * {@link TagIFD_Unknown} instance.
+     *
+     * @param tagID
+     *        the 16-bit tag identifier to look up
+     * @return a matching {@link TagIFD_Canon} or a {@link TagIFD_Unknown} fallback
+     */
     public static Taggable getTag(int tagID)
     {
         TagIFD_Canon tag = TAG_MAP.get(tagID);
         return (tag != null ? tag : new TagIFD_Unknown(tagID, DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES));
     }
 
+    /**
+     * Translates a raw tag value into a display string for tags that define custom formatting.
+     *
+     * @param val
+     *        the raw value object associated with the entry
+     * @return a formatted string representation, or an empty string if {@code val} is {@code null}
+     */
     @Override
     public String translate(Object val)
     {
@@ -101,10 +140,11 @@ public enum TagIFD_Canon implements Taggable
         {
             switch (this)
             {
-                // case SHOT_INFO:
-                // return
                 case SERIAL_NUMBER:
                     return translateSerialNumber(val);
+
+                case MODEL_ID:
+                    return translateModelId(val);
 
                 default:
                     return Taggable.super.translate(val);
@@ -114,25 +154,79 @@ public enum TagIFD_Canon implements Taggable
         return "";
     }
 
+    /**
+     * Expands multi-element Canon MakerNote entries using {@code LITTLE_ENDIAN} by default.
+     *
+     * @param entry
+     *        the IFD entry to expand
+     * @return a map of decoded sub-fields, or the default expansion when no sub-fields apply
+     */
     @Override
     public Map<String, String> expand(EntryIFD entry)
     {
+        return expand(entry, ByteOrder.LITTLE_ENDIAN);
+    }
+
+    /**
+     * Expands multi-element Canon MakerNote entries into individual key-value pairs using the
+     * specified byte order.
+     *
+     * @param entry
+     *        the IFD entry to expand
+     * @param order
+     *        the byte order of the enclosing MakerNote/TIFF structure. Defaults to
+     *        {@code LITTLE_ENDIAN} when {@code null} is received
+     * @return a map of decoded sub-fields, or the default expansion when no sub-fields apply
+     */
+    public Map<String, String> expand(EntryIFD entry, ByteOrder order)
+    {
         Map<String, String> map = null;
+        ByteOrder actualOrder = (order != null ? order : ByteOrder.LITTLE_ENDIAN);
 
         if (entry != null)
         {
-            int[] values = TagValueTranslator.toIntArray(entry.getData());
-
-            if (values != null && values.length > 0)
+            if (this == CAMERA_SETTINGS)
             {
-                if (this == CAMERA_SETTINGS)
-                {
-                    map = expandCameraSettings(values);
-                }
+                CanonCameraSettings settings = CanonCameraSettings.parse(entry.getByteArray(), actualOrder);
 
-                else if (this == SHOT_INFO)
+                if (settings != null)
                 {
-                    map = expandShotInfo(values);
+                    map = settings.toMap();
+                }
+            }
+
+            else if (this == FOCAL_LENGTH)
+            {
+                map = translateFocalLength(entry.getByteArray(), actualOrder);
+            }
+
+            else if (this == SHOT_INFO)
+            {
+                CanonShotInfo shotInfo = CanonShotInfo.parse(entry.getByteArray(), actualOrder);
+
+                if (shotInfo != null)
+                {
+                    map = shotInfo.toMap();
+                }
+            }
+
+            else if (this == AF_INFO)
+            {
+                CanonAfInfo afInfo = CanonAfInfo.parse(entry.getByteArray(), actualOrder);
+
+                if (afInfo != null)
+                {
+                    map = afInfo.toMap();
+                }
+            }
+
+            else if (this == FILE_INFO)
+            {
+                CanonFileInfo fileInfo = CanonFileInfo.parse(entry.getByteArray(), actualOrder);
+
+                if (fileInfo != null)
+                {
+                    map = fileInfo.toMap();
                 }
             }
         }
@@ -140,193 +234,86 @@ public enum TagIFD_Canon implements Taggable
         return (map == null || map.isEmpty() ? Taggable.super.expand(entry) : map);
     }
 
+    /**
+     * Formats a non-zero numeric camera serial number as an 8-character uppercase hexadecimal
+     * string.
+     *
+     * @param val
+     *        the raw serial number value
+     * @return formatted 8-digit hex string or fallback string representation
+     */
     private static String translateSerialNumber(Object val)
     {
         long[] values = TagValueTranslator.toLongArray(val);
 
         if (values != null && values.length > 0 && values[0] > 0L)
         {
-            return String.format("%08X", values[0]);
+            return String.format(Locale.ROOT, "%08X", values[0]);
         }
 
         return (val == null ? "" : String.valueOf(val));
     }
 
-    private static Map<String, String> expandCameraSettings(int[] values)
+    /**
+     * Translates a numeric Canon model identifier into its camera model name.
+     *
+     * @param val
+     *        raw model ID value
+     * @return camera model name or hex fallback
+     */
+    private static String translateModelId(Object val)
     {
-        Map<String, String> map = new LinkedHashMap<>();
+        long[] values = TagValueTranslator.toLongArray(val);
 
-        if (values.length > 1)
+        if (values != null && values.length > 0)
         {
-            map.put("Macro Mode", decodeMacroMode(values[1]));
+            long id = values[0] & 0xFFFFFFFFL;
+
+            if (id == 0x80000285L)
+            {
+                return "EOS 5D Mark III";
+            }
+
+            return String.format(Locale.ROOT, "Unknown (0x%08X)", id);
         }
 
-        if (values.length > 4)
-        {
-            map.put("Flash Mode", decodeFlashMode(values[4]));
-        }
-
-        return map;
-    }
-
-    private static final String[] CANON_WHITE_BALANCE = {
-            "Auto", "Daylight", "Cloudy", "Tungsten", "Fluorescent", "Flash", "Custom", "Black & White",
-            "Shade", "Manual Temperature (Kelvin)", "PC Set1", "PC Set2", "PC Set3", null,
-            "Daylight Fluorescent", "Custom 1", "Custom 2", "Underwater", "Custom 3", "Custom 4",
-            "PC Set4", "PC Set5", null, "Auto (ambience priority)"};
-
-    private static Map<String, String> expandShotInfo(int[] values)
-    {
-        Map<String, String> map = new LinkedHashMap<>();
-
-        if (values.length > 2)
-        {
-            map.put("Base ISO", decodeShotInfoIso(values[2]));
-        }
-
-        if (values.length > 7)
-        {
-            map.put("White Balance", label((short) values[7], 0, CANON_WHITE_BALANCE));
-        }
-
-        if (values.length > 8)
-        {
-            map.put("Slow Shutter", label((short) values[8], -1, "n/a", "Off", "Night Scene", "On", "None"));
-        }
-
-        if (values.length > 14)
-        {
-            map.put("AF Points In Focus", label((short) values[14], 0x3000, "None (MF)", "Right", "Center", "Center+Right", "Left", "Left+Right", "Left+Center", "All"));
-        }
-
-        if (values.length > 16)
-        {
-            map.put("Auto Exposure Bracketing", label((short) values[16], -1, "On", "Off", "On (shot 1)", "On (shot 2)", "On (shot 3)"));
-        }
-
-        if (values.length > 18)
-        {
-            map.put("Control Mode", label((short) values[18], 0, "n/a", "Camera Local Control", null, "Computer Remote Control"));
-        }
-
-        if (values.length > 26)
-        {
-            map.put("Camera Type", decodeCameraType((short) values[26]));
-        }
-
-        if (values.length > 27)
-        {
-            map.put("Auto Rotate", label((short) values[27], -1, "n/a", "None", "Rotate 90 CW", "Rotate 180", "Rotate 270 CW"));
-        }
-
-        if (values.length > 28)
-        {
-            map.put("ND Filter", label((short) values[28], -1, "n/a", "Off", "On"));
-        }
-
-        return map;
+        return (val == null ? "" : String.valueOf(val));
     }
 
     /**
-     * Looks up a code in a run of consecutive values. A null entry marks a code with no defined
-     * label.
+     * Expands the Canon {@code FocalLength} ({@code 0x0002}) {@code SHORT} array into focal length
+     * and focal-plane fields.
      *
-     * @param code
-     *        the value to look up
-     * @param first
-     *        the code that the first label stands for
-     * @param names
-     *        the labels in code order
-     * @return the label, or {@code Unknown (code)} if there is none
+     * @param data
+     *        raw {@code FocalLength} byte buffer
+     * @param order
+     *        byte order of the enclosing MakerNote
+     * @return an ordered map of decoded focal-length fields
      */
-    private static String label(int code, int first, String...names)
+    private static Map<String, String> translateFocalLength(byte[] data, ByteOrder order)
     {
-        int i = code - first;
+        Map<String, String> map = new LinkedHashMap<>();
 
-        return (i >= 0 && i < names.length && names[i] != null ? names[i] : "Unknown (" + code + ")");
-    }
-
-    private static String decodeCameraType(int code)
-    {
-        switch (code)
+        if (data != null && data.length >= 2 && data.length % 2 == 0)
         {
-            case 0:
-                return "n/a";
+            int[] u16 = ByteValueConverter.toUnsignedShortArray(data, order);
 
-            case 248:
-                return "EOS High-end";
+            if (u16.length > 1)
+            {
+                map.put("Focal Length", u16[1] + " mm");
+            }
 
-            case 250:
-                return "Compact";
+            if (u16.length > 2)
+            {
+                map.put("Focal Plane X Unknown", String.valueOf(u16[2]));
+            }
 
-            case 252:
-                return "EOS Mid-range";
-
-            case 255:
-                return "DV Camera";
-
-            default:
-                return "Unknown (" + code + ")";
-        }
-    }
-
-    private static String decodeShotInfoIso(int rawValue)
-    {
-        if (rawValue <= 0)
-        {
-            return String.valueOf(rawValue);
+            if (u16.length > 3)
+            {
+                map.put("Focal Plane Y Unknown", String.valueOf(u16[3]));
+            }
         }
 
-        double iso = 100.0 * Math.pow(2.0, (rawValue - 160) / 32.0);
-
-        return String.valueOf(Math.round(iso));
-    }
-
-    private static String decodeMacroMode(int code)
-    {
-        switch (code)
-        {
-            case 1:
-                return "Macro";
-
-            case 2:
-                return "Normal";
-
-            default:
-                return "Unknown (" + code + ")";
-        }
-    }
-
-    private static String decodeFlashMode(int code)
-    {
-        switch (code)
-        {
-            case 0:
-                return "Off";
-
-            case 1:
-                return "Auto";
-
-            case 2:
-                return "On";
-
-            case 3:
-                return "Red-eye reduction";
-
-            case 4:
-                return "Slow sync";
-
-            case 5:
-                return "Auto + red-eye reduction";
-
-            case 6:
-                return "On + red-eye reduction";
-
-            case 16:
-                return "External flash";
-
-            default:
-                return "Unknown (" + code + ")";
-        }
+        return map;
     }
 }

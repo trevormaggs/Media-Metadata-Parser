@@ -131,30 +131,50 @@ public enum TagIFD_Nikon implements Taggable
         this.hint = clue;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int getNumberID()
     {
         return numID;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public TagHint getHint()
     {
         return hint;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public DirectoryIdentifier getDirectoryType()
     {
         return DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String getDescription()
     {
         return desc;
     }
 
+    /**
+     * Resolves a numeric tag ID to a {@link TagIFD_Nikon} constant, or wraps unknown IDs in a
+     * {@link TagIFD_Unknown} instance.
+     *
+     * @param tagID
+     *        the 16-bit tag identifier to look up
+     * @return a matching {@link TagIFD_Nikon} or a {@link TagIFD_Unknown} fallback
+     */
     public static Taggable getTag(int tagID)
     {
         TagIFD_Nikon tag = TAG_MAP.get(tagID);
@@ -162,14 +182,11 @@ public enum TagIFD_Nikon implements Taggable
     }
 
     /**
-     * Translates the supplied raw unpacked value into a formatted string, closely matching
-     * ExifTool's output for the tags that have a defined conversion. A tag without one is formatted
-     * by the default translator, using this tag's {@link TagHint}.
+     * Translates a raw tag value into a display string for tags that define custom formatting.
      *
      * @param val
-     *        the raw extracted object data for the tag, which may be {@code null}
-     * @return the formatted string representation of the value, or an empty string if there is no
-     *         value
+     *        the raw value object associated with the entry
+     * @return a formatted string representation, or an empty string if {@code val} is {@code null}
      */
     @Override
     public String translate(Object val)
