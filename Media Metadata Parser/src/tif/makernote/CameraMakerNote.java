@@ -12,59 +12,79 @@ import tif.tagspecs.TagIFD_Baseline;
 public abstract class CameraMakerNote
 {
     private final String cameraMake;
+    private final String cameraModel;
 
-    CameraMakerNote(String cameraMake)
+    CameraMakerNote(String cameraMake, String cameraModel)
     {
         this.cameraMake = cameraMake;
+        this.cameraModel = cameraModel;
     }
 
     /**
-     * Creates the decoder for the camera that wrote the given primary image directory. The Make
-     * match ignores case and surrounding whitespace and compares only the start, so
-     * {@code NIKON CORPORATION} is recognised.
+     * Creates a camera-specific MakerNote decoder by identifying the manufacturer from the Make tag
+     * in the primary image directory (IFD0).
+     *
+     * <p>
+     * Matching is case-insensitive, ignores leading and trailing whitespace, and uses a
+     * manufacturer name prefix. For example, {@code NIKON CORPORATION} is recognised as Nikon.
+     * </p>
      *
      * @param ifd0
-     *        the primary image directory (IFD0), which holds the Make tag
-     * @return the decoder, or {@code null} if the directory is not IFD0 or the make is absent or
-     *         unsupported
-     *
+     *        the primary image directory (IFD0) containing the Make tag
+     * @return the appropriate decoder, or {@code null} if the directory is not IFD0, the Make tag
+     *         is absent, or the manufacturer is unsupported
+     * 
      * @throws NullPointerException
      *         if {@code ifd0} is {@code null}
      */
-    public static CameraMakerNote create(DirectoryIFD ifd0)
+    public static CameraMakerNote createDecoder(DirectoryIFD ifd0)
     {
         Objects.requireNonNull(ifd0, "ifd0 cannot be null");
+        CameraMakerNote makernote = null;
 
         if (ifd0.getDirectoryType() == DirectoryIdentifier.IFD_DIRECTORY_IFD0 && ifd0.hasTag(TagIFD_Baseline.IFD_MAKE))
         {
             String make = TagValueTranslator.toStringValue(ifd0.getTagEntry(TagIFD_Baseline.IFD_MAKE));
+            String model = (ifd0.hasTag(TagIFD_Baseline.IFD_MODEL) ? TagValueTranslator.toStringValue(ifd0.getTagEntry(TagIFD_Baseline.IFD_MODEL)) : "");
             String key = make.toUpperCase(Locale.ROOT);
 
             if (key.startsWith("APPLE"))
             {
-                return new AppleMakerNote(make);
+                makernote = new AppleMakerNote(make, model);
             }
 
-            if (key.startsWith("CANON"))
+            else if (key.startsWith("CANON"))
             {
-                return new CanonMakerNote(make);
+                makernote = new CanonMakerNote(make, model);
             }
 
-            if (key.startsWith("NIKON"))
+            else if (key.startsWith("NIKON"))
             {
-                return new NikonMakerNote(make);
+                makernote = new NikonMakerNote(make, model);
             }
         }
 
-        return null;
+        return makernote;
     }
 
     /**
+     * Retrieves the camera make that stems from the {@code Make} tag within the IFD0 directory.
+     * 
      * @return the Make tag value this decoder was created for
      */
     public String getCameraMake()
     {
         return cameraMake;
+    }
+
+    /**
+     * Retrieves the camera model that stems from the {@code Model} tag within the IFD0 directory.
+     * 
+     * @return the Model tag value
+     */
+    public String getCameraModel()
+    {
+        return cameraModel;
     }
 
     /**
@@ -78,8 +98,7 @@ public abstract class CameraMakerNote
      *
      * <p>
      * Implementations must treat the data as untrusted. A header that does not match, a truncated
-     * payload, or an out-of-range offset must result in {@code null} (or the entry being skipped),
-     * and never an exception.
+     * payload, or an out-of-range offset must return {@code null} and never throw an exception.
      * </p>
      *
      * @param entry

@@ -48,6 +48,12 @@ public final class CanonShotInfo
         return new LinkedHashMap<>(fields);
     }
 
+    private static boolean usesLegacyMake(String model)
+    {
+        String regex = "^.*\\b(?:20D|350D|REBEL XT|Kiss Digital N)\\b";
+        return (model != null && !model.isEmpty() && model.matches(regex));
+    }
+
     /**
      * Parses a raw Canon {@code ShotInfo} ({@code 0x0004}) byte array using the specified byte
      * order.
@@ -58,18 +64,29 @@ public final class CanonShotInfo
      *        byte order of the enclosing MakerNote; defaults to {@link ByteOrder#LITTLE_ENDIAN}
      * @return a decoded {@link CanonShotInfo} instance, or {@code null} if {@code data} is invalid
      */
+
     public static CanonShotInfo parse(byte[] data, ByteOrder order)
+    {
+        return parse(data, order, false);
+    }
+
+    public static CanonShotInfo parse(byte[] data, ByteOrder order, String cameraModel)
+    {
+        return parse(data, order, usesLegacyMake(cameraModel));
+    }
+
+    public static CanonShotInfo parse(byte[] data, ByteOrder order, boolean usesLegacyExposureTimeScale)
     {
         if (data == null || data.length < 2 || data.length % 2 != 0)
         {
             return null;
         }
 
+        Map<String, String> map = new LinkedHashMap<>();
         ByteOrder effectiveOrder = (order != null ? order : ByteOrder.LITTLE_ENDIAN);
         short[] s16 = ByteValueConverter.toShortArray(data, effectiveOrder);
         int[] u16 = ByteValueConverter.toUnsignedShortArray(data, effectiveOrder);
         int n = u16.length;
-        Map<String, String> map = new LinkedHashMap<>();
 
         if (n > 1 && s16[1] != 0 && s16[1] != 0x7FFF)
         {
@@ -180,7 +197,7 @@ public final class CanonShotInfo
 
         if (n > 22 && s16[22] != -32768)
         {
-            map.put("Exposure Time", formatExposureTime(s16[22]));
+            map.put("Exposure Time", formatExposureTime(s16[22], usesLegacyExposureTimeScale));
         }
 
         if (n > 23 && s16[23] != 0)
@@ -234,6 +251,25 @@ public final class CanonShotInfo
         return (fNumber >= 10.0 ? String.format(Locale.ROOT, "%.0f", fNumber) : String.format(Locale.ROOT, "%.1f", fNumber));
     }
 
+    private static String formatExposureTime(int rawTv, boolean usesLegacyExposureTimeScale)
+    {
+        double seconds = Math.pow(2.0, -canonEv(rawTv));
+
+        if (usesLegacyExposureTimeScale)
+        {
+            seconds = seconds * 1000.0 / 32.0;
+        }
+
+        if (seconds < 0.25001 && seconds > 0.0)
+        {
+            return "1/" + Math.round(1.0 / seconds);
+        }
+
+        BigDecimal rounded = BigDecimal.valueOf(Math.round(seconds * 10.0)).divide(BigDecimal.TEN, 4, RoundingMode.HALF_UP);
+
+        return plain(rounded);
+    }
+
     /**
      * Formats an APEX shutter speed value (Tv) in 1/32 EV units as a fractional or decimal
      * exposure time.
@@ -252,6 +288,7 @@ public final class CanonShotInfo
         }
 
         BigDecimal rounded = BigDecimal.valueOf(Math.round(seconds * 10.0)).divide(BigDecimal.TEN, 4, RoundingMode.HALF_UP);
+
         return plain(rounded);
     }
 
@@ -313,10 +350,12 @@ public final class CanonShotInfo
         {
             fracEv = 1.0 / 3.0;
         }
+
         else if (frac == 0x14)
         {
             fracEv = 2.0 / 3.0;
         }
+
         else
         {
             fracEv = frac / 32.0;

@@ -38,10 +38,11 @@ public class TifParser extends AbstractImageParser<TifMetadata>
     private boolean dataLoaded;
 
     /**
-     * Creates an instance intended for parsing the specified TIFF image file.
+     * Creates a parser for TIFF-based image metadata. Supports TIFF, TIF,d Adobe DNG and Canon CR2
+     * image files.
      *
      * @param fpath
-     *        the path to the TIFF file
+     *        the path to the image file
      */
     public TifParser(Path fpath)
     {
@@ -285,7 +286,7 @@ public class TifParser extends AbstractImageParser<TifMetadata>
 
             if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
             {
-                makerNote = CameraMakerNote.create(dir);
+                makerNote = CameraMakerNote.createDecoder(dir);
             }
 
             else if (makerNote != null && type == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY)

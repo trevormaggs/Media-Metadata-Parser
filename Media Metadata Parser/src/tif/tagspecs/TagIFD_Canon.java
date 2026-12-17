@@ -11,6 +11,7 @@ import tif.DirectoryIdentifier;
 import tif.TagHint;
 import tif.TagValueTranslator;
 import tif.makernote.Canon.CanonAfInfo;
+import tif.makernote.Canon.CanonAfInfo2;
 import tif.makernote.Canon.CanonCameraSettings;
 import tif.makernote.Canon.CanonFileInfo;
 import tif.makernote.Canon.CanonShotInfo;
@@ -45,7 +46,8 @@ public enum TagIFD_Canon implements Taggable
     CAMERA_INFO(0x000D, "Camera Info", TagHint.HINT_BYTE_STREAM),
     CUSTOM_FUNCTIONS(0x000F, "Custom Functions", TagHint.HINT_BYTE_STREAM),
     MODEL_ID(0x0010, "Canon Model ID", TagHint.HINT_INTEGER),
-    AF_INFO(0x0026, "AF Info"),
+    AF_INFO(0x0012, "AF Info", TagHint.HINT_DEFAULT), // -> CanonAfInfo
+    AF_INFO2(0x0026, "AF Info 2", TagHint.HINT_DEFAULT), // -> CanonAfInfo2
     FILE_INFO(0x0093, "File Info"),
     LENS_MODEL(0x0095, "Lens Model", TagHint.HINT_STRING),
     COLOR_DATA(0x4001, "Color Data", TagHint.HINT_BYTE_STREAM);
@@ -164,7 +166,12 @@ public enum TagIFD_Canon implements Taggable
     @Override
     public Map<String, String> expand(EntryIFD entry)
     {
-        return expand(entry, ByteOrder.LITTLE_ENDIAN);
+        return expand(entry, ByteOrder.LITTLE_ENDIAN, null);
+    }
+
+    public Map<String, String> expand(EntryIFD entry, ByteOrder order)
+    {
+        return expand(entry, order, null);
     }
 
     /**
@@ -178,7 +185,7 @@ public enum TagIFD_Canon implements Taggable
      *        {@code LITTLE_ENDIAN} when {@code null} is received
      * @return a map of decoded sub-fields, or the default expansion when no sub-fields apply
      */
-    public Map<String, String> expand(EntryIFD entry, ByteOrder order)
+    public Map<String, String> expand(EntryIFD entry, ByteOrder order, String cameraModel)
     {
         Map<String, String> map = null;
         ByteOrder actualOrder = (order != null ? order : ByteOrder.LITTLE_ENDIAN);
@@ -202,7 +209,7 @@ public enum TagIFD_Canon implements Taggable
 
             else if (this == SHOT_INFO)
             {
-                CanonShotInfo shotInfo = CanonShotInfo.parse(entry.getByteArray(), actualOrder);
+                CanonShotInfo shotInfo = CanonShotInfo.parse(entry.getByteArray(), actualOrder, cameraModel);
 
                 if (shotInfo != null)
                 {
@@ -217,6 +224,16 @@ public enum TagIFD_Canon implements Taggable
                 if (afInfo != null)
                 {
                     map = afInfo.toMap();
+                }
+            }
+
+            else if (this == AF_INFO2)
+            {
+                CanonAfInfo2 afInfo2 = CanonAfInfo2.parse(entry.getByteArray(), actualOrder);
+
+                if (afInfo2 != null)
+                {
+                    map = afInfo2.toMap();
                 }
             }
 
@@ -268,6 +285,11 @@ public enum TagIFD_Canon implements Taggable
         if (values != null && values.length > 0)
         {
             long id = values[0] & 0xFFFFFFFFL;
+
+            if (id == 0x80000175L)
+            {
+                return "EOS 20D";
+            }
 
             if (id == 0x80000285L)
             {

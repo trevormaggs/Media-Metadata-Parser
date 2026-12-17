@@ -125,9 +125,9 @@ public class NikonMakerNote extends CameraMakerNote
     private static final int TYPE3_MIN_LENGTH = TYPE3_BASE_START + TIFF_HEADER_SIZE + 2;
     private static final byte[] NIKON_IDENTIFIER = "Nikon\0".getBytes(StandardCharsets.UTF_8);
 
-    public NikonMakerNote(String make)
+    public NikonMakerNote(String make, String model)
     {
-        super(make);
+        super(make, model);
     }
 
     @Override

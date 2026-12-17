@@ -31,11 +31,12 @@ import png.PngParser;
 import progressbar.ProgressListener;
 import tif.DirectoryIFD;
 import tif.DirectoryIFD.EntryIFD;
-import tif.makernote.CameraMakerNote;
 import tif.DirectoryIdentifier;
 import tif.TifMetadata;
 import tif.TifMetadataProvider;
 import tif.TifParser;
+import tif.makernote.CameraMakerNote;
+import tif.tagspecs.TagIFD_Canon;
 import tif.tagspecs.TagIFD_Exif;
 import tif.tagspecs.Taggable;
 import util.SystemInfo;
@@ -334,6 +335,7 @@ public final class MetadataInspector
      */
     private void processDirectoriesIFD(TifMetadataProvider tif, MediaRecord record)
     {
+        Map<String, String> expanded;
         CameraMakerNote makerNote = null;
 
         for (DirectoryIFD dir : tif)
@@ -342,10 +344,11 @@ public final class MetadataInspector
 
             if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
             {
-                makerNote = CameraMakerNote.create(dir);
+                makerNote = CameraMakerNote.createDecoder(dir);
             }
 
-            String groupName = (type == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && makerNote != null ? makerNote.getGroupName() : type.getDescription());
+            boolean hasMakerNote = (type == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && makerNote != null);
+            String groupName = (hasMakerNote ? makerNote.getGroupName() : type.getDescription());
 
             for (EntryIFD entry : dir)
             {
@@ -353,7 +356,17 @@ public final class MetadataInspector
 
                 if (tag != null && !(type == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY && tag == TagIFD_Exif.EXIF_MAKER_NOTE))
                 {
-                    for (Map.Entry<String, String> item : tag.expand(entry).entrySet())
+                    if (hasMakerNote && tag instanceof TagIFD_Canon)
+                    {
+                        expanded = ((TagIFD_Canon) tag).expand(entry, tif.getByteOrder(), makerNote.getCameraModel());
+                    }
+
+                    else
+                    {
+                        expanded = tag.expand(entry);
+                    }
+
+                    for (Map.Entry<String, String> item : expanded.entrySet())
                     {
                         String value = item.getValue();
 
