@@ -15,7 +15,6 @@ import common.binary.RandomAccessReader;
 import logger.LogFactory;
 import tif.DirectoryIFD.EntryIFD;
 import tif.tagspecs.TagIFD_Baseline;
-import tif.tagspecs.TagIFD_DNG;
 import tif.tagspecs.TagIFD_Pointer;
 import tif.tagspecs.Taggable;
 
@@ -47,7 +46,6 @@ public class IFDHandler implements ImageHandler
     private final List<DirectoryIFD> directoryList;
     private final BinaryInput reader;
     private boolean isTiffBig;
-    private boolean isDngFormat;
 
     /**
      * Constructs a handler internally using an existing byte stream reader.
@@ -177,9 +175,7 @@ public class IFDHandler implements ImageHandler
             LOGGER.error("Low-level I/O error or premature EOF encountered while parsing IFD structural bytes", exc);
         }
 
-        isDngFormat = false;
         directoryList.clear();
-
         return false;
     }
 
@@ -230,16 +226,6 @@ public class IFDHandler implements ImageHandler
     public boolean isBigTiffVersion()
     {
         return isTiffBig;
-    }
-
-    /**
-     * Indicates whether the parsed file structure is an Adobe Digital Negative (DNG).
-     *
-     * @return {@code true} if a DNGVersion tag was found inside the primary IFD0 block
-     */
-    public boolean isDngVersion()
-    {
-        return isDngFormat;
     }
 
     /**
@@ -330,7 +316,7 @@ public class IFDHandler implements ImageHandler
         }
 
         DirectoryIFD ifd = new DirectoryIFD(dirType);
-        
+
         reader.seek(startOffset);
 
         /* Get 2-byte entry count */
@@ -346,11 +332,6 @@ public class IFDHandler implements ImageHandler
             byte[] valueBytes = reader.readBytes(4);
             long valueOrOffset = ByteValueConverter.toUnsignedInteger(valueBytes, getTifByteOrder());
             long totalBytes = count * fieldType.getFieldSize();
-
-            if (tagEnum == TagIFD_DNG.IFD_DNG_VERSION)
-            {
-                isDngFormat = true;
-            }
 
             if (totalBytes == 0L || fieldType == TifFieldType.TYPE_ERROR)
             {

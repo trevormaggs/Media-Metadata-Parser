@@ -1,10 +1,15 @@
 package tif.tagspecs;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import common.ByteValueConverter;
 import tif.DirectoryIFD.EntryIFD;
 import tif.DirectoryIdentifier;
@@ -13,6 +18,8 @@ import tif.TagValueTranslator;
 import tif.makernote.Canon.CanonAfInfo;
 import tif.makernote.Canon.CanonAfInfo2;
 import tif.makernote.Canon.CanonCameraSettings;
+import tif.makernote.Canon.CanonColorData;
+import tif.makernote.Canon.CanonCustomFunctions20D;
 import tif.makernote.Canon.CanonFileInfo;
 import tif.makernote.Canon.CanonShotInfo;
 
@@ -39,7 +46,7 @@ public enum TagIFD_Canon implements Taggable
     FOCAL_LENGTH(0x0002, "Focal Length", TagHint.HINT_DEFAULT),
     SHOT_INFO(0x0004, "Shot Info", TagHint.HINT_DEFAULT),
     IMAGE_TYPE(0x0006, "Image Type", TagHint.HINT_STRING),
-    FIRMWARE_VERSION(0x0007, "Firmware Version", TagHint.HINT_STRING),
+    FIRMWARE_VERSION(0x0007, "Canon Firmware Version", TagHint.HINT_STRING),
     IMAGE_NUMBER(0x0008, "Image Number", TagHint.HINT_INTEGER),
     OWNER_NAME(0x0009, "Owner Name", TagHint.HINT_STRING),
     SERIAL_NUMBER(0x000C, "Serial Number", TagHint.HINT_INTEGER),
@@ -52,6 +59,7 @@ public enum TagIFD_Canon implements Taggable
     LENS_MODEL(0x0095, "Lens Model", TagHint.HINT_STRING),
     COLOR_DATA(0x4001, "Color Data", TagHint.HINT_BYTE_STREAM);
 
+    private static final Properties MODEL_ID_PROPS;
     private static final Map<Integer, TagIFD_Canon> TAG_MAP = new HashMap<>();
 
     static
@@ -60,6 +68,8 @@ public enum TagIFD_Canon implements Taggable
         {
             TAG_MAP.put(tag.numID, tag);
         }
+
+        MODEL_ID_PROPS = loadModelIdProps("/tif/makernote/Canon/canon_model_ids.properties");
     }
 
     private final int numID;
@@ -146,7 +156,17 @@ public enum TagIFD_Canon implements Taggable
                     return translateSerialNumber(val);
 
                 case MODEL_ID:
-                    return translateModelId(val);
+                    return translateModelID(val);
+
+                case IMAGE_NUMBER:
+                    long[] values = TagValueTranslator.toLongArray(val);
+
+                    if (values != null && values.length > 0)
+                    {
+                        return Long.toUnsignedString(values[0] & 0xFFFFFFFFL);
+                    }
+
+                    return String.valueOf(val);
 
                 default:
                     return Taggable.super.translate(val);
@@ -157,11 +177,12 @@ public enum TagIFD_Canon implements Taggable
     }
 
     /**
-     * Expands multi-element Canon MakerNote entries using {@code LITTLE_ENDIAN} by default.
-     *
+     * Expands a single dataset into multiple Canon MakerNote entries of individual key-value pairs
+     * using {@code LITTLE_ENDIAN} by default.
+     * 
      * @param entry
      *        the IFD entry to expand
-     * @return a map of decoded sub-fields, or the default expansion when no sub-fields apply
+     * @return a map of decoded sub-fields
      */
     @Override
     public Map<String, String> expand(EntryIFD entry)
@@ -169,21 +190,20 @@ public enum TagIFD_Canon implements Taggable
         return expand(entry, ByteOrder.LITTLE_ENDIAN, null);
     }
 
-    public Map<String, String> expand(EntryIFD entry, ByteOrder order)
-    {
-        return expand(entry, order, null);
-    }
-
     /**
-     * Expands multi-element Canon MakerNote entries into individual key-value pairs using the
-     * specified byte order.
+     * Expands a single dataset into multiple entries of individual key-value pairs.
      *
      * @param entry
      *        the IFD entry to expand
      * @param order
-     *        the byte order of the enclosing MakerNote/TIFF structure. Defaults to
-     *        {@code LITTLE_ENDIAN} when {@code null} is received
-     * @return a map of decoded sub-fields, or the default expansion when no sub-fields apply
+     *        the byte order of the enclosing MakerNote/TIFF structure, defaults to
+     *        {@code LITTLE_ENDIAN} when the input is {@code null}
+     * @param cameraModel
+     *        an optional camera model string decoded from the {@code IFD0} directory to support
+     *        certain sub-fields such as legacy {@code ShotInfo} exposure scaling, or {@code null}
+     *        if
+     *        unavailable
+     * @return a map of decoded sub-fields
      */
     public Map<String, String> expand(EntryIFD entry, ByteOrder order, String cameraModel)
     {
@@ -246,54 +266,90 @@ public enum TagIFD_Canon implements Taggable
                     map = fileInfo.toMap();
                 }
             }
+
+            else if (this == COLOR_DATA)
+            {
+                CanonColorData colourData = CanonColorData.parse(entry.getByteArray(), actualOrder);
+
+                if (colourData != null)
+                {
+                    map = colourData.toMap();
+                }
+            }
+
+            else if (this == CUSTOM_FUNCTIONS)
+            {
+                byte[] bytes = entry.getByteArray();
+                boolean canon20D  = (cameraModel != null && cameraModel.toLowerCase(java.util.Locale.ROOT).contains("20d"));
+                
+                if (bytes != null && bytes.length == 38 && canon20D)
+                {
+                    Map<String, String> customFunctions = CanonCustomFunctions20D.parse(bytes, actualOrder);
+
+                    if (customFunctions != null && !customFunctions.isEmpty())
+                    {
+                        map = new LinkedHashMap<>(customFunctions);
+                    }
+                }
+            }
         }
 
         return (map == null || map.isEmpty() ? Taggable.super.expand(entry) : map);
     }
 
     /**
-     * Formats a non-zero numeric camera serial number as an 8-character uppercase hexadecimal
-     * string.
+     * Formats a non-zero numeric camera serial number as an unsigned 32-bit decimal string, falling
+     * back when the value is unset ({@code 0} or {@code 0xFFFFFFFF}).
      *
      * @param val
      *        the raw serial number value
-     * @return formatted 8-digit hex string or fallback string representation
+     * @return unsigned decimal serial number string, or fallback string representation
      */
     private static String translateSerialNumber(Object val)
     {
         long[] values = TagValueTranslator.toLongArray(val);
 
-        if (values != null && values.length > 0 && values[0] > 0L)
+        if (values != null && values.length > 0)
         {
-            return String.format(Locale.ROOT, "%08X", values[0]);
+            long unsigned = values[0] & 0xFFFFFFFFL;
+
+            if (unsigned > 0L && unsigned != 0xFFFFFFFFL)
+            {
+                return Long.toUnsignedString(unsigned);
+            }
         }
 
         return (val == null ? "" : String.valueOf(val));
     }
 
     /**
-     * Translates a numeric Canon model identifier into its camera model name.
+     * Translates a numeric Canon model identifier into its camera model name, stripping any
+     * trailing {@code #} comment from the configured property value.
      *
      * @param val
      *        raw model ID value
-     * @return camera model name or hex fallback
+     * @return camera model name, or {@code Unknown (0x...)} if unmapped or blank after cleanup
      */
-    private static String translateModelId(Object val)
+    private static String translateModelID(Object val)
     {
         long[] values = TagValueTranslator.toLongArray(val);
 
         if (values != null && values.length > 0)
         {
             long id = values[0] & 0xFFFFFFFFL;
+            String keyLower = String.format(Locale.ROOT, "0x%x", id);
+            String keyUpper = String.format(Locale.ROOT, "0x%08X", id);
+            String name = MODEL_ID_PROPS.getProperty(keyLower, MODEL_ID_PROPS.getProperty(keyUpper));
 
-            if (id == 0x80000175L)
+            if (name != null)
             {
-                return "EOS 20D";
-            }
+                int commentIdx = name.indexOf('#');
+                String cleaned = (commentIdx >= 0 ? name.substring(0, commentIdx) : name).trim();
 
-            if (id == 0x80000285L)
-            {
-                return "EOS 5D Mark III";
+                if (!cleaned.isEmpty())
+                {
+                    return cleaned;
+                }
             }
 
             return String.format(Locale.ROOT, "Unknown (0x%08X)", id);
@@ -337,5 +393,35 @@ public enum TagIFD_Canon implements Taggable
         }
 
         return map;
+    }
+
+    /**
+     * Loads the Canon model ID lookup table from a UTF-8 classpath properties resource file.
+     *
+     * @param resourcePath
+     *        absolute classpath resource path passed to {@link Class#getResourceAsStream(String)}
+     * @return loaded {@link Properties} instance, or an empty instance if missing or unreadable
+     */
+    private static Properties loadModelIdProps(String resourcePath)
+    {
+        Properties props = new Properties();
+
+        try (InputStream res = TagIFD_Canon.class.getResourceAsStream(resourcePath))
+        {
+            if (res != null)
+            {
+                try (InputStreamReader reader = new InputStreamReader(res, StandardCharsets.UTF_8))
+                {
+                    props.load(reader);
+                }
+            }
+        }
+
+        catch (IOException exc)
+        {
+            // Just pass through translateModelID takes care of falling back
+        }
+
+        return props;
     }
 }

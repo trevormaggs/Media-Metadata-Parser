@@ -348,7 +348,6 @@ public final class MetadataInspector
             }
 
             boolean hasMakerNote = (type == DirectoryIdentifier.EXIF_DIRECTORY_MAKER_NOTES && makerNote != null);
-            String groupName = (hasMakerNote ? makerNote.getGroupName() : type.getDescription());
 
             for (EntryIFD entry : dir)
             {
@@ -372,6 +371,7 @@ public final class MetadataInspector
 
                         if (value != null && !value.isEmpty())
                         {
+                            String groupName = (hasMakerNote ? makerNote.getGroupName() : type.getDescription());
                             emitMetadataEvent(new MetadataInspectionEvent(record, groupName, item.getKey(), value.trim()));
                         }
                     }

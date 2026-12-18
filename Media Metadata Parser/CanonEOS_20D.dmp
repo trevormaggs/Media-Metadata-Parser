@@ -1,0 +1,784 @@
+  ExifToolVersion = 13.29
+  FileName = CanonEOS_20D.cr2
+  Directory = .
+  FileSize = 7489116
+  ZoneIdentifier = Exists
+  FileModifyDate = 1797484155.00616
+  FileAccessDate = 1797579787.09746
+  FileCreateDate = 1797484190.54654
+  FilePermissions = 33206
+  FileType = CR2
+  FileTypeExtension = CR2
+  MIMEType = image/x-canon-cr2
+  ExifByteOrder = II
+  + [IFD0 directory with 14 entries]
+  | 0)  ImageWidth = 1536
+  |     - Tag 0x0100 (2 bytes, int16u[1]):
+  |         001a: 00 06                                           [..]
+  | 1)  ImageHeight = 1024
+  |     - Tag 0x0101 (2 bytes, int16u[1]):
+  |         0026: 00 04                                           [..]
+  | 2)  BitsPerSample = 8 8 8
+  |     - Tag 0x0102 (6 bytes, int16u[3]):
+  |         00be: 08 00 08 00 08 00                               [......]
+  | 3)  Compression = 6
+  |     - Tag 0x0103 (2 bytes, int16u[1]):
+  |         003e: 06 00                                           [..]
+  | 4)  Make = Canon
+  |     - Tag 0x010f (6 bytes, string[6]):
+  |         00c4: 43 61 6e 6f 6e 00                               [Canon.]
+  | 5)  Model = Canon EOS 20D
+  |     - Tag 0x0110 (14 bytes, string[14]):
+  |         00ca: 43 61 6e 6f 6e 20 45 4f 53 20 32 30 44 00       [Canon EOS 20D.]
+  | 6)  PreviewImageStart = 9728
+  |     - Tag 0x0111 (4 bytes, int32u[1]):
+  |         0062: 00 26 00 00                                     [.&..]
+  | 7)  Orientation = 1
+  |     - Tag 0x0112 (2 bytes, int16u[1]):
+  |         006e: 01 00                                           [..]
+  | 8)  PreviewImageLength = 251390
+  |     - Tag 0x0117 (4 bytes, int32u[1]):
+  |         007a: fe d5 03 00                                     [....]
+  | 9)  XResolution = 72 (72/1)
+  |     - Tag 0x011a (8 bytes, rational64u[1]):
+  |         00ea: 48 00 00 00 01 00 00 00                         [H.......]
+  | 10) YResolution = 72 (72/1)
+  |     - Tag 0x011b (8 bytes, rational64u[1]):
+  |         00f2: 48 00 00 00 01 00 00 00                         [H.......]
+  | 11) ResolutionUnit = 2
+  |     - Tag 0x0128 (2 bytes, int16u[1]):
+  |         009e: 02 00                                           [..]
+  | 12) ModifyDate = 2017:01:31 02:14:26
+  |     - Tag 0x0132 (20 bytes, string[20]):
+  |         00fa: 32 30 31 37 3a 30 31 3a 33 31 20 30 32 3a 31 34 [2017:01:31 02:14]
+  |         010a: 3a 32 36 00                                     [:26.]
+  | 13) ExifOffset (SubDirectory) -->
+  |     - Tag 0x8769 (4 bytes, int32u[1]):
+  |         00b6: 0e 01 00 00                                     [....]
+  | + [ExifIFD directory with 28 entries]
+  | | 0)  ExposureTime = 0.008 (1/125)
+  | |     - Tag 0x829a (8 bytes, rational64u[1]):
+  | |         0264: 01 00 00 00 7d 00 00 00                         [....}...]
+  | | 1)  FNumber = 2.8 (28/10)
+  | |     - Tag 0x829d (8 bytes, rational64u[1]):
+  | |         026c: 1c 00 00 00 0a 00 00 00                         [........]
+  | | 2)  ExposureProgram = 3
+  | |     - Tag 0x8822 (2 bytes, int16u[1]):
+  | |         0130: 03 00                                           [..]
+  | | 3)  ISO = 800
+  | |     - Tag 0x8827 (2 bytes, int16u[1]):
+  | |         013c: 20 03                                           [ .]
+  | | 4)  ExifVersion = 0221
+  | |     - Tag 0x9000 (4 bytes, undef[4]):
+  | |         0148: 30 32 32 31                                     [0221]
+  | | 5)  DateTimeOriginal = 2017:01:31 02:14:26
+  | |     - Tag 0x9003 (20 bytes, string[20]):
+  | |         0274: 32 30 31 37 3a 30 31 3a 33 31 20 30 32 3a 31 34 [2017:01:31 02:14]
+  | |         0284: 3a 32 36 00                                     [:26.]
+  | | 6)  CreateDate = 2017:01:31 02:14:26
+  | |     - Tag 0x9004 (20 bytes, string[20]):
+  | |         0288: 32 30 31 37 3a 30 31 3a 33 31 20 30 32 3a 31 34 [2017:01:31 02:14]
+  | |         0298: 3a 32 36 00                                     [:26.]
+  | | 7)  ComponentsConfiguration = 0 0 0 0
+  | |     - Tag 0x9101 (4 bytes, undef[4] read as int8u[4]):
+  | |         016c: 00 00 00 00                                     [....]
+  | | 8)  ShutterSpeedValue = 6.965789795 (456510/65536)
+  | |     - Tag 0x9201 (8 bytes, rational64s[1]):
+  | |         029c: 3e f7 06 00 00 00 01 00                         [>.......]
+  | | 9)  ApertureValue = 2.970855713 (194698/65536)
+  | |     - Tag 0x9202 (8 bytes, rational64u[1]):
+  | |         02a4: 8a f8 02 00 00 00 01 00                         [........]
+  | | 10) ExposureCompensation = 0 (0/2)
+  | |     - Tag 0x9204 (8 bytes, rational64s[1]):
+  | |         02ac: 00 00 00 00 02 00 00 00                         [........]
+  | | 11) MeteringMode = 5
+  | |     - Tag 0x9207 (2 bytes, int16u[1]):
+  | |         019c: 05 00                                           [..]
+  | | 12) Flash = 16
+  | |     - Tag 0x9209 (2 bytes, int16u[1]):
+  | |         01a8: 10 00                                           [..]
+  | | 13) FocalLength = 75 (75/1)
+  | |     - Tag 0x920a (8 bytes, rational64u[1]):
+  | |         02b4: 4b 00 00 00 01 00 00 00                         [K.......]
+  | | 14) MakerNoteCanon (SubDirectory) -->
+  | |     - Tag 0x927c (8368 bytes, undef[8368]):
+  | |         02bc: 18 00 01 00 03 00 2e 00 00 00 e4 03 00 00 02 00 [................]
+  | |         02cc: 03 00 04 00 00 00 40 04 00 00 03 00 03 00 04 00 [......@.........]
+  | |         02dc: 00 00 48 04 00 00 04 00 03 00 22 00 00 00 50 04 [..H......."...P.]
+  | |         02ec: 00 00 06 00 02 00 20 00 00 00 94 04 00 00 07 00 [...... .........]
+  | |         02fc: 02 00 20 00 00 00 b4 04 00 00 09 00 02 00 20 00 [.. ........... .]
+  | |         [snip 8288 bytes]
+  | | + [MakerNotes directory with 24 entries]
+  | | | 0)  CanonCameraSettings (SubDirectory) -->
+  | | |     - Tag 0x0001 (92 bytes, int16u[46] read as undef[92]):
+  | | |         03e4: 5c 00 02 00 00 00 04 00 00 00 01 00 00 00 01 00 [\...............]
+  | | |         03f4: 00 00 06 00 ff ff 01 00 00 00 01 00 01 00 01 00 [................]
+  | | |         0404: ff 7f 03 00 02 00 00 00 03 00 ff ff ff ff 4b 00 [..............K.]
+  | | |         0414: 1c 00 01 00 5f 00 40 01 00 00 00 00 00 00 00 00 [...._.@.........]
+  | | |         0424: 01 00 ff ff ff ff 00 00 00 00 00 00 00 00 ff ff [................]
+  | | |         0434: 00 00 ff 7f 00 00 ff 7f ff ff ff ff             [............]
+  | | | + [BinaryData directory, 92 bytes]
+  | | | | MacroMode = 2
+  | | | | - Tag 0x0001 (2 bytes, int16s[1]):
+  | | | |     03e6: 02 00                                           [..]
+  | | | | SelfTimer = 0
+  | | | | - Tag 0x0002 (2 bytes, int16s[1]):
+  | | | |     03e8: 00 00                                           [..]
+  | | | | Quality = 4
+  | | | | - Tag 0x0003 (2 bytes, int16s[1]):
+  | | | |     03ea: 04 00                                           [..]
+  | | | | CanonFlashMode = 0
+  | | | | - Tag 0x0004 (2 bytes, int16s[1]):
+  | | | |     03ec: 00 00                                           [..]
+  | | | | ContinuousDrive = 1
+  | | | | - Tag 0x0005 (2 bytes, int16s[1]):
+  | | | |     03ee: 01 00                                           [..]
+  | | | | FocusMode = 1
+  | | | | - Tag 0x0007 (2 bytes, int16s[1]):
+  | | | |     03f2: 01 00                                           [..]
+  | | | | RecordMode = 6
+  | | | | - Tag 0x0009 (2 bytes, int16s[1]):
+  | | | |     03f6: 06 00                                           [..]
+  | | | | CanonImageSize = -1
+  | | | | - Tag 0x000a (2 bytes, int16s[1]):
+  | | | |     03f8: ff ff                                           [..]
+  | | | | EasyMode = 1
+  | | | | - Tag 0x000b (2 bytes, int16s[1]):
+  | | | |     03fa: 01 00                                           [..]
+  | | | | DigitalZoom = 0
+  | | | | - Tag 0x000c (2 bytes, int16s[1]):
+  | | | |     03fc: 00 00                                           [..]
+  | | | | Contrast = 1
+  | | | | - Tag 0x000d (2 bytes, int16s[1]):
+  | | | |     03fe: 01 00                                           [..]
+  | | | | Saturation = 1
+  | | | | - Tag 0x000e (2 bytes, int16s[1]):
+  | | | |     0400: 01 00                                           [..]
+  | | | | Sharpness = 1
+  | | | | - Tag 0x000f (2 bytes, int16s[1]):
+  | | | |     0402: 01 00                                           [..]
+  | | | | CameraISO = 32767
+  | | | | - Tag 0x0010 (2 bytes, int16s[1]):
+  | | | |     0404: ff 7f                                           [..]
+  | | | | MeteringMode = 3
+  | | | | - Tag 0x0011 (2 bytes, int16s[1]):
+  | | | |     0406: 03 00                                           [..]
+  | | | | FocusRange = 2
+  | | | | - Tag 0x0012 (2 bytes, int16s[1]):
+  | | | |     0408: 02 00                                           [..]
+  | | | | AFPoint = 0
+  | | | | - Tag 0x0013 (2 bytes, int16s[1]):
+  | | | |     040a: 00 00                                           [..]
+  | | | | CanonExposureMode = 3
+  | | | | - Tag 0x0014 (2 bytes, int16s[1]):
+  | | | |     040c: 03 00                                           [..]
+  | | | | LensType = 65535
+  | | | | - Tag 0x0016 (2 bytes, int16u[1]):
+  | | | |     0410: ff ff                                           [..]
+  | | | | MaxFocalLength = 75
+  | | | | - Tag 0x0017 (2 bytes, int16u[1]):
+  | | | |     0412: 4b 00                                           [K.]
+  | | | | MinFocalLength = 28
+  | | | | - Tag 0x0018 (2 bytes, int16u[1]):
+  | | | |     0414: 1c 00                                           [..]
+  | | | | FocalUnits = 1
+  | | | | - Tag 0x0019 (2 bytes, int16s[1]):
+  | | | |     0416: 01 00                                           [..]
+  | | | | MaxAperture = 95
+  | | | | - Tag 0x001a (2 bytes, int16s[1]):
+  | | | |     0418: 5f 00                                           [_.]
+  | | | | MinAperture = 320
+  | | | | - Tag 0x001b (2 bytes, int16s[1]):
+  | | | |     041a: 40 01                                           [@.]
+  | | | | FlashActivity = 0
+  | | | | - Tag 0x001c (2 bytes, int16s[1]):
+  | | | |     041c: 00 00                                           [..]
+  | | | | FlashBits = 0
+  | | | | - Tag 0x001d (2 bytes, int16s[1]):
+  | | | |     041e: 00 00                                           [..]
+  | | | | FocusContinuous = 1
+  | | | | - Tag 0x0020 (2 bytes, int16s[1]):
+  | | | |     0424: 01 00                                           [..]
+  | | | | AESetting = -1
+  | | | | - Tag 0x0021 (2 bytes, int16s[1]):
+  | | | |     0426: ff ff                                           [..]
+  | | | | ImageStabilization = -1
+  | | | | - Tag 0x0022 (2 bytes, int16s[1]):
+  | | | |     0428: ff ff                                           [..]
+  | | | | DisplayAperture = 0
+  | | | | - Tag 0x0023 (2 bytes, int16s[1]):
+  | | | |     042a: 00 00                                           [..]
+  | | | | ZoomSourceWidth = 0
+  | | | | - Tag 0x0024 (2 bytes, int16s[1]):
+  | | | |     042c: 00 00                                           [..]
+  | | | | ZoomTargetWidth = 0
+  | | | | - Tag 0x0025 (2 bytes, int16s[1]):
+  | | | |     042e: 00 00                                           [..]
+  | | | | SpotMeteringMode = -1
+  | | | | - Tag 0x0027 (2 bytes, int16s[1]):
+  | | | |     0432: ff ff                                           [..]
+  | | | | PhotoEffect = 0
+  | | | | - Tag 0x0028 (2 bytes, int16s[1]):
+  | | | |     0434: 00 00                                           [..]
+  | | | | ManualFlashOutput = 32767
+  | | | | - Tag 0x0029 (2 bytes, int16s[1]):
+  | | | |     0436: ff 7f                                           [..]
+  | | | | ColorTone = 0
+  | | | | - Tag 0x002a (2 bytes, int16s[1]):
+  | | | |     0438: 00 00                                           [..]
+  | | | 1)  CanonFocalLength (SubDirectory) -->
+  | | |     - Tag 0x0002 (8 bytes, int16u[4] read as undef[8]):
+  | | |         0440: 02 00 4b 00 8b 03 5d 02                         [..K...].]
+  | | | + [BinaryData directory, 8 bytes]
+  | | | | FocalType = 2
+  | | | | - Tag 0x0000 (2 bytes, int16u[1]):
+  | | | |     0440: 02 00                                           [..]
+  | | | | FocalLength = 75
+  | | | | - Tag 0x0001 (2 bytes, int16u[1]):
+  | | | |     0442: 4b 00                                           [K.]
+  | | | | FocalPlaneXSize = 907
+  | | | | - Tag 0x0002 (2 bytes, int16u[1]):
+  | | | |     0444: 8b 03                                           [..]
+  | | | | FocalPlaneYSize = 605
+  | | | | - Tag 0x0003 (2 bytes, int16u[1]):
+  | | | |     0446: 5d 02                                           [].]
+  | | | 2)  CanonFlashInfo = 100 0 0 0
+  | | |     - Tag 0x0003 (8 bytes, int16u[4]):
+  | | |         0448: 64 00 00 00 00 00 00 00                         [d.......]
+  | | | 3)  CanonShotInfo (SubDirectory) -->
+  | | |     - Tag 0x0004 (68 bytes, int16u[34] read as undef[68]):
+  | | |         0450: 44 00 00 00 00 01 40 00 5f 00 df 00 00 00 00 00 [D.....@._.......]
+  | | |         0460: 03 00 00 00 08 00 08 00 00 00 00 00 00 00 00 00 [................]
+  | | |         0470: 00 00 00 00 01 00 00 00 00 00 60 00 80 01 68 00 [..........`...h.]
+  | | |         0480: 00 00 00 00 fc 00 00 00 ff ff 00 00 00 00 00 00 [................]
+  | | |         0490: 00 00 00 00                                     [....]
+  | | | + [BinaryData directory, 68 bytes]
+  | | | | AutoISO = 0
+  | | | | - Tag 0x0001 (2 bytes, int16s[1]):
+  | | | |     0452: 00 00                                           [..]
+  | | | | BaseISO = 256
+  | | | | - Tag 0x0002 (2 bytes, int16s[1]):
+  | | | |     0454: 00 01                                           [..]
+  | | | | MeasuredEV = 64
+  | | | | - Tag 0x0003 (2 bytes, int16s[1]):
+  | | | |     0456: 40 00                                           [@.]
+  | | | | TargetAperture = 95
+  | | | | - Tag 0x0004 (2 bytes, int16s[1]):
+  | | | |     0458: 5f 00                                           [_.]
+  | | | | TargetExposureTime = 223
+  | | | | - Tag 0x0005 (2 bytes, int16s[1]):
+  | | | |     045a: df 00                                           [..]
+  | | | | ExposureCompensation = 0
+  | | | | - Tag 0x0006 (2 bytes, int16s[1]):
+  | | | |     045c: 00 00                                           [..]
+  | | | | WhiteBalance = 0
+  | | | | - Tag 0x0007 (2 bytes, int16s[1]):
+  | | | |     045e: 00 00                                           [..]
+  | | | | SlowShutter = 3
+  | | | | - Tag 0x0008 (2 bytes, int16s[1]):
+  | | | |     0460: 03 00                                           [..]
+  | | | | SequenceNumber = 0
+  | | | | - Tag 0x0009 (2 bytes, int16s[1]):
+  | | | |     0462: 00 00                                           [..]
+  | | | | OpticalZoomCode = 8
+  | | | | - Tag 0x000a (2 bytes, int16s[1]):
+  | | | |     0464: 08 00                                           [..]
+  | | | | CameraTemperature = 0
+  | | | | - Tag 0x000c (2 bytes, int16s[1]):
+  | | | |     0468: 00 00                                           [..]
+  | | | | FlashGuideNumber = 0
+  | | | | - Tag 0x000d (2 bytes, int16s[1]):
+  | | | |     046a: 00 00                                           [..]
+  | | | | AFPointsInFocus = 0
+  | | | | - Tag 0x000e (2 bytes, int16s[1]):
+  | | | |     046c: 00 00                                           [..]
+  | | | | FlashExposureComp = 0
+  | | | | - Tag 0x000f (2 bytes, int16s[1]):
+  | | | |     046e: 00 00                                           [..]
+  | | | | AutoExposureBracketing = 0
+  | | | | - Tag 0x0010 (2 bytes, int16s[1]):
+  | | | |     0470: 00 00                                           [..]
+  | | | | AEBBracketValue = 0
+  | | | | - Tag 0x0011 (2 bytes, int16s[1]):
+  | | | |     0472: 00 00                                           [..]
+  | | | | ControlMode = 1
+  | | | | - Tag 0x0012 (2 bytes, int16s[1]):
+  | | | |     0474: 01 00                                           [..]
+  | | | | FocusDistanceUpper = 0
+  | | | | - Tag 0x0013 (2 bytes, int16u[1]):
+  | | | |     0476: 00 00                                           [..]
+  | | | | FNumber = 96
+  | | | | - Tag 0x0015 (2 bytes, int16s[1]):
+  | | | |     047a: 60 00                                           [`.]
+  | | | | ExposureTime = 384
+  | | | | - Tag 0x0016 (2 bytes, int16s[1]):
+  | | | |     047c: 80 01                                           [..]
+  | | | | MeasuredEV2 = 104
+  | | | | - Tag 0x0017 (2 bytes, int16s[1]):
+  | | | |     047e: 68 00                                           [h.]
+  | | | | BulbDuration = 0
+  | | | | - Tag 0x0018 (2 bytes, int16s[1]):
+  | | | |     0480: 00 00                                           [..]
+  | | | | CameraType = 252
+  | | | | - Tag 0x001a (2 bytes, int16s[1]):
+  | | | |     0484: fc 00                                           [..]
+  | | | | AutoRotate = 0
+  | | | | - Tag 0x001b (2 bytes, int16s[1]):
+  | | | |     0486: 00 00                                           [..]
+  | | | | NDFilter = -1
+  | | | | - Tag 0x001c (2 bytes, int16s[1]):
+  | | | |     0488: ff ff                                           [..]
+  | | | | SelfTimer2 = 0
+  | | | | - Tag 0x001d (2 bytes, int16s[1]):
+  | | | |     048a: 00 00                                           [..]
+  | | | | FlashOutput = 0
+  | | | | - Tag 0x0021 (2 bytes, int16s[1]):
+  | | | |     0492: 00 00                                           [..]
+  | | | 4)  CanonImageType = Canon EOS 20D
+  | | |     - Tag 0x0006 (32 bytes, string[32]):
+  | | |         0494: 43 61 6e 6f 6e 20 45 4f 53 20 32 30 44 00 00 00 [Canon EOS 20D...]
+  | | |         04a4: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | | 5)  CanonFirmwareVersion = Firmware 2.0.3
+  | | |     - Tag 0x0007 (32 bytes, string[32]):
+  | | |         04b4: 46 69 72 6d 77 61 72 65 20 32 2e 30 2e 33 00 00 [Firmware 2.0.3..]
+  | | |         04c4: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | | 6)  OwnerName = Daniel Freiermuth
+  | | |     - Tag 0x0009 (32 bytes, string[32]):
+  | | |         04d4: 44 61 6e 69 65 6c 20 46 72 65 69 65 72 6d 75 74 [Daniel Freiermut]
+  | | |         04e4: 68 00 00 00 01 00 00 00 28 00 00 00 01 00 00 00 [h.......(.......]
+  | | | 7)  SerialNumber = 1330703755
+  | | |     - Tag 0x000c (4 bytes, int32u[1]):
+  | | |         031a: 8b ed 50 4f                                     [..PO]
+  | | | 8)  CanonCameraInfoUnknown (SubDirectory) -->
+  | | |     - Tag 0x000d (1024 bytes, undef[1024]):
+  | | |         04f4: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | |         0504: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | |         0514: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | |         0524: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | |         0534: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | |         [snip 944 bytes]
+  | | | + [BinaryData directory, 1024 bytes]
+  | | | 9)  CustomFunctions20D (SubDirectory) -->
+  | | |     - Tag 0x000f (38 bytes, int16u[19] read as undef[38]):
+  | | |         092c: 26 00 00 00 00 01 00 02 01 03 02 04 00 05 00 06 [&...............]
+  | | |         093c: 01 07 00 08 00 09 01 0a 00 0b 00 0c 00 0d 01 0e [................]
+  | | |         094c: 00 0f 00 10 01 11                               [......]
+  | | | + [CanonCustom directory with 18 entries]
+  | | | | 0)  SetFunctionWhenShooting = 0
+  | | | |     - Tag 0x0000 (1 bytes, int8u[1])
+  | | | | 1)  LongExposureNoiseReduction = 0
+  | | | |     - Tag 0x0001 (1 bytes, int8u[1])
+  | | | | 2)  FlashSyncSpeedAv = 0
+  | | | |     - Tag 0x0002 (1 bytes, int8u[1])
+  | | | | 3)  Shutter-AELock = 1
+  | | | |     - Tag 0x0003 (1 bytes, int8u[1])
+  | | | | 4)  AFAssistBeam = 2
+  | | | |     - Tag 0x0004 (1 bytes, int8u[1])
+  | | | | 5)  ExposureLevelIncrements = 0
+  | | | |     - Tag 0x0005 (1 bytes, int8u[1])
+  | | | | 6)  FlashFiring = 0
+  | | | |     - Tag 0x0006 (1 bytes, int8u[1])
+  | | | | 7)  ISOExpansion = 1
+  | | | |     - Tag 0x0007 (1 bytes, int8u[1])
+  | | | | 8)  AEBSequenceAutoCancel = 0
+  | | | |     - Tag 0x0008 (1 bytes, int8u[1])
+  | | | | 9)  SuperimposedDisplay = 0
+  | | | |     - Tag 0x0009 (1 bytes, int8u[1])
+  | | | | 10) MenuButtonDisplayPosition = 1
+  | | | |     - Tag 0x000a (1 bytes, int8u[1])
+  | | | | 11) MirrorLockup = 0
+  | | | |     - Tag 0x000b (1 bytes, int8u[1])
+  | | | | 12) AFPointSelectionMethod = 0
+  | | | |     - Tag 0x000c (1 bytes, int8u[1])
+  | | | | 13) ETTLII = 0
+  | | | |     - Tag 0x000d (1 bytes, int8u[1])
+  | | | | 14) ShutterCurtainSync = 1
+  | | | |     - Tag 0x000e (1 bytes, int8u[1])
+  | | | | 15) SafetyShiftInAvOrTv = 0
+  | | | |     - Tag 0x000f (1 bytes, int8u[1])
+  | | | | 16) LensAFStopButton = 0
+  | | | |     - Tag 0x0010 (1 bytes, int8u[1])
+  | | | | 17) AddOriginalDecisionData = 1
+  | | | |     - Tag 0x0011 (1 bytes, int8u[1])
+  | | | 10) CanonModelID = 2147484021
+  | | |     - Tag 0x0010 (4 bytes, int32u[1]):
+  | | |         033e: 75 01 00 80                                     [u...]
+  | | | 11) CanonAFInfo (SubDirectory) -->
+  | | |     - Tag 0x0012 (56 bytes, int16u[28] read as undef[56]):
+  | | |         08f4: 09 00 09 00 b0 0d 20 09 b0 0d 20 09 4e 00 4e 00 [...... ... .N.N.]
+  | | |         0904: 08 00 d5 fd 3b 02 5d fc 08 00 b3 03 d5 fd 3b 02 [....;.].......;.]
+  | | |         0914: 08 00 f8 01 0e 01 0e 01 04 00 04 00 04 00 fa fe [................]
+  | | |         0924: fa fe 10 fe 00 00 ff ff                         [........]
+  | | | + [SerialData directory, 56 bytes]
+  | | | | 0)  NumAFPoints = 9
+  | | | |     - Tag 0x0000 (2 bytes, int16u[1]):
+  | | | |         08f4: 09 00                                           [..]
+  | | | | 1)  ValidAFPoints = 9
+  | | | |     - Tag 0x0001 (2 bytes, int16u[1]):
+  | | | |         08f6: 09 00                                           [..]
+  | | | | 2)  CanonImageWidth = 3504
+  | | | |     - Tag 0x0002 (2 bytes, int16u[1]):
+  | | | |         08f8: b0 0d                                           [..]
+  | | | | 3)  CanonImageHeight = 2336
+  | | | |     - Tag 0x0003 (2 bytes, int16u[1]):
+  | | | |         08fa: 20 09                                           [ .]
+  | | | | 4)  AFImageWidth = 3504
+  | | | |     - Tag 0x0004 (2 bytes, int16u[1]):
+  | | | |         08fc: b0 0d                                           [..]
+  | | | | 5)  AFImageHeight = 2336
+  | | | |     - Tag 0x0005 (2 bytes, int16u[1]):
+  | | | |         08fe: 20 09                                           [ .]
+  | | | | 6)  AFAreaWidth = 78
+  | | | |     - Tag 0x0006 (2 bytes, int16u[1]):
+  | | | |         0900: 4e 00                                           [N.]
+  | | | | 7)  AFAreaHeight = 78
+  | | | |     - Tag 0x0007 (2 bytes, int16u[1]):
+  | | | |         0902: 4e 00                                           [N.]
+  | | | | 8)  AFAreaXPositions = 8 -555 571 -931 8 947 -555 571 8
+  | | | |     - Tag 0x0008 (18 bytes, int16s[9]):
+  | | | |         0904: 08 00 d5 fd 3b 02 5d fc 08 00 b3 03 d5 fd 3b 02 [....;.].......;.]
+  | | | |         0914: 08 00                                           [..]
+  | | | | 9)  AFAreaYPositions = 504 270 270 4 4 4 -262 -262 -496
+  | | | |     - Tag 0x0009 (18 bytes, int16s[9]):
+  | | | |         0916: f8 01 0e 01 0e 01 04 00 04 00 04 00 fa fe fa fe [................]
+  | | | |         0926: 10 fe                                           [..]
+  | | | | 10) AFPointsInFocus = 0
+  | | | |     - Tag 0x000a (2 bytes, int16s[1]):
+  | | | |         0928: 00 00                                           [..]
+  | | | 12) ThumbnailImageValidArea = 0 159 7 112
+  | | |     - Tag 0x0013 (8 bytes, int16u[4]):
+  | | |         0952: 00 00 9f 00 07 00 70 00                         [......p.]
+  | | | 13) SerialNumberFormat = 2684354560
+  | | |     - Tag 0x0015 (4 bytes, int32u[1]):
+  | | |         0362: 00 00 00 a0                                     [....]
+  | | | 14) Canon_0x0019 = 1
+  | | |     - Tag 0x0019 (2 bytes, int16u[1]):
+  | | |         036e: 01 00                                           [..]
+  | | | 15) OriginalDecisionDataOffset = 7488956
+  | | |     - Tag 0x0083 (4 bytes, int32u[1]):
+  | | |         037a: bc 45 72 00                                     [.Er.]
+  | | | 16) CanonFileInfo (SubDirectory) -->
+  | | |     - Tag 0x0093 (32 bytes, int16u[16] read as undef[32]):
+  | | |         095a: 20 00 8f 54 35 00 00 00 00 00 00 00 ff ff ff ff [ ..T5...........]
+  | | |         096a: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | | + [BinaryData directory, 32 bytes]
+  | | | | FileNumber = 3495055
+  | | | | - Tag 0x0001 (4 bytes, int32u[1]):
+  | | | |     095c: 8f 54 35 00                                     [.T5.]
+  | | | | BracketMode = 0
+  | | | | - Tag 0x0003 (2 bytes, int16s[1]):
+  | | | |     0960: 00 00                                           [..]
+  | | | | BracketValue = 0
+  | | | | - Tag 0x0004 (2 bytes, int16s[1]):
+  | | | |     0962: 00 00                                           [..]
+  | | | | BracketShotNumber = 0
+  | | | | - Tag 0x0005 (2 bytes, int16s[1]):
+  | | | |     0964: 00 00                                           [..]
+  | | | | RawJpgQuality = -1
+  | | | | - Tag 0x0006 (2 bytes, int16s[1]):
+  | | | |     0966: ff ff                                           [..]
+  | | | | RawJpgSize = -1
+  | | | | - Tag 0x0007 (2 bytes, int16s[1]):
+  | | | |     0968: ff ff                                           [..]
+  | | | | LongExposureNoiseReduction2 = 0
+  | | | | - Tag 0x0008 (2 bytes, int16s[1]):
+  | | | |     096a: 00 00                                           [..]
+  | | | | WBBracketMode = 0
+  | | | | - Tag 0x0009 (2 bytes, int16s[1]):
+  | | | |     096c: 00 00                                           [..]
+  | | | | WBBracketValueAB = 0
+  | | | | - Tag 0x000c (2 bytes, int16s[1]):
+  | | | |     0972: 00 00                                           [..]
+  | | | | WBBracketValueGM = 0
+  | | | | - Tag 0x000d (2 bytes, int16s[1]):
+  | | | |     0974: 00 00                                           [..]
+  | | | | FilterEffect = 0
+  | | | | - Tag 0x000e (2 bytes, int16s[1]):
+  | | | |     0976: 00 00                                           [..]
+  | | | | ToningEffect = 0
+  | | | | - Tag 0x000f (2 bytes, int16s[1]):
+  | | | |     0978: 00 00                                           [..]
+  | | | 17) ProcessingInfo (SubDirectory) -->
+  | | |     - Tag 0x00a0 (28 bytes, int16u[14] read as undef[28]):
+  | | |         097a: 1c 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | |         098a: 00 80 10 27 00 00 00 00 00 00 00 00             [...'........]
+  | | | + [BinaryData directory, 28 bytes]
+  | | | | ToneCurve = 0
+  | | | | - Tag 0x0001 (2 bytes, int16s[1]):
+  | | | |     097c: 00 00                                           [..]
+  | | | | SharpnessFrequency = 0
+  | | | | - Tag 0x0003 (2 bytes, int16s[1]):
+  | | | |     0980: 00 00                                           [..]
+  | | | | SensorRedLevel = 0
+  | | | | - Tag 0x0004 (2 bytes, int16s[1]):
+  | | | |     0982: 00 00                                           [..]
+  | | | | SensorBlueLevel = 0
+  | | | | - Tag 0x0005 (2 bytes, int16s[1]):
+  | | | |     0984: 00 00                                           [..]
+  | | | | WhiteBalanceRed = 0
+  | | | | - Tag 0x0006 (2 bytes, int16s[1]):
+  | | | |     0986: 00 00                                           [..]
+  | | | | WhiteBalanceBlue = 0
+  | | | | - Tag 0x0007 (2 bytes, int16s[1]):
+  | | | |     0988: 00 00                                           [..]
+  | | | | WhiteBalance = -32768
+  | | | | - Tag 0x0008 (2 bytes, int16s[1]):
+  | | | |     098a: 00 80                                           [..]
+  | | | | ColorTemperature = 10000
+  | | | | - Tag 0x0009 (2 bytes, int16s[1]):
+  | | | |     098c: 10 27                                           [.']
+  | | | | PictureStyle = 0
+  | | | | - Tag 0x000a (2 bytes, int16s[1]):
+  | | | |     098e: 00 00                                           [..]
+  | | | | DigitalGain = 0
+  | | | | - Tag 0x000b (2 bytes, int16s[1]):
+  | | | |     0990: 00 00                                           [..]
+  | | | | WBShiftAB = 0
+  | | | | - Tag 0x000c (2 bytes, int16s[1]):
+  | | | |     0992: 00 00                                           [..]
+  | | | | WBShiftGM = 0
+  | | | | - Tag 0x000d (2 bytes, int16s[1]):
+  | | | |     0994: 00 00                                           [..]
+  | | | 18) MeasuredColor (SubDirectory) -->
+  | | |     - Tag 0x00aa (10 bytes, int16u[5] read as undef[10]):
+  | | |         0996: 0a 00 32 02 00 04 00 04 f4 01                   [..2.......]
+  | | | + [BinaryData directory, 10 bytes]
+  | | | | MeasuredRGGB = 562 1024 1024 500
+  | | | | - Tag 0x0001 (8 bytes, int16u[4]):
+  | | | |     0998: 32 02 00 04 00 04 f4 01                         [2.......]
+  | | | 19) VRDOffset = 0
+  | | |     - Tag 0x00d0 (4 bytes, int32u[1]):
+  | | |         03aa: 00 00 00 00                                     [....]
+  | | | 20) SensorInfo (SubDirectory) -->
+  | | |     - Tag 0x00e0 (34 bytes, int16u[17] read as undef[34]):
+  | | |         09a0: 22 00 0c 0e 38 09 01 00 01 00 54 00 13 00 03 0e ["...8.....T.....]
+  | | |         09b0: 32 09 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [2...............]
+  | | |         09c0: 00 00                                           [..]
+  | | | + [BinaryData directory, 34 bytes]
+  | | | | SensorWidth = 3596
+  | | | | - Tag 0x0001 (2 bytes, int16s[1]):
+  | | | |     09a2: 0c 0e                                           [..]
+  | | | | SensorHeight = 2360
+  | | | | - Tag 0x0002 (2 bytes, int16s[1]):
+  | | | |     09a4: 38 09                                           [8.]
+  | | | | SensorLeftBorder = 84
+  | | | | - Tag 0x0005 (2 bytes, int16s[1]):
+  | | | |     09aa: 54 00                                           [T.]
+  | | | | SensorTopBorder = 19
+  | | | | - Tag 0x0006 (2 bytes, int16s[1]):
+  | | | |     09ac: 13 00                                           [..]
+  | | | | SensorRightBorder = 3587
+  | | | | - Tag 0x0007 (2 bytes, int16s[1]):
+  | | | |     09ae: 03 0e                                           [..]
+  | | | | SensorBottomBorder = 2354
+  | | | | - Tag 0x0008 (2 bytes, int16s[1]):
+  | | | |     09b0: 32 09                                           [2.]
+  | | | | BlackMaskLeftBorder = 0
+  | | | | - Tag 0x0009 (2 bytes, int16s[1]):
+  | | | |     09b2: 00 00                                           [..]
+  | | | | BlackMaskTopBorder = 0
+  | | | | - Tag 0x000a (2 bytes, int16s[1]):
+  | | | |     09b4: 00 00                                           [..]
+  | | | | BlackMaskRightBorder = 0
+  | | | | - Tag 0x000b (2 bytes, int16s[1]):
+  | | | |     09b6: 00 00                                           [..]
+  | | | | BlackMaskBottomBorder = 0
+  | | | | - Tag 0x000c (2 bytes, int16s[1]):
+  | | | |     09b8: 00 00                                           [..]
+  | | | 21) ColorData1 (SubDirectory) -->
+  | | |     - Tag 0x4001 (1164 bytes, int16u[582] read as undef[1164]):
+  | | |         09c2: 8c 04 5a 03 00 04 00 04 76 01 4c 02 00 04 00 04 [..Z.....v.L.....]
+  | | |         09d2: 1c 02 99 01 00 04 00 04 17 03 fe 00 2a 01 29 01 [............*.).]
+  | | |         09e2: 64 00 c9 00 55 01 55 01 a6 00 a7 00 97 01 96 01 [d...U.U.........]
+  | | |         09f2: 25 01 ee 06 78 04 78 04 b7 09 22 0b 25 06 ff 03 [%...x.x...".%...]
+  | | |         0a02: ff 03 9d 08 22 0b c8 07 ff 03 ff 03 0e 06 50 14 [....".........P.]
+  | | |         [snip 1084 bytes]
+  | | | + [BinaryData directory, 1164 bytes]
+  | | | | WB_RGGBLevelsAsShot = 1774 1144 1144 2487
+  | | | | - Tag 0x0019 (8 bytes, int16s[4]):
+  | | | |     09f4: ee 06 78 04 78 04 b7 09                         [..x.x...]
+  | | | | ColorTempAsShot = 2850
+  | | | | - Tag 0x001d (2 bytes, int16s[1]):
+  | | | |     09fc: 22 0b                                           [".]
+  | | | | WB_RGGBLevelsAuto = 1573 1023 1023 2205
+  | | | | - Tag 0x001e (8 bytes, int16s[4]):
+  | | | |     09fe: 25 06 ff 03 ff 03 9d 08                         [%.......]
+  | | | | ColorTempAuto = 2850
+  | | | | - Tag 0x0022 (2 bytes, int16s[1]):
+  | | | |     0a06: 22 0b                                           [".]
+  | | | | WB_RGGBLevelsDaylight = 1992 1023 1023 1550
+  | | | | - Tag 0x0023 (8 bytes, int16s[4]):
+  | | | |     0a08: c8 07 ff 03 ff 03 0e 06                         [........]
+  | | | | ColorTempDaylight = 5200
+  | | | | - Tag 0x0027 (2 bytes, int16s[1]):
+  | | | |     0a10: 50 14                                           [P.]
+  | | | | WB_RGGBLevelsShade = 2292 1023 1023 1293
+  | | | | - Tag 0x0028 (8 bytes, int16s[4]):
+  | | | |     0a12: f4 08 ff 03 ff 03 0d 05                         [........]
+  | | | | ColorTempShade = 7000
+  | | | | - Tag 0x002c (2 bytes, int16s[1]):
+  | | | |     0a1a: 58 1b                                           [X.]
+  | | | | WB_RGGBLevelsCloudy = 2155 1023 1023 1406
+  | | | | - Tag 0x002d (8 bytes, int16s[4]):
+  | | | |     0a1c: 6b 08 ff 03 ff 03 7e 05                         [k.....~.]
+  | | | | ColorTempCloudy = 6000
+  | | | | - Tag 0x0031 (2 bytes, int16s[1]):
+  | | | |     0a24: 70 17                                           [p.]
+  | | | | WB_RGGBLevelsTungsten = 1410 1023 1023 2506
+  | | | | - Tag 0x0032 (8 bytes, int16s[4]):
+  | | | |     0a26: 82 05 ff 03 ff 03 ca 09                         [........]
+  | | | | ColorTempTungsten = 3200
+  | | | | - Tag 0x0036 (2 bytes, int16s[1]):
+  | | | |     0a2e: 80 0c                                           [..]
+  | | | | WB_RGGBLevelsFluorescent = 1791 1023 1023 2142
+  | | | | - Tag 0x0037 (8 bytes, int16s[4]):
+  | | | |     0a30: ff 06 ff 03 ff 03 5e 08                         [......^.]
+  | | | | ColorTempFluorescent = 3958
+  | | | | - Tag 0x003b (2 bytes, int16s[1]):
+  | | | |     0a38: 76 0f                                           [v.]
+  | | | | WB_RGGBLevelsFlash = 2182 1023 1023 1362
+  | | | | - Tag 0x003c (8 bytes, int16s[4]):
+  | | | |     0a3a: 86 08 ff 03 ff 03 52 05                         [......R.]
+  | | | | ColorTempFlash = 6315
+  | | | | - Tag 0x0040 (2 bytes, int16s[1]):
+  | | | |     0a42: ab 18                                           [..]
+  | | | | WB_RGGBLevelsCustom1 = 2112 1023 1023 1443
+  | | | | - Tag 0x0041 (8 bytes, int16s[4]):
+  | | | |     0a44: 40 08 ff 03 ff 03 a3 05                         [@.......]
+  | | | | ColorTempCustom1 = 5805
+  | | | | - Tag 0x0045 (2 bytes, int16s[1]):
+  | | | |     0a4c: ad 16                                           [..]
+  | | | | WB_RGGBLevelsCustom2 = 2543 1023 1023 1113
+  | | | | - Tag 0x0046 (8 bytes, int16s[4]):
+  | | | |     0a4e: ef 09 ff 03 ff 03 59 04                         [......Y.]
+  | | | | ColorTempCustom2 = 10000
+  | | | | - Tag 0x004a (2 bytes, int16s[1]):
+  | | | |     0a56: 10 27                                           [.']
+  | | | 22) CRWParam = ...............p....s..5..........@@@.s.p.........x....,...^;...[snip]
+  | | |     - Tag 0x4002 (5352 bytes, int16u[2676] read as undef[5352]):
+  | | |         0e4e: e8 14 00 00 00 00 00 00 19 16 ff ff 00 ff 00 a4 [................]
+  | | |         0e5e: 11 05 ff ff 90 01 00 00 01 70 94 03 de 0f 73 01 [.........p....s.]
+  | | |         0e6e: 8d 00 35 00 cb 01 c7 0e 80 0c 00 00 95 98 98 96 [..5.............]
+  | | |         0e7e: 40 00 40 00 40 00 00 00 96 73 8f 70 0f c6 00 00 [@.@.@....s.p....]
+  | | |         0e8e: 00 00 9c 0f e1 01 0d 00 a1 03 78 00 f6 01 96 01 [..........x.....]
+  | | |         [snip 5272 bytes]
+  | | | 23) ColorInfo (SubDirectory) -->
+  | | |     - Tag 0x4003 (44 bytes, int16u[22] read as undef[44]):
+  | | |         2336: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | |         2346: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | | |         2356: 00 00 00 00 00 00 00 00 00 00 00 00             [............]
+  | | | + [BinaryData directory, 44 bytes]
+  | | | | ColorTone = 0
+  | | | | - Tag 0x0002 (2 bytes, int16s[1]):
+  | | | |     233a: 00 00                                           [..]
+  | | | | ColorSpace = 0
+  | | | | - Tag 0x0003 (2 bytes, int16s[1]):
+  | | | |     233c: 00 00                                           [..]
+  | | 15) UserComment = 
+  | |     - Tag 0x9286 (264 bytes, undef[264]):
+  | |         236c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | |         237c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | |         238c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | |         239c: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | |         23ac: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 [................]
+  | |         [snip 184 bytes]
+  | | 16) FlashpixVersion = 0100
+  | |     - Tag 0xa000 (4 bytes, undef[4]):
+  | |         01d8: 30 31 30 30                                     [0100]
+  | | 17) ColorSpace = 1
+  | |     - Tag 0xa001 (2 bytes, int16u[1]):
+  | |         01e4: 01 00                                           [..]
+  | | 18) ExifImageWidth = 3504
+  | |     - Tag 0xa002 (2 bytes, int16u[1]):
+  | |         01f0: b0 0d                                           [..]
+  | | 19) ExifImageHeight = 2336
+  | |     - Tag 0xa003 (2 bytes, int16u[1]):
+  | |         01fc: 20 09                                           [ .]
+  | | 20) InteropOffset (SubDirectory) -->
+  | |     - Tag 0xa005 (4 bytes, int32u[1]):
+  | |         0208: 74 24 00 00                                     [t$..]
+  | | + [InteropIFD directory with 2 entries]
+  | | | 0)  InteropIndex = R98
+  | | |     - Tag 0x0001 (4 bytes, string[4]):
+  | | |         247e: 52 39 38 00                                     [R98.]
+  | | | 1)  InteropVersion = 0100
+  | | |     - Tag 0x0002 (4 bytes, undef[4]):
+  | | |         248a: 30 31 30 30                                     [0100]
+  | | 21) FocalPlaneXResolution = 3959.322034 (3504000/885)
+  | |     - Tag 0xa20e (8 bytes, rational64u[1]):
+  | |         2492: 80 77 35 00 75 03 00 00                         [.w5.u...]
+  | | 22) FocalPlaneYResolution = 3959.322034 (2336000/590)
+  | |     - Tag 0xa20f (8 bytes, rational64u[1]):
+  | |         249a: 00 a5 23 00 4e 02 00 00                         [..#.N...]
+  | | 23) FocalPlaneResolutionUnit = 2
+  | |     - Tag 0xa210 (2 bytes, int16u[1]):
+  | |         022c: 02 00                                           [..]
+  | | 24) CustomRendered = 0
+  | |     - Tag 0xa401 (2 bytes, int16u[1]):
+  | |         0238: 00 00                                           [..]
+  | | 25) ExposureMode = 0
+  | |     - Tag 0xa402 (2 bytes, int16u[1]):
+  | |         0244: 00 00                                           [..]
+  | | 26) WhiteBalance = 0
+  | |     - Tag 0xa403 (2 bytes, int16u[1]):
+  | |         0250: 00 00                                           [..]
+  | | 27) SceneCaptureType = 0
+  | |     - Tag 0xa406 (2 bytes, int16u[1]):
+  | |         025c: 00 00                                           [..]
+  + [IFD1 directory with 2 entries]
+  | 0)  ThumbnailOffset = 261630
+  |     - Tag 0x0201 (4 bytes, int32u[1]):
+  |        3fc08: fe fd 03 00                                     [....]
+  | 1)  ThumbnailLength = 6162
+  |     - Tag 0x0202 (4 bytes, int32u[1]):
+  |        3fc14: 12 18 00 00                                     [....]
+  + [IFD2 directory with 11 entries]
+  | 0)  ImageWidth = 384
+  |     - Tag 0x0100 (2 bytes, int16u[1]):
+  |        4161a: 80 01                                           [..]
+  | 1)  ImageHeight = 256
+  |     - Tag 0x0101 (2 bytes, int16u[1]):
+  |        41626: 00 01                                           [..]
+  | 2)  BitsPerSample = 8 8 8
+  |     - Tag 0x0102 (6 bytes, int16u[3]):
+  |        4169a: 08 00 08 00 08 00                               [......]
+  | 3)  Compression = 6
+  |     - Tag 0x0103 (2 bytes, int16u[1]):
+  |        4163e: 06 00                                           [..]
+  | 4)  PhotometricInterpretation = 2
+  |     - Tag 0x0106 (2 bytes, int16u[1]):
+  |        4164a: 02 00                                           [..]
+  | 5)  StripOffsets = 268304
+  |     - Tag 0x0111 (4 bytes, int32u[1]):
+  |        41656: 10 18 04 00                                     [....]
+  | 6)  SamplesPerPixel = 3
+  |     - Tag 0x0115 (2 bytes, int16u[1]):
+  |        41662: 03 00                                           [..]
+  | 7)  RowsPerStrip = 256
+  |     - Tag 0x0116 (2 bytes, int16u[1]):
+  |        4166e: 00 01                                           [..]
+  | 8)  StripByteCounts = 294912
+  |     - Tag 0x0117 (4 bytes, int32u[1]):
+  |        4167a: 00 80 04 00                                     [....]
+  | 9)  PlanarConfiguration = 1
+  |     - Tag 0x011c (2 bytes, int16u[1]):
+  |        41686: 01 00                                           [..]
+  | 10) Exif_0xc5d9 = 2
+  |     - Tag 0xc5d9 (4 bytes, int32u[1]):
+  |        41692: 02 00 00 00                                     [....]
+  + [IFD3 directory with 5 entries]
+  | 0)  Compression = 6
+  |     - Tag 0x0103 (2 bytes, int16u[1]):
+  |        8981a: 06 00                                           [..]
+  | 1)  StripOffsets = 563728
+  |     - Tag 0x0111 (4 bytes, int32u[1]):
+  |        89826: 10 9a 08 00                                     [....]
+  | 2)  StripByteCounts = 6925228
+  |     - Tag 0x0117 (4 bytes, int32u[1]):
+  |        89832: ac ab 69 00                                     [..i.]
+  | 3)  Exif_0xc5d8 = 0
+  |     - Tag 0xc5d8 (4 bytes, int32u[1]):
+  |        8983e: 00 00 00 00                                     [....]
+  | 4)  CR2CFAPattern = 1
+  |     - Tag 0xc5e0 (4 bytes, int32u[1]):
+  |        8984a: 01 00 00 00                                     [....]

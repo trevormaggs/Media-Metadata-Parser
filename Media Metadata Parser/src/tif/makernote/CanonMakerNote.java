@@ -70,7 +70,7 @@ public class CanonMakerNote extends CameraMakerNote
 
         byte[] raw = entry.getByteArray();
 
-        if (raw != null && raw.length >= MIN_IFD_LENGTH && isValidIfd(raw, parentOrder))
+        if (raw != null && raw.length >= MIN_IFD_LENGTH && isValidIFD(raw, parentOrder))
         {
             return readIfd(raw, parentOrder, 0L, -entry.getOffset());
         }
@@ -79,8 +79,8 @@ public class CanonMakerNote extends CameraMakerNote
     }
 
     /**
-     * Indicates whether {@code raw} begins with a valid IFD entry count whose entry table fits
-     * within the MakerNote buffer.
+     * Indicates whether the MakerNote payload begins with a non-zero IFD entry count whose entry
+     * table fits within the MakerNote buffer.
      *
      * @param raw
      *        the MakerNote byte array
@@ -89,17 +89,17 @@ public class CanonMakerNote extends CameraMakerNote
      * @return {@code true} if the entry count and entry table bounds are valid, otherwise
      *         {@code false}
      */
-    private static boolean isValidIfd(byte[] raw, ByteOrder order)
+    private static boolean isValidIFD(byte[] raw, ByteOrder order)
     {
-        /* Minimum length is 2 bytes for entry count + 12 bytes for at least one IFD entry */
-        if (raw != null && raw.length >= MIN_IFD_LENGTH)
+        if (raw == null || raw.length < MIN_IFD_LENGTH)
         {
-            int entryCount = ByteValueConverter.toUnsignedShort(raw, 0, order);
-
-            return (entryCount > 0 && 2L + (long) entryCount * ENTRY_SIZE <= raw.length);
+            return false;
         }
 
-        return false;
+        /* Minimum length is 2 bytes for entry count + 12 bytes for at least one IFD entry */
+        long entryCount = ByteValueConverter.toUnsignedShort(raw, 0, order);
+
+        return (entryCount > 0 && (2L + entryCount * ENTRY_SIZE) <= raw.length);
     }
 
     /**

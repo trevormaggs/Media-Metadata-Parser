@@ -65,8 +65,8 @@ public final class CanonFileInfo
 
             if (n > 2 && (u16[1] != 0 || u16[2] != 0))
             {
-                long fileIndex = ((long) u16[1] << 16) | (u16[2] & 0xFFFFL);
-                map.put("File Index", String.valueOf(fileIndex));
+                long fileNumber = ((u16[2] & 0xFFFFL) << 16) | (u16[1] & 0xFFFFL);
+                map.put("File Number", Long.toUnsignedString(fileNumber));
             }
 
             if (n > 3 && u16[3] != 0xFFFF)
@@ -206,12 +206,12 @@ public final class CanonFileInfo
      *
      * @param raw
      *        unsigned 16-bit focus distance in centimetres
-     * @return formatted distance string with a {@code " m"} suffix, or {@code "inf"} above the
-     *         infinity threshold
+     * @return formatted distance string with a {@code " m"} suffix, or {@code "inf"} for the
+     *         {@code 0xFFFF} infinity sentinel
      */
     private static String focusDistance(int raw)
     {
-        if (raw / 100.0 > 655.345)
+        if (raw >= 0xFFFF)
         {
             return "inf";
         }

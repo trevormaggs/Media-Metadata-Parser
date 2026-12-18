@@ -13,6 +13,7 @@ import common.Utils;
 import logger.LogFactory;
 import tif.DirectoryIFD.EntryIFD;
 import tif.makernote.CameraMakerNote;
+import tif.tagspecs.TagIFD_DNG;
 import tif.tagspecs.TagIFD_Exif;
 import tif.tagspecs.TagIFD_Extension;
 import xmp.XmpDirectory;
@@ -38,7 +39,7 @@ public class TifParser extends AbstractImageParser<TifMetadata>
     private boolean dataLoaded;
 
     /**
-     * Creates a parser for TIFF-based image metadata. Supports TIFF, TIF,d Adobe DNG and Canon CR2
+     * Creates a parser for TIFF-based image metadata. Supports TIFF, TIF, Adobe DNG and Canon CR2
      * image files.
      *
      * @param fpath
@@ -92,7 +93,7 @@ public class TifParser extends AbstractImageParser<TifMetadata>
         {
             if (handler.parseMetadata())
             {
-                populateMetadata(tif, handler);
+                populateMetadata(tif, handler, null);
                 return tif;
             }
 
@@ -124,7 +125,7 @@ public class TifParser extends AbstractImageParser<TifMetadata>
             {
                 if (handler.parseMetadata())
                 {
-                    populateMetadata(metadata, handler);
+                    populateMetadata(metadata, handler, getImageFile());
 
                     if (!metadata.hasXmpData())
                     {
@@ -271,7 +272,7 @@ public class TifParser extends AbstractImageParser<TifMetadata>
      * @param handler
      *        the {@link IFDHandler} containing the parsed structures
      */
-    private static void populateMetadata(TifMetadata tif, IFDHandler handler)
+    private static void populateMetadata(TifMetadata tif, IFDHandler handler, Path sourceFile)
     {
         CameraMakerNote makerNote = null;
         List<DirectoryIFD> directories = handler.getDirectories();
@@ -284,9 +285,24 @@ public class TifParser extends AbstractImageParser<TifMetadata>
 
             tif.addDirectory(dir);
 
+            if (dir.hasTag(TagIFD_DNG.IFD_DNG_VERSION))
+            {
+                tif.setImageFormat(DigitalSignature.DNG);
+            }
+
             if (type == DirectoryIdentifier.IFD_DIRECTORY_IFD0)
             {
                 makerNote = CameraMakerNote.createDecoder(dir);
+
+                if (makerNote != null && "Canon".equals(makerNote.getCameraMake()))
+                {
+                    String ext = (sourceFile != null ? Utils.getFileExtension(sourceFile) : "");
+
+                    if (ext.equals("cr2"))
+                    {
+                        tif.setImageFormat(DigitalSignature.CR2);
+                    }
+                }
             }
 
             else if (makerNote != null && type == DirectoryIdentifier.IFD_EXIF_SUBIFD_DIRECTORY)
@@ -334,11 +350,6 @@ public class TifParser extends AbstractImageParser<TifMetadata>
                     LOGGER.error("Unable to parse XMP directory payload structural XML data strings", exc);
                 }
             }
-        }
-
-        if (handler.isDngVersion())
-        {
-            tif.setImageFormat(DigitalSignature.DNG);
         }
     }
 }

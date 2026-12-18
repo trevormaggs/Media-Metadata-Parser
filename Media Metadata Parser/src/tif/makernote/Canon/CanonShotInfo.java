@@ -88,9 +88,10 @@ public final class CanonShotInfo
         int[] u16 = ByteValueConverter.toUnsignedShortArray(data, effectiveOrder);
         int n = u16.length;
 
-        if (n > 1 && s16[1] != 0 && s16[1] != 0x7FFF)
+        if (n > 1 && s16[1] != 0x7FFF)
         {
-            map.put("Auto ISO", String.valueOf(Math.round(100.0 * Math.pow(2.0, s16[1] / 32.0))));
+            long autoIso = Math.round(100.0 * Math.pow(2.0, s16[1] / 32.0));
+            map.put("Auto ISO", String.valueOf(autoIso));
         }
 
         if (n > 2 && s16[2] != 0)
