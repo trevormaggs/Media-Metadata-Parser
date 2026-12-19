@@ -148,6 +148,16 @@ public final class CanonCameraSettings
             if (n > 15 && s16[15] != 32767)
             {
                 map.put("Sharpness", String.format(Locale.ROOT, "%+d", s16[15]));
+
+                if (s16[15] == 0)
+                {
+                    map.put("Sharpness", "0");
+                }
+
+                else
+                {
+                    map.put("Sharpness", String.format(Locale.ROOT, "%+d", s16[15]));
+                }
             }
 
             if (n > 16 && s16[16] != 0 && s16[16] != 0x7FFF)

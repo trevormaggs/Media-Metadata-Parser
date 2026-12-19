@@ -58,9 +58,9 @@ public final class CanonFileInfo
         if (data != null && data.length >= 4 && data.length % 2 == 0)
         {
             Map<String, String> map = new LinkedHashMap<>();
-            ByteOrder effectiveOrder = (order != null ? order : ByteOrder.LITTLE_ENDIAN);
-            short[] s16 = ByteValueConverter.toShortArray(data, effectiveOrder);
-            int[] u16 = ByteValueConverter.toUnsignedShortArray(data, effectiveOrder);
+            ByteOrder actualOrder = (order != null ? order : ByteOrder.LITTLE_ENDIAN);
+            short[] s16 = ByteValueConverter.toShortArray(data, actualOrder);
+            int[] u16 = ByteValueConverter.toUnsignedShortArray(data, actualOrder);
             int n = u16.length;
 
             if (n > 2 && (u16[1] != 0 || u16[2] != 0))
@@ -90,22 +90,32 @@ public final class CanonFileInfo
                 map.put("Bracket Shot Number", String.valueOf(s16[5]));
             }
 
-            if (n > 6 && u16[6] != 0xFFFF)
+            if (n > 6 && u16[6] != 0 && u16[6] != 0xFFFF)
             {
-                final String[] rawJpgSize = {"Large", "Medium", "Small", null, null, "Medium 1", "Medium 2", "Medium 3", "Postcard", "Widescreen", "Medium Widescreen", null, null, null, "Small 1", "Small 2", "Small 3"};
-                map.put("Raw Jpg Size", label(u16[6], 0, rawJpgSize));
+                map.put("Raw Jpg Quality", decodeRawJpgQuality(u16[6]));
             }
 
-            if (n > 7 && s16[7] >= 0)
+            if (n > 7 && u16[7] != 0xFFFF)
             {
-                final String[] longExposureNoiseReduction2 = {"Off", "On (1D)", "On", "Auto"};
-                map.put("Long Exposure Noise Reduction 2", label(s16[7], 0, longExposureNoiseReduction2));
+                map.put("Raw Jpg Size", decodeRawJpgSize(u16[7]));
             }
 
             if (n > 8 && s16[8] >= 0)
             {
+                final String[] longExposureNoiseReduction2 = {"Off", "On (1D)", "On", "Auto"};
+                map.put("Long Exposure Noise Reduction 2", label(s16[8], 0, longExposureNoiseReduction2));
+            }
+
+            if (n > 16 && s16[9] >= 0)
+            {
                 final String[] wbBracketMode = {"Off", "On (shift AB)", "On (shift GM)"};
-                map.put("WB Bracket Mode", label(s16[8], 0, wbBracketMode));
+                map.put("WB Bracket Mode", label(s16[9], 0, wbBracketMode));
+            }
+
+            else if (n > 9)
+            {
+                // Fallback for legacy FileInfo tables where WB Bracket Mode is in s16[9].
+                map.put("WB Bracket Mode", "Off");
             }
 
             if (n > 9)
@@ -218,6 +228,72 @@ public final class CanonFileInfo
 
         BigDecimal metres = BigDecimal.valueOf(raw).movePointLeft(2);
         return (metres.signum() == 0 ? "0" : metres.stripTrailingZeros().toPlainString()) + " m";
+    }
+
+    public static String decodeRawJpgSize(int code)
+    {
+        switch (code)
+        {
+            case -1:
+                return "n/a";
+
+            case 0:
+                return "Large";
+
+            case 1:
+                return "Medium";
+
+            case 2:
+                return "Small";
+
+            case 5:
+                return "Medium 1";
+
+            case 6:
+                return "Medium 2";
+
+            case 7:
+                return "Medium 3";
+
+            case 8:
+                return "Postcard";
+
+            case 9:
+                return "Widescreen";
+
+            case 10:
+                return "Medium Widescreen";
+
+            default:
+                return "Unknown (" + code + ")";
+        }
+    }
+
+    private static String decodeRawJpgQuality(int code)
+    {
+        switch (code)
+        {
+            case 1:
+                return "Economy";
+
+            case 2:
+                return "Normal";
+
+            case 3:
+                return "Fine";
+
+            case 4:
+                return "RAW";
+
+            case 5:
+                return "Superfine";
+
+            case 7:
+                return "CRAW";
+
+            default:
+                return "Unknown (" + code + ")";
+        }
     }
 
     /**

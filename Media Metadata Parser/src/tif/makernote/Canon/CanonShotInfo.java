@@ -153,9 +153,7 @@ public final class CanonShotInfo
         if (n > 14 && u16[14] != 0)
         {
             int idx = u16[14] - 0x3000;
-            String val = (idx >= 0 && idx < AF_POINTS.length
-                    ? AF_POINTS[idx]
-                    : String.format(Locale.ROOT, "Unknown (0x%x)", u16[14] & 0xFFFF));
+            String val = (idx >= 0 && idx < AF_POINTS.length ? AF_POINTS[idx] : String.format(Locale.ROOT, "Unknown (0x%x)", u16[14] & 0xFFFF));
 
             map.put("AF Points In Focus", val);
         }
@@ -198,14 +196,16 @@ public final class CanonShotInfo
 
         if (n > 22 && s16[22] != -32768)
         {
-            map.put("Exposure Time", formatExposureTime(s16[22], usesLegacyExposureTimeScale));
+            // TODO: Currently suppressed because of inconsistency between Target Exposure Time and
+            // Exposure Time. Need more testing later to achieve legacy-body verification,
+            // including EOS 350D, EOS 20D
+
+            // map.put("Exposure Time", formatExposureTime(s16[22], usesLegacyExposureTimeScale));
         }
 
         if (n > 23 && s16[23] != 0)
         {
-            BigDecimal ev2 = BigDecimal.valueOf(s16[23])
-                    .divide(BigDecimal.valueOf(8), 4, RoundingMode.HALF_UP)
-                    .subtract(BigDecimal.valueOf(6));
+            BigDecimal ev2 = BigDecimal.valueOf(s16[23]).divide(BigDecimal.valueOf(8), 4, RoundingMode.HALF_UP).subtract(BigDecimal.valueOf(6));
             map.put("Measured EV 2", plain(ev2));
         }
 
@@ -250,25 +250,6 @@ public final class CanonShotInfo
     {
         double fNumber = Math.pow(2.0, canonEv(rawAv) / 2.0);
         return (fNumber >= 10.0 ? String.format(Locale.ROOT, "%.0f", fNumber) : String.format(Locale.ROOT, "%.1f", fNumber));
-    }
-
-    private static String formatExposureTime(int rawTv, boolean usesLegacyExposureTimeScale)
-    {
-        double seconds = Math.pow(2.0, -canonEv(rawTv));
-
-        if (usesLegacyExposureTimeScale)
-        {
-            seconds = seconds * 1000.0 / 32.0;
-        }
-
-        if (seconds < 0.25001 && seconds > 0.0)
-        {
-            return "1/" + Math.round(1.0 / seconds);
-        }
-
-        BigDecimal rounded = BigDecimal.valueOf(Math.round(seconds * 10.0)).divide(BigDecimal.TEN, 4, RoundingMode.HALF_UP);
-
-        return plain(rounded);
     }
 
     /**
@@ -436,5 +417,25 @@ public final class CanonShotInfo
     private static String plain(BigDecimal value)
     {
         return (value.signum() == 0 ? "0" : value.stripTrailingZeros().toPlainString());
+    }
+
+    @SuppressWarnings("unused")
+    private static String formatExposureTime(int rawTv, boolean usesLegacyExposureTimeScale)
+    {
+        double seconds = Math.pow(2.0, -canonEv(rawTv));
+
+        if (usesLegacyExposureTimeScale)
+        {
+            seconds = seconds * 1000.0 / 32.0;
+        }
+
+        if (seconds < 0.25001 && seconds > 0.0)
+        {
+            return "1/" + Math.round(1.0 / seconds);
+        }
+
+        BigDecimal rounded = BigDecimal.valueOf(Math.round(seconds * 10.0)).divide(BigDecimal.TEN, 4, RoundingMode.HALF_UP);
+
+        return plain(rounded);
     }
 }

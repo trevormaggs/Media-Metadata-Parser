@@ -148,7 +148,7 @@ public class DirectoryIFD implements Directory<EntryIFD>
         }
 
         /**
-         * @return the parsed data object, or null if no value is available
+         * @return the parsed data object
          */
         public Object getData()
         {
